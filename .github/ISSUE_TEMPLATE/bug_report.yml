@@ -1,0 +1,26 @@
+name: Reporte de error
+description: Informa un fallo en Live Action (APK o PWA)
+title: "[Bug]: "
+labels: ["bug"]
+body:
+  - type: textarea
+    id: description
+    attributes:
+      label: Qué ocurrió
+    validations: { required: true }
+  - type: textarea
+    id: steps
+    attributes:
+      label: Pasos para reproducirlo
+    validations: { required: true }
+  - type: input
+    id: version
+    attributes:
+      label: Versión instalada (ej. v1.0.0)
+    validations: { required: true }
+  - type: dropdown
+    id: platform
+    attributes:
+      label: Plataforma
+      options: [Android APK, PWA (Chrome / Brave), Navegador escritorio]
+    validations: { required: true }

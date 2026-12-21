@@ -1,0 +1,14 @@
+name: Propuesta de función
+description: Sugiere una mejora para futuras versiones (ej. v2.0)
+title: "[Idea]: "
+labels: ["enhancement"]
+body:
+  - type: textarea
+    id: summary
+    attributes:
+      label: Qué mejora propones
+    validations: { required: true }
+  - type: textarea
+    id: context
+    attributes:
+      label: Detalles adicionales (opcional)

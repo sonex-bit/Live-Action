@@ -1,54 +1,354 @@
-name: Build Live Action APK
+name: Build & Release Live Action APK
 
 on:
   push:
     branches: [ "main" ]
+    tags: [ "v*" ]
   workflow_dispatch:
+    inputs:
+      release_tag:
+        description: "Tag manual opcional (ej. v1.0.1). Vacío = lee Gradle"
+        required: false
+        default: ""
+        type: string
+      prerelease:
+        description: "Marcar como pre-release (no reemplaza Latest)"
+        required: false
+        default: false
+        type: boolean
+      publish_release:
+        description: "Publicar en GitHub Releases"
+        required: false
+        default: true
+        type: boolean
+
+permissions:
+  contents: write
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.ref_type == 'branch' }}
 
 jobs:
-  build:
+  build_and_release:
+    name: Validar, compilar y publicar APK
     runs-on: ubuntu-latest
+    timeout-minutes: 20
 
     steps:
-      - name: Checkout repository
+      - name: Checkout del repositorio
         uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
 
-      - name: Set up JDK 17
+      - name: Evaluar si el cambio requiere recompilar APK
+        id: scope
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+          REF_TYPE: ${{ github.ref_type }}
+          BEFORE_SHA: ${{ github.event.before }}
+          HEAD_SHA: ${{ github.sha }}
+          COMMIT_MSG: ${{ github.event.head_commit.message }}
+        shell: bash
+        run: |
+          SHOULD_BUILD="true"
+          if [ "$EVENT_NAME" = "push" ] && [ "$REF_TYPE" = "branch" ]; then
+            if printf '%s' "$COMMIT_MSG" | grep -qE '\[skip apk\]|\[skip ci\]'; then
+              SHOULD_BUILD="false"
+            elif [ -n "$BEFORE_SHA" ] && [ "$BEFORE_SHA" != "0000000000000000000000000000000000000000" ] && git cat-file -e "${BEFORE_SHA}^{commit}" 2>/dev/null; then
+              CHANGED=$(git diff --name-only "$BEFORE_SHA" "$HEAD_SHA" || true)
+              if [ -n "$CHANGED" ] && ! printf '%s\n' "$CHANGED" | grep -qE '^(index\.html|Live-Action-1\.0\.html|manifest\.json|sw\.js|icon.*\.png|icon\.svg|android_app/|\.github/workflows/build_apk\.yml$)'; then
+                SHOULD_BUILD="false"
+              fi
+            fi
+          fi
+          echo "should_build=$SHOULD_BUILD" >> "$GITHUB_OUTPUT"
+
+      - name: Leer metadatos de Gradle y PWA
+        id: meta
+        if: steps.scope.outputs.should_build == 'true'
+        env:
+          REF_TYPE: ${{ github.ref_type }}
+          REF_NAME: ${{ github.ref_name }}
+          INPUT_TAG: ${{ github.event.inputs.release_tag }}
+          INPUT_PRERELEASE: ${{ github.event.inputs.prerelease }}
+          REPO_SLUG: ${{ github.repository }}
+        shell: bash
+        run: |
+          python3 - <<'PY'
+          import json, os, re, sys
+          gp = next((p for p in ("android_app/app/build.gradle.kts", "android_app/app/build.gradle") if os.path.isfile(p)), None)
+          if not gp:
+              print("ERROR: Falta build.gradle(.kts)", file=sys.stderr); sys.exit(1)
+          g = open(gp, "r", encoding="utf-8").read()
+          f_int = lambda pat, d: (re.search(pat, g).group(1) if re.search(pat, g) else d)
+          f_str = lambda pat, d: (re.search(pat, g).group(1) if re.search(pat, g) else d)
+          app_id = f_str(r'applicationId\s*[=(]?\s*["\']([^"\']+)["\']', "com.liveaction.tracker")
+          ver_name = f_str(r'versionName\s*[=(]?\s*["\']([^"\']+)["\']', "1.0.0")
+          ver_code = f_int(r'versionCode\s*[=(]?\s*(\d+)', "1")
+          min_sdk = f_int(r'minSdk(?:Version)?\s*[=(]?\s*(\d+)', "24")
+          target_sdk = f_int(r'targetSdk(?:Version)?\s*[=(]?\s*(\d+)', "34")
+          compile_sdk = f_int(r'compileSdk(?:Version)?\s*[=(]?\s*(\d+)', target_sdk if target_sdk.isdigit() else "34")
+          build_tools = f_str(r'buildToolsVersion\s*[=(]?\s*["\']([^"\']+)["\']', f"{compile_sdk}.0.0")
+          rt, rn = os.environ.get("REF_TYPE", ""), os.environ.get("REF_NAME", "")
+          it = os.environ.get("INPUT_TAG", "").strip()
+          ip = os.environ.get("INPUT_PRERELEASE", "false").lower() == "true"
+          if rt == "tag" and rn:
+              tag = rn
+          elif it:
+              if not re.match(r"^v?\d+\.\d+\.\d+(?:[-.][0-9A-Za-z.-]+)?$", it):
+                  print(f"ERROR: release_tag inválido: {it}", file=sys.stderr); sys.exit(1)
+              tag = it if it.startswith("v") else f"v{it}"
+          else:
+              tag = ver_name if ver_name.startswith("v") else f"v{ver_name}"
+          is_pre = ip or ("-" in tag)
+          app_name = "Live Action"
+          if os.path.isfile("manifest.json"):
+              app_name = json.load(open("manifest.json", encoding="utf-8")).get("name", app_name)
+          sw_cache = "ND"
+          if os.path.isfile("sw.js"):
+              m = re.search(r"CACHE_NAME\s*=\s*['\"]([^'\"]+)['\"]", open("sw.js", encoding="utf-8").read())
+              if m: sw_cache = m.group(1)
+          vals = {
+              "tag": tag, "version": tag.lstrip("v"), "version_code": ver_code,
+              "app_id": app_id, "app_name": app_name, "min_sdk": min_sdk,
+              "target_sdk": target_sdk, "compile_sdk": compile_sdk,
+              "build_tools": build_tools, "is_prerelease": "true" if is_pre else "false",
+              "channel": "beta" if is_pre else "stable",
+              "apk_file": f"Live-Action-{tag}.apk", "sw_cache": sw_cache,
+              "has_wrapper": "true" if os.path.isfile("android_app/gradlew") else "false",
+              "repo_slug": os.environ.get("REPO_SLUG", "sonex-bit/Live-Action"),
+          }
+          with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8") as f:
+              for k, v in vals.items(): f.write(f"{k}={v}\n")
+          print(f"OK: {tag} code={ver_code} id={app_id} minSdk={min_sdk}")
+          PY
+
+      - name: Compuerta QA (HTML, manifest, íconos y JS)
+        if: steps.scope.outputs.should_build == 'true'
+        shell: bash
+        run: |
+          python3 - <<'PY'
+          import json, os, re, shutil, subprocess, sys
+          for req in ("index.html", "manifest.json", "sw.js"):
+              if not os.path.isfile(req): sys.exit(f"ERROR: Falta {req}")
+          mf = json.load(open("manifest.json", encoding="utf-8"))
+          for k in ("name", "start_url", "display", "icons"):
+              if k not in mf: sys.exit(f"ERROR: Falta '{k}' en manifest.json")
+          for ic in mf.get("icons", []):
+              src = ic.get("src", "").lstrip("./")
+              if src and not os.path.isfile(src): sys.exit(f"ERROR: Falta ícono {src}")
+          html = open("index.html", encoding="utf-8").read()
+          ids = re.findall(r'\bid="([^"]+)"', html)
+          dups = sorted({x for x in ids if ids.count(x) > 1})
+          if dups: sys.exit(f"ERROR: IDs HTML duplicados: {dups}")
+          node = shutil.which("node")
+          if node:
+              if subprocess.run([node, "--check", "sw.js"]).returncode != 0: sys.exit("ERROR sw.js")
+              for i, m in enumerate(re.finditer(r"<script(?![^>]*\bsrc=)[^>]*>([\s\S]*?)</script>", html, re.I), 1):
+                  code = m.group(1).strip()
+                  if not code: continue
+                  tmp = f"/tmp/la_{i}.js"
+                  open(tmp, "w", encoding="utf-8").write(code)
+                  rc = subprocess.run([node, "--check", tmp]).returncode
+                  os.remove(tmp)
+                  if rc != 0: sys.exit(f"ERROR JS inline #{i}")
+          print("QA OK")
+          PY
+
+      - name: Sincronizar recursos web
+        if: steps.scope.outputs.should_build == 'true'
+        shell: bash
+        run: |
+          DEST="android_app/app/src/main/assets/www"
+          mkdir -p "$DEST"
+          for f in index.html manifest.json sw.js icon.svg icon-192.png icon-512.png icon-maskable-512.png icon-512-maskable.png; do
+            if [ -f "$f" ]; then cp -f "$f" "$DEST/$f"; fi
+          done
+
+      - name: Configurar JDK 17
+        if: steps.scope.outputs.should_build == 'true'
         uses: actions/setup-java@v4
         with:
           distribution: temurin
           java-version: '17'
 
-      - name: Setup Android SDK
+      - name: Configurar Android SDK y Build-Tools
+        if: steps.scope.outputs.should_build == 'true'
+        env:
+          COMPILE_SDK: ${{ steps.meta.outputs.compile_sdk }}
+          BUILD_TOOLS_VER: ${{ steps.meta.outputs.build_tools }}
         shell: bash
         run: |
           SDKM="$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager"
-          if [ ! -x "$SDKM" ]; then
-            SDKM=$(command -v sdkmanager || true)
-          fi
+          [ -x "$SDKM" ] || SDKM=$(command -v sdkmanager || true)
           if [ -n "$SDKM" ]; then
-            (yes || true) | "$SDKM" --licenses >/dev/null 2>&1 || true
-            "$SDKM" "platforms;android-34" "build-tools;34.0.0"
-          else
-            echo "ANDROID_HOME=$ANDROID_HOME"
+            set +o pipefail; yes | "$SDKM" --licenses >/dev/null 2>&1 || true; set -o pipefail
+            "$SDKM" "platforms;android-${COMPILE_SDK}" "build-tools;${BUILD_TOOLS_VER}" || "$SDKM" "platforms;android-${COMPILE_SDK}"
           fi
 
-      - name: Sync web app assets
-        run: |
-          mkdir -p android_app/app/src/main/assets/www
-          cp index.html manifest.json sw.js icon.svg icon-192.png icon-512.png icon-maskable-512.png android_app/app/src/main/assets/www/
-
-      - name: Setup Gradle 8.7
+      - name: Configurar Gradle 8.7 (sin wrapper)
+        if: steps.scope.outputs.should_build == 'true' && steps.meta.outputs.has_wrapper != 'true'
         uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: '8.7'
 
-      - name: Compile Debug APK
-        run: |
-          gradle -p android_app assembleDebug --no-daemon
+      - name: Configurar caché Gradle (con wrapper)
+        if: steps.scope.outputs.should_build == 'true' && steps.meta.outputs.has_wrapper == 'true'
+        uses: gradle/actions/setup-gradle@v4
 
-      - name: Upload Live Action APK Artifact
+      - name: Compilar y firmar APK
+        id: build
+        if: steps.scope.outputs.should_build == 'true'
+        env:
+          KEYSTORE_B64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
+          BUILD_TOOLS_VER: ${{ steps.meta.outputs.build_tools }}
+          APK_FILE: ${{ steps.meta.outputs.apk_file }}
+          HAS_WRAPPER: ${{ steps.meta.outputs.has_wrapper }}
+        shell: bash
+        run: |
+          if [ "$HAS_WRAPPER" = "true" ]; then
+            chmod +x android_app/gradlew
+            GRADLE_CMD="./android_app/gradlew -p android_app"
+          else
+            GRADLE_CMD="gradle -p android_app"
+          fi
+          if [ -n "${KEYSTORE_B64:-}" ] && [ -n "${KEYSTORE_PASSWORD:-}" ] && [ -n "${KEY_ALIAS:-}" ] && [ -n "${KEY_PASSWORD:-}" ]; then
+            $GRADLE_CMD assembleRelease --no-daemon
+            RAW=$(find android_app/app/build/outputs/apk/release -name "*.apk" | head -n1 || true)
+            [ -n "$RAW" ] || { echo "ERROR: APK release no encontrado"; exit 1; }
+            BT="$ANDROID_HOME/build-tools/${BUILD_TOOLS_VER}"
+            [ -d "$BT" ] || BT=$(find "$ANDROID_HOME/build-tools" -mindepth 1 -maxdepth 1 -type d | sort -V | tail -n1)
+            printf '%s' "$KEYSTORE_B64" | tr -d '[:space:]' | base64 --decode > "$RUNNER_TEMP/release.jks"
+            "$BT/zipalign" -f -p 4 "$RAW" "$RUNNER_TEMP/aligned.apk"
+            "$BT/apksigner" sign --ks "$RUNNER_TEMP/release.jks" --ks-pass env:KEYSTORE_PASSWORD \
+              --ks-key-alias "$KEY_ALIAS" --key-pass env:KEY_PASSWORD \
+              --v1-signing-enabled true --v2-signing-enabled true --v3-signing-enabled true \
+              --out "$APK_FILE" "$RUNNER_TEMP/aligned.apk"
+            SHA=$("$BT/apksigner" verify --print-certs "$APK_FILE" | grep -i "SHA-256 digest" | head -n1 | awk '{print $NF}' || true)
+            echo "signed=true" >> "$GITHUB_OUTPUT"
+            echo "build_mode=Release (firma persistente)" >> "$GITHUB_OUTPUT"
+            echo "cert_sha256=${SHA:-ND}" >> "$GITHUB_OUTPUT"
+          else
+            $GRADLE_CMD assembleDebug --no-daemon
+            RAW=$(find android_app/app/build/outputs/apk/debug -name "*.apk" | head -n1 || true)
+            [ -n "$RAW" ] || { echo "ERROR: APK debug no encontrado"; exit 1; }
+            cp -f "$RAW" "$APK_FILE"
+            echo "signed=false" >> "$GITHUB_OUTPUT"
+            echo "build_mode=Debug (clave temporal de CI)" >> "$GITHUB_OUTPUT"
+            echo "cert_sha256=ephemeral-debug" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Limpiar keystore temporal
+        if: always()
+        shell: bash
+        run: rm -f "$RUNNER_TEMP/release.jks" "$RUNNER_TEMP/aligned.apk"
+
+      - name: Generar SHA-256, update.json y notas
+        if: steps.scope.outputs.should_build == 'true'
+        env:
+          TAG: ${{ steps.meta.outputs.tag }}
+          VERSION: ${{ steps.meta.outputs.version }}
+          VERSION_CODE: ${{ steps.meta.outputs.version_code }}
+          APP_ID: ${{ steps.meta.outputs.app_id }}
+          APP_NAME: ${{ steps.meta.outputs.app_name }}
+          MIN_SDK: ${{ steps.meta.outputs.min_sdk }}
+          TARGET_SDK: ${{ steps.meta.outputs.target_sdk }}
+          COMPILE_SDK: ${{ steps.meta.outputs.compile_sdk }}
+          CHANNEL: ${{ steps.meta.outputs.channel }}
+          SW_CACHE: ${{ steps.meta.outputs.sw_cache }}
+          APK_FILE: ${{ steps.meta.outputs.apk_file }}
+          REPO_SLUG: ${{ steps.meta.outputs.repo_slug }}
+          SIGNED: ${{ steps.build.outputs.signed }}
+          BUILD_MODE: ${{ steps.build.outputs.build_mode }}
+          CERT_SHA256: ${{ steps.build.outputs.cert_sha256 }}
+          IS_PRERELEASE: ${{ steps.meta.outputs.is_prerelease }}
+        shell: bash
+        run: |
+          python3 - <<'PY'
+          import datetime, hashlib, json, os, textwrap
+          e = os.environ
+          apk, tag, slug = e["APK_FILE"], e["TAG"], e["REPO_SLUG"]
+          signed = e["SIGNED"] == "true"
+          sz = os.path.getsize(apk)
+          sz_h = f"{sz/1048576:.2f} MB" if sz >= 1048576 else f"{sz/1024:.1f} KB"
+          sha = hashlib.sha256(open(apk, "rb").read()).hexdigest()
+          open(f"{apk}.sha256", "w").write(f"{sha}  {apk}\n")
+          amap = {"21":"5.0+","22":"5.1+","23":"6.0+","24":"7.0+","25":"7.1+","26":"8.0+","27":"8.1+","28":"9.0+","29":"10+","30":"11+","31":"12+","32":"12L+","33":"13+","34":"14+","35":"15+","36":"16+"}
+          and_v = f"Android {amap[e['MIN_SDK']]}" if e["MIN_SDK"] in amap else f"Android API {e['MIN_SDK']}+"
+          upd = {
+              "schemaVersion": 1, "appName": e["APP_NAME"], "packageId": e["APP_ID"],
+              "tag": tag, "version": e["VERSION"],
+              "versionCode": int(e["VERSION_CODE"]) if e["VERSION_CODE"].isdigit() else 1,
+              "channel": e["CHANNEL"], "prerelease": e["IS_PRERELEASE"] == "true", "signed": signed,
+              "minSdk": int(e["MIN_SDK"]) if e["MIN_SDK"].isdigit() else None,
+              "targetSdk": int(e["TARGET_SDK"]) if e["TARGET_SDK"].isdigit() else None,
+              "compileSdk": int(e["COMPILE_SDK"]) if e["COMPILE_SDK"].isdigit() else None,
+              "swCache": e["SW_CACHE"], "apkName": apk,
+              "apkUrl": f"https://github.com/{slug}/releases/download/{tag}/{apk}",
+              "sha256": sha, "certSha256": e["CERT_SHA256"], "sizeBytes": sz, "sizeHuman": sz_h,
+              "releaseDate": datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
+              "releasePageUrl": f"https://github.com/{slug}/releases/tag/{tag}",
+              "updateCheckUrl": f"https://github.com/{slug}/releases/latest/download/update.json",
+          }
+          json.dump(upd, open("update.json", "w", encoding="utf-8"), indent=2, ensure_ascii=False)
+          sign_msg = (f"> **Actualización compatible:** firmado con keystore fijo (`{e['CERT_SHA256']}`)."
+                      if signed else "> **Firma Debug temporal:** exporta tu respaldo JSON antes de migrar a firma Release.")
+          notes = textwrap.dedent(f"""\
+          ## {e['APP_NAME']} `{tag}` (Android)
+          {sign_msg}
+
+          | Campo | Valor |
+          | :--- | :--- |
+          | **Archivo** | `{apk}` ({sz_h}) |
+          | **Package ID** | `{e['APP_ID']}` (`versionCode {e['VERSION_CODE']}`) |
+          | **Sistema** | {and_v} (API `{e['MIN_SDK']}` / target `{e['TARGET_SDK']}`) |
+          | **Modo** | {e['BUILD_MODE']} |
+          | **SHA-256** | `{sha}` |
+
+          1. En **Assets**, toca **`{apk}`** para instalar directo (sin ZIP).
+          2. Adjunto: `update.json` y `{apk}.sha256`.
+          """)
+          open("release_notes.md", "w", encoding="utf-8").write(notes)
+          open(e["GITHUB_STEP_SUMMARY"], "a", encoding="utf-8").write(notes + "\n")
+          PY
+
+      - name: Guardar respaldo en Actions Artifacts (14 días)
+        if: steps.scope.outputs.should_build == 'true'
         uses: actions/upload-artifact@v4
         with:
-          name: Live-Action-APK
-          path: android_app/app/build/outputs/apk/debug/app-debug.apk
+          name: Live-Action-${{ steps.meta.outputs.tag }}
+          path: |
+            ${{ steps.meta.outputs.apk_file }}
+            ${{ steps.meta.outputs.apk_file }}.sha256
+            update.json
+          retention-days: 14
+          if-no-files-found: error
+
+      - name: Publicar en GitHub Releases
+        if: steps.scope.outputs.should_build == 'true' && (github.event_name != 'workflow_dispatch' || github.event.inputs.publish_release != false)
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ steps.meta.outputs.tag }}
+          APK_FILE: ${{ steps.meta.outputs.apk_file }}
+          APP_NAME: ${{ steps.meta.outputs.app_name }}
+          IS_PRERELEASE: ${{ steps.meta.outputs.is_prerelease }}
+          TARGET_SHA: ${{ github.sha }}
+        shell: bash
+        run: |
+          if [ "$IS_PRERELEASE" = "true" ]; then
+            CREATE_FLAGS=(--prerelease); EDIT_FLAGS=(--prerelease --latest=false)
+          else
+            CREATE_FLAGS=(--latest); EDIT_FLAGS=(--prerelease=false --latest)
+          fi
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            gh release upload "$TAG" "$APK_FILE" "${APK_FILE}.sha256" update.json --clobber
+            gh release edit "$TAG" --title "${APP_NAME} ${TAG} (Android)" --notes-file release_notes.md "${EDIT_FLAGS[@]}"
+          else
+            gh release create "$TAG" "$APK_FILE" "${APK_FILE}.sha256" update.json \
+              --title "${APP_NAME} ${TAG} (Android)" --notes-file release_notes.md \
+              --target "$TARGET_SHA" "${CREATE_FLAGS[@]}"
+          fi
