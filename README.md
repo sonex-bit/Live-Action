@@ -102,5 +102,4 @@ sha256sum -c Live-Action-v1.0.0.apk.sha256
 | Proyecto | Estado | Descripción |
 | :--- | :--- | :--- |
 | **[Live Action](https://github.com/sonex-bit/Live-Action)** | `v1.0` Estable | Tracker B&N OLED de recuperación mental, sueño y estrés |
-| **NFC Security Block** | En desarrollo | Seguridad y auditoría para etiquetas NFC |
-| **Hotpon Insurgencia** | En desarrollo | Auditoría de interfaces, enlace local y ahorro de cuota |
+
