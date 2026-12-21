@@ -1,0 +1,2472 @@
+<!DOCTYPE html>
+<html lang="es" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="color-scheme" content="dark light">
+  <meta name="theme-color" id="meta-theme-color" content="#000000">
+  <meta name="description" content="Live Action — Tracker minimalista B&amp;N OLED de recuperación mental, sueño y cortisol. Offline-first.">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black">
+  <meta name="apple-mobile-web-app-title" content="Live Action">
+  <title>Live Action [v1.0]</title>
+
+  <link rel="manifest" href="./manifest.json">
+  <link rel="icon" type="image/svg+xml" href="./icon.svg">
+  <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png">
+  <link rel="apple-touch-icon" href="./icon-192.png">
+
+  <!-- Tipografía estilo Orca con fallback inmediato local (sin bloquear render) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" crossorigin>
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+  <!-- Chart.js (se almacena en caché por sw.js para uso offline después de la primera carga) -->
+  <script defer src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+  <style>
+    /* =====================================================================
+       FASE 1: PALETA B&N OLED DE ALTO CONTRASTE (0 colores de acento)
+       ===================================================================== */
+    :root,
+    html[data-theme="dark"] {
+      --bg: #000000;
+      --surface: #0a0a0a;
+      --surface-alt: #121212;
+      --text: #f5f5f5;
+      --text-muted: #a3a3a3;
+      --text-dim: #737373;
+      --border: #262626;
+      --border-strong: #525252;
+      --invert-bg: #f5f5f5;
+      --invert-text: #000000;
+      --track: #262626;
+      --thumb: #f5f5f5;
+      --nav-h: 64px;
+      --header-h: 52px;
+      color-scheme: dark;
+    }
+
+    html[data-theme="light"] {
+      --bg: #ffffff;
+      --surface: #fafafa;
+      --surface-alt: #f0f0f0;
+      --text: #0a0a0a;
+      --text-muted: #525252;
+      --text-dim: #737373;
+      --border: #e5e5e5;
+      --border-strong: #a3a3a3;
+      --invert-bg: #0a0a0a;
+      --invert-text: #ffffff;
+      --track: #d4d4d4;
+      --thumb: #0a0a0a;
+      color-scheme: light;
+    }
+
+    /* =====================================================================
+       FASE 2 & 5: TIPOGRAFÍA ORCA + CERO ANIMACIONES / TRANSICIONES PESADAS
+       ===================================================================== */
+    *, *::before, *::after {
+      box-sizing: border-box;
+      transition: none !important;
+      animation: none !important;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'JetBrains Mono', 'Fira Code', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 13px;
+      line-height: 1.5;
+      overflow-x: hidden;
+      -webkit-text-size-adjust: 100%;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      min-height: 100vh;
+      padding-top: var(--header-h);
+      padding-bottom: calc(var(--nav-h) + env(safe-area-inset-bottom, 0px) + 20px);
+    }
+
+    .mono-num,
+    .kpi-val,
+    .timer-display,
+    table td,
+    table th,
+    input[type="number"],
+    input[type="date"] {
+      font-variant-numeric: tabular-nums;
+    }
+
+    button, input, textarea, select {
+      font-family: inherit;
+      font-size: inherit;
+      color: inherit;
+    }
+
+    /* Header compacto */
+    .app-header {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: var(--header-h);
+      background: var(--bg);
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 12px;
+      z-index: 40;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      min-width: 0;
+    }
+
+    .brand-title {
+      font-size: 14px;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      white-space: nowrap;
+    }
+
+    .tag {
+      font-size: 10px;
+      font-weight: 600;
+      letter-spacing: 0.04em;
+      padding: 2px 6px;
+      border: 1px solid var(--border-strong);
+      color: var(--text-muted);
+      white-space: nowrap;
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .icon-btn {
+      min-width: 44px;
+      min-height: 44px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 2px;
+      cursor: pointer;
+      padding: 0 10px;
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.04em;
+    }
+
+    .icon-btn:active {
+      background: var(--invert-bg);
+      color: var(--invert-text);
+    }
+
+    /* Contenedor principal */
+    .container {
+      width: 100%;
+      max-width: 780px;
+      margin: 0 auto;
+      padding: 12px;
+    }
+
+    .tab-panel {
+      display: none;
+    }
+
+    .tab-panel.active {
+      display: block;
+    }
+
+    .sec-label {
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      margin: 0 0 8px 0;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 2px;
+      padding: 14px;
+      margin-bottom: 12px;
+    }
+
+    .demo-banner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      border: 1px dashed var(--border-strong);
+      background: var(--surface-alt);
+      padding: 10px 12px;
+      margin-bottom: 12px;
+      font-size: 12px;
+      flex-wrap: wrap;
+    }
+
+    .demo-banner[hidden] {
+      display: none;
+    }
+
+    /* KPIs */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    @media (min-width: 560px) {
+      .kpi-grid.cols-4 {
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+      }
+      .kpi-grid.cols-3 {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+      }
+    }
+
+    .kpi-box {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      padding: 10px 12px;
+      border-radius: 2px;
+    }
+
+    .kpi-label {
+      font-size: 10px;
+      color: var(--text-muted);
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+    }
+
+    .kpi-val {
+      font-size: 22px;
+      font-weight: 700;
+      margin-top: 2px;
+      line-height: 1.2;
+    }
+
+    .kpi-sub {
+      font-size: 11px;
+      color: var(--text-dim);
+      margin-top: 2px;
+    }
+
+    /* Controles táctiles >= 44px */
+    .field {
+      margin-bottom: 14px;
+    }
+
+    .field-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      margin-bottom: 6px;
+      gap: 8px;
+    }
+
+    .field-label {
+      font-size: 12px;
+      font-weight: 600;
+    }
+
+    .field-val {
+      font-size: 13px;
+      font-weight: 700;
+    }
+
+    input[type="text"],
+    input[type="number"],
+    input[type="date"],
+    textarea,
+    select {
+      width: 100%;
+      min-height: 44px;
+      padding: 8px 10px;
+      background: var(--bg);
+      border: 1px solid var(--border-strong);
+      border-radius: 2px;
+      outline: none;
+    }
+
+    input[type="text"]:focus,
+    input[type="number"]:focus,
+    input[type="date"]:focus,
+    textarea:focus,
+    select:focus {
+      border-color: var(--text);
+    }
+
+    textarea {
+      min-height: 84px;
+      resize: vertical;
+    }
+
+    /* Sliders con área táctil >= 44px y thumb 26px */
+    input[type="range"] {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 100%;
+      height: 44px;
+      background: transparent;
+      cursor: pointer;
+      margin: 0;
+      padding: 0;
+    }
+
+    input[type="range"]::-webkit-slider-runnable-track {
+      height: 2px;
+      background: var(--track);
+    }
+
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 26px;
+      height: 26px;
+      border-radius: 2px;
+      background: var(--thumb);
+      border: 1px solid var(--bg);
+      margin-top: -12px;
+    }
+
+    input[type="range"]::-moz-range-track {
+      height: 2px;
+      background: var(--track);
+    }
+
+    input[type="range"]::-moz-range-thumb {
+      width: 26px;
+      height: 26px;
+      border-radius: 2px;
+      background: var(--thumb);
+      border: 1px solid var(--bg);
+    }
+
+    .stepper-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .btn {
+      min-height: 44px;
+      padding: 0 14px;
+      background: var(--bg);
+      color: var(--text);
+      border: 1px solid var(--border-strong);
+      border-radius: 2px;
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+
+    .btn:active {
+      background: var(--surface-alt);
+    }
+
+    .btn-primary {
+      background: var(--invert-bg);
+      color: var(--invert-text);
+      border-color: var(--invert-bg);
+    }
+
+    .btn-primary:active {
+      opacity: 0.85;
+    }
+
+    .btn-block {
+      width: 100%;
+    }
+
+    .btn-sm {
+      min-height: 44px;
+      padding: 0 10px;
+      font-size: 11px;
+    }
+
+    .btn-row {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .btn-row > .btn {
+      flex: 1 1 auto;
+    }
+
+    /* Checklist hábitos */
+    .habits-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 8px;
+    }
+
+    @media (min-width: 520px) {
+      .habits-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+
+    .habit-item {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-height: 44px;
+      padding: 8px 10px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .habit-item input[type="checkbox"] {
+      width: 20px;
+      height: 20px;
+      accent-color: var(--text);
+      margin: 0;
+      flex-shrink: 0;
+    }
+
+    /* Temporizador Respirar 4-6 */
+    .breath-box {
+      border: 1px solid var(--border-strong);
+      background: var(--bg);
+      padding: 14px;
+      text-align: center;
+    }
+
+    .breath-phase {
+      font-size: 12px;
+      letter-spacing: 0.12em;
+      color: var(--text-muted);
+      text-transform: uppercase;
+    }
+
+    .timer-display {
+      font-size: 44px;
+      font-weight: 700;
+      line-height: 1.15;
+      margin: 6px 0;
+    }
+
+    .breath-bar-wrap {
+      width: 100%;
+      height: 6px;
+      background: var(--track);
+      margin: 10px 0 12px 0;
+    }
+
+    .breath-bar-fill {
+      height: 100%;
+      width: 0%;
+      background: var(--text);
+    }
+
+    .breath-meta {
+      font-size: 11px;
+      color: var(--text-muted);
+      margin-bottom: 12px;
+    }
+
+    /* Gráficos */
+    .chart-wrap {
+      position: relative;
+      width: 100%;
+      height: 240px;
+    }
+
+    .chart-legend {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      font-size: 11px;
+      color: var(--text-muted);
+      margin-top: 8px;
+    }
+
+    .legend-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .legend-line {
+      display: inline-block;
+      width: 20px;
+      height: 0;
+      border-top: 2px solid var(--text);
+    }
+
+    .legend-line.dashed {
+      border-top-style: dashed;
+      border-top-color: var(--text-muted);
+    }
+
+    .legend-line.dotted {
+      border-top-style: dotted;
+      border-top-color: var(--text-dim);
+    }
+
+    .offline-chart-notice {
+      border: 1px dashed var(--border-strong);
+      padding: 16px;
+      text-align: center;
+      font-size: 12px;
+      color: var(--text-muted);
+      margin-bottom: 10px;
+    }
+
+    .offline-chart-notice[hidden] {
+      display: none;
+    }
+
+    /* Tabla y Lista */
+    .toolbar {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 12px;
+      flex-wrap: wrap;
+    }
+
+    .search-wrap {
+      display: flex;
+      flex: 1 1 200px;
+      gap: 6px;
+    }
+
+    .record-card {
+      border: 1px solid var(--border);
+      background: var(--bg);
+      padding: 12px;
+      margin-bottom: 8px;
+    }
+
+    .record-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 6px;
+      margin-bottom: 8px;
+    }
+
+    .record-date {
+      font-weight: 700;
+      font-size: 13px;
+    }
+
+    .record-metrics {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 6px;
+      font-size: 11px;
+    }
+
+    .record-note {
+      margin-top: 8px;
+      padding: 8px;
+      border-left: 2px solid var(--border-strong);
+      background: var(--surface-alt);
+      font-size: 12px;
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+
+    .record-note[hidden] {
+      display: none;
+    }
+
+    .record-actions {
+      display: flex;
+      gap: 6px;
+      margin-top: 10px;
+      flex-wrap: wrap;
+    }
+
+    .table-scroll {
+      width: 100%;
+      overflow-x: auto;
+      border: 1px solid var(--border);
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      min-width: 540px;
+      font-size: 12px;
+    }
+
+    th, td {
+      border-bottom: 1px solid var(--border);
+      padding: 8px 6px;
+      text-align: left;
+      vertical-align: middle;
+    }
+
+    th {
+      background: var(--surface-alt);
+      font-size: 10px;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+    }
+
+    /* Barra de navegación fija inferior (Android First) */
+    .bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      height: calc(var(--nav-h) + env(safe-area-inset-bottom, 0px));
+      padding-bottom: env(safe-area-inset-bottom, 0px);
+      background: var(--bg);
+      border-top: 1px solid var(--border);
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      z-index: 40;
+    }
+
+    .nav-btn {
+      min-height: 44px;
+      background: var(--bg);
+      color: var(--text-muted);
+      border: 0;
+      border-right: 1px solid var(--border);
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 3px;
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+    }
+
+    .nav-btn:last-child {
+      border-right: 0;
+    }
+
+    .nav-btn.active {
+      background: var(--invert-bg);
+      color: var(--invert-text);
+    }
+
+    .nav-glyph {
+      font-size: 14px;
+      line-height: 1;
+    }
+
+    /* Modal B&N */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.85);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 100;
+    }
+
+    .modal-backdrop[hidden] {
+      display: none;
+    }
+
+    .modal-box {
+      width: 100%;
+      max-width: 380px;
+      background: var(--surface);
+      border: 1px solid var(--text);
+      padding: 16px;
+    }
+
+    .modal-title {
+      font-size: 13px;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      margin-bottom: 8px;
+    }
+
+    .modal-msg {
+      font-size: 12px;
+      color: var(--text-muted);
+      margin-bottom: 14px;
+    }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      left: 50%;
+      transform: translateX(-50%);
+      bottom: calc(var(--nav-h) + env(safe-area-inset-bottom, 0px) + 12px);
+      background: var(--invert-bg);
+      color: var(--invert-text);
+      border: 1px solid var(--border-strong);
+      padding: 10px 14px;
+      font-size: 12px;
+      font-weight: 700;
+      z-index: 90;
+      max-width: calc(100vw - 24px);
+      text-align: center;
+    }
+
+    .toast[hidden] {
+      display: none;
+    }
+
+    .muted {
+      color: var(--text-muted);
+      font-size: 11px;
+    }
+
+    .kv-list {
+      border-top: 1px solid var(--border);
+      margin-top: 8px;
+    }
+
+    .kv-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 0;
+      border-bottom: 1px solid var(--border);
+      font-size: 12px;
+    }
+  </style>
+</head>
+<body>
+  <header class="app-header">
+    <div class="brand">
+      <span class="brand-title">LIVE ACTION</span>
+      <span class="tag">[v1.0]</span>
+    </div>
+    <div class="header-actions">
+      <span class="tag" id="net-badge">[LOCAL]</span>
+      <button type="button" class="icon-btn" id="theme-toggle" aria-label="Cambiar tema B&N">OLED</button>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- ==================== TAB 1: HOY ==================== -->
+    <section class="tab-panel active" id="tab-hoy" aria-label="Registro diario">
+      <div class="demo-banner" id="demo-banner" hidden>
+        <span>// Datos de ejemplo cargados para vista previa.</span>
+        <button type="button" class="btn btn-sm" id="btn-clear-demo">BORRAR EJEMPLOS</button>
+      </div>
+
+      <div class="card">
+        <p class="sec-label">// 01_ESTADO_ACTUAL</p>
+        <div class="kpi-grid cols-4">
+          <div class="kpi-box">
+            <div class="kpi-label">DISPONIBILIDAD</div>
+            <div class="kpi-val" id="kpi-readiness">--%</div>
+            <div class="kpi-sub" id="kpi-readiness-sub">Sin datos</div>
+          </div>
+          <div class="kpi-box">
+            <div class="kpi-label">ENERGÍA PROM.</div>
+            <div class="kpi-val" id="kpi-energy">--%</div>
+            <div class="kpi-sub">Claridad mental</div>
+          </div>
+          <div class="kpi-box">
+            <div class="kpi-label">CORTISOL PROM.</div>
+            <div class="kpi-val" id="kpi-cortisol">--%</div>
+            <div class="kpi-sub">Estrés percibido</div>
+          </div>
+          <div class="kpi-box">
+            <div class="kpi-label">SUEÑO PROM.</div>
+            <div class="kpi-val" id="kpi-sleep">--h</div>
+            <div class="kpi-sub" id="kpi-sleep-goal">Meta: 9.0h</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <p class="sec-label">// 02_REGISTRO_DIARIO</p>
+        <form id="entry-form" autocomplete="off">
+          <div class="field">
+            <div class="field-head">
+              <label class="field-label" for="in-date">Fecha</label>
+              <span class="field-val" id="preview-readiness">Índice: --%</span>
+            </div>
+            <input type="date" id="in-date" required>
+          </div>
+
+          <div class="field">
+            <div class="field-head">
+              <label class="field-label" for="in-sleep">Horas de sueño</label>
+              <span class="field-val mono-num" id="val-sleep">7.5 h</span>
+            </div>
+            <div class="stepper-row">
+              <button type="button" class="btn" id="sleep-minus" aria-label="Restar media hora">-0.5</button>
+              <input type="range" id="in-sleep" min="3" max="12" step="0.5" value="7.5">
+              <button type="button" class="btn" id="sleep-plus" aria-label="Sumar media hora">+0.5</button>
+            </div>
+          </div>
+
+          <div class="field">
+            <div class="field-head">
+              <label class="field-label" for="in-energy">Energía y claridad mental (%)</label>
+              <span class="field-val mono-num" id="val-energy">50%</span>
+            </div>
+            <input type="range" id="in-energy" min="0" max="100" step="1" value="50">
+          </div>
+
+          <div class="field">
+            <div class="field-head">
+              <label class="field-label" for="in-cortisol">Estrés / Cortisol percibido (%)</label>
+              <span class="field-val mono-num" id="val-cortisol">55%</span>
+            </div>
+            <input type="range" id="in-cortisol" min="0" max="100" step="1" value="55">
+          </div>
+
+          <div class="field">
+            <div class="field-head">
+              <span class="field-label">Checklist de hábitos antiestrés</span>
+              <span class="field-val mono-num" id="val-habits">0%</span>
+            </div>
+            <div class="habits-grid">
+              <label class="habit-item">
+                <input type="checkbox" class="habit-cb" id="hab-breath">
+                <span>Respiración 4-6</span>
+              </label>
+              <label class="habit-item">
+                <input type="checkbox" class="habit-cb" id="hab-dump">
+                <span>Descarga mental</span>
+              </label>
+              <label class="habit-item">
+                <input type="checkbox" class="habit-cb" id="hab-walk">
+                <span>Movimiento 30 min</span>
+              </label>
+              <label class="habit-item">
+                <input type="checkbox" class="habit-cb" id="hab-screens">
+                <span>Sin pantallas antes</span>
+              </label>
+            </div>
+          </div>
+
+          <div class="field">
+            <div class="field-head">
+              <label class="field-label" for="in-note">Descarga mental (notas antes de dormir)</label>
+            </div>
+            <textarea id="in-note" placeholder="Escribe lo que tienes en la cabeza para sacarlo de la memoria de trabajo..."></textarea>
+          </div>
+
+          <button type="submit" class="btn btn-primary btn-block" id="btn-save-entry">GUARDAR REGISTRO</button>
+        </form>
+      </div>
+
+      <div class="card">
+        <p class="sec-label">// 03_RESPIRAR_4-6</p>
+        <div class="breath-box">
+          <div class="breath-phase" id="breath-phase">LISTO · 10 CICLOS</div>
+          <div class="timer-display" id="breath-timer">00:04</div>
+          <div class="breath-bar-wrap">
+            <div class="breath-bar-fill" id="breath-bar"></div>
+          </div>
+          <div class="breath-meta" id="breath-meta">Ciclo 0 / 10 · Inhala 4s · Exhala 6s</div>
+          <div class="btn-row">
+            <button type="button" class="btn btn-primary" id="btn-breath-start">INICIAR</button>
+            <button type="button" class="btn" id="btn-breath-reset">REINICIAR</button>
+            <button type="button" class="btn" id="btn-breath-audio">AUDIO: OFF</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 2: GRÁFICOS ==================== -->
+    <section class="tab-panel" id="tab-graficos" aria-label="Gráficos y simulación">
+      <div class="offline-chart-notice" id="chart-offline-notice" hidden>
+        [OFFLINE] Chart.js aún no está en caché. Abre la app una vez con internet para activar los gráficos locales.
+      </div>
+
+      <div class="card">
+        <p class="sec-label">// 01_SIMULACION_RECUPERACION</p>
+        <div class="kpi-grid cols-3">
+          <div class="kpi-box">
+            <div class="kpi-label">INICIAL</div>
+            <div class="kpi-val">35%</div>
+            <div class="kpi-sub">Energía base</div>
+          </div>
+          <div class="kpi-box">
+            <div class="kpi-label">PROYECTADA</div>
+            <div class="kpi-val" id="sim-kpi-energy">--%</div>
+            <div class="kpi-sub" id="sim-kpi-weeks">En 8 semanas</div>
+          </div>
+          <div class="kpi-box">
+            <div class="kpi-label">CORTISOL EST.</div>
+            <div class="kpi-val" id="sim-kpi-cortisol">--%</div>
+            <div class="kpi-sub" id="sim-kpi-cross">Cruce: --</div>
+          </div>
+        </div>
+
+        <div class="field">
+          <div class="field-head">
+            <label class="field-label" for="sim-sleep">Horas de sueño por noche</label>
+            <span class="field-val mono-num" id="sim-val-sleep">9.0 h</span>
+          </div>
+          <input type="range" id="sim-sleep" min="5" max="9" step="0.5" value="9">
+        </div>
+
+        <div class="field">
+          <div class="field-head">
+            <label class="field-label" for="sim-consistency">Constancia hábitos antiestrés (%)</label>
+            <span class="field-val mono-num" id="sim-val-consistency">65%</span>
+          </div>
+          <input type="range" id="sim-consistency" min="20" max="100" step="5" value="65">
+        </div>
+
+        <div class="field">
+          <div class="field-head">
+            <label class="field-label" for="sim-weeks">Horizonte (semanas)</label>
+            <span class="field-val mono-num" id="sim-val-weeks">8 sem</span>
+          </div>
+          <input type="range" id="sim-weeks" min="4" max="24" step="2" value="8">
+        </div>
+
+        <div class="chart-wrap">
+          <canvas id="chart-main"></canvas>
+        </div>
+        <div class="chart-legend">
+          <span class="legend-item"><span class="legend-line"></span>Energía proyectada (%)</span>
+          <span class="legend-item"><span class="legend-line dashed"></span>Cortisol estimado (%)</span>
+          <span class="legend-item"><span class="legend-line dotted"></span>Energía real registrada</span>
+        </div>
+        <p class="muted" style="margin:8px 0 0 0;">Simulación orientativa promedio (22 años / 76 kg). No reemplaza evaluación médica.</p>
+      </div>
+
+      <div class="card">
+        <p class="sec-label">// 02_HISTORIAL_SUENO</p>
+        <div class="chart-wrap">
+          <canvas id="chart-sleep"></canvas>
+        </div>
+        <div class="chart-legend">
+          <span class="legend-item"><span class="legend-line"></span>Sueño diario (h)</span>
+          <span class="legend-item"><span class="legend-line dashed"></span>Meta de sueño</span>
+        </div>
+      </div>
+
+      <div class="card">
+        <p class="sec-label">// 03_CONSTANCIA_Y_ESTRÉS</p>
+        <div class="chart-wrap">
+          <canvas id="chart-consistency"></canvas>
+        </div>
+        <div class="chart-legend">
+          <span class="legend-item"><span class="legend-line"></span>Hábitos (%)</span>
+          <span class="legend-item"><span class="legend-line dashed"></span>Cortisol real (%)</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 3: TABLA ==================== -->
+    <section class="tab-panel" id="tab-tabla" aria-label="Historial y archivo">
+      <div class="card">
+        <p class="sec-label">// 01_HISTORIAL_Y_DESCARGA_MENTAL</p>
+        <div class="toolbar">
+          <div class="search-wrap">
+            <input type="text" id="search-input" placeholder="Buscar fecha o nota...">
+            <button type="button" class="btn btn-sm" id="btn-search-clear" aria-label="Limpiar búsqueda">×</button>
+          </div>
+          <div class="btn-row" style="flex:0 0 auto;">
+            <button type="button" class="btn btn-sm btn-primary" id="view-list-btn">[LISTA]</button>
+            <button type="button" class="btn btn-sm" id="view-table-btn">[TABLA]</button>
+          </div>
+        </div>
+        <div id="records-container"></div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 4: METAS ==================== -->
+    <section class="tab-panel" id="tab-metas" aria-label="Metas y respaldo">
+      <div class="card">
+        <p class="sec-label">// 01_PERFIL_Y_METAS</p>
+        <form id="goals-form">
+          <div class="kpi-grid">
+            <div class="field" style="margin:0;">
+              <label class="field-label" for="goal-age">Edad</label>
+              <input type="number" id="goal-age" min="12" max="100" value="22">
+            </div>
+            <div class="field" style="margin:0;">
+              <label class="field-label" for="goal-weight">Peso (kg)</label>
+              <input type="number" id="goal-weight" min="30" max="200" value="76">
+            </div>
+            <div class="field" style="margin:0;">
+              <label class="field-label" for="goal-sleep">Meta sueño (h)</label>
+              <input type="number" id="goal-sleep" min="5" max="12" step="0.5" value="9">
+            </div>
+            <div class="field" style="margin:0;">
+              <label class="field-label" for="goal-weeks">Meta semanas</label>
+              <input type="number" id="goal-weeks" min="4" max="24" step="2" value="8">
+            </div>
+          </div>
+          <div style="margin-top:12px;">
+            <button type="submit" class="btn btn-primary btn-block">GUARDAR METAS</button>
+          </div>
+        </form>
+      </div>
+
+      <div class="card">
+        <p class="sec-label">// 02_RESPALDO_LOCAL</p>
+        <div class="btn-row" style="margin-bottom:8px;">
+          <button type="button" class="btn" id="btn-export-csv">EXPORTAR CSV</button>
+          <button type="button" class="btn" id="btn-export-json">EXPORTAR JSON</button>
+        </div>
+        <div class="btn-row" style="margin-bottom:8px;">
+          <button type="button" class="btn" id="btn-import-trigger">IMPORTAR JSON</button>
+          <input type="file" id="import-file" accept=".json,application/json" hidden>
+          <button type="button" class="btn" id="btn-reset-demo">CARGAR EJEMPLOS</button>
+        </div>
+        <button type="button" class="btn btn-block" id="btn-clear-all">BORRAR TODOS LOS DATOS</button>
+      </div>
+
+      <div class="card">
+        <p class="sec-label">// 03_ESTADO_DEL_SISTEMA</p>
+        <div class="kv-list">
+          <div class="kv-row"><span>Versión</span><span class="mono-num">v1.0.0</span></div>
+          <div class="kv-row"><span>Registros</span><span class="mono-num" id="stat-count">0</span></div>
+          <div class="kv-row"><span>Service Worker</span><span id="sw-status">[NO DISPONIBLE]</span></div>
+          <div class="kv-row"><span>Modo</span><span id="theme-status">OSCURO (OLED)</span></div>
+          <div class="kv-row"><span>Almacenamiento</span><span>localStorage</span></div>
+        </div>
+        <p class="muted" style="margin:10px 0 0 0;">
+          Para APK nativo: sube esta carpeta a GitHub y revisa la pestaña <strong>Actions</strong> (workflow incluido) o usa <strong>GitHub Pages + PWABuilder</strong>.
+        </p>
+      </div>
+    </section>
+  </main>
+
+  <nav class="bottom-nav" id="bottom-nav" aria-label="Navegación principal">
+    <button type="button" class="nav-btn active" data-tab="hoy">
+      <span class="nav-glyph">[+]</span>
+      <span>HOY</span>
+    </button>
+    <button type="button" class="nav-btn" data-tab="graficos">
+      <span class="nav-glyph">[/]</span>
+      <span>GRÁFICOS</span>
+    </button>
+    <button type="button" class="nav-btn" data-tab="tabla">
+      <span class="nav-glyph">[=]</span>
+      <span>TABLA</span>
+    </button>
+    <button type="button" class="nav-btn" data-tab="metas">
+      <span class="nav-glyph">[*]</span>
+      <span>METAS</span>
+    </button>
+  </nav>
+
+  <!-- MODAL B&N -->
+  <div class="modal-backdrop" id="confirm-modal" hidden role="dialog" aria-modal="true" aria-labelledby="modal-title">
+    <div class="modal-box">
+      <div class="modal-title" id="modal-title">CONFIRMAR</div>
+      <div class="modal-msg" id="modal-msg">¿Deseas continuar?</div>
+      <div class="btn-row">
+        <button type="button" class="btn" id="modal-cancel">CANCELAR</button>
+        <button type="button" class="btn btn-primary" id="modal-confirm">CONFIRMAR</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- TOAST -->
+  <div class="toast" id="toast" hidden role="status" aria-live="polite"></div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      var STORAGE_KEY = 'liveActionData';
+      var LEGACY_KEY = 'liveActionV2Data';
+      var THEME_KEY = 'liveActionTheme';
+      var TOTAL_BREATH_CYCLES = 10;
+
+      var state = {
+        entries: [],
+        settings: defaultSettings(),
+        isDemo: false
+      };
+
+      var activeTab = 'hoy';
+      var tableView = 'list';
+      var chartsDirty = true;
+      var chartInstances = { main: null, sleep: null, consistency: null };
+      var modalAction = null;
+      var toastTimerId = null;
+
+      var breath = {
+        running: false,
+        phase: 'inhale', // 'inhale' (4s) | 'exhale' (6s)
+        secLeft: 4,
+        cycle: 0,
+        intervalId: null,
+        audioEnabled: false,
+        audioCtx: null
+      };
+
+      var dom = {
+        metaTheme: document.getElementById('meta-theme-color'),
+        netBadge: document.getElementById('net-badge'),
+        themeToggle: document.getElementById('theme-toggle'),
+        themeStatus: document.getElementById('theme-status'),
+        swStatus: document.getElementById('sw-status'),
+        statCount: document.getElementById('stat-count'),
+        demoBanner: document.getElementById('demo-banner'),
+        btnClearDemo: document.getElementById('btn-clear-demo'),
+        kpiReadiness: document.getElementById('kpi-readiness'),
+        kpiReadinessSub: document.getElementById('kpi-readiness-sub'),
+        kpiEnergy: document.getElementById('kpi-energy'),
+        kpiCortisol: document.getElementById('kpi-cortisol'),
+        kpiSleep: document.getElementById('kpi-sleep'),
+        kpiSleepGoal: document.getElementById('kpi-sleep-goal'),
+        entryForm: document.getElementById('entry-form'),
+        inDate: document.getElementById('in-date'),
+        inSleep: document.getElementById('in-sleep'),
+        inEnergy: document.getElementById('in-energy'),
+        inCortisol: document.getElementById('in-cortisol'),
+        inNote: document.getElementById('in-note'),
+        valSleep: document.getElementById('val-sleep'),
+        valEnergy: document.getElementById('val-energy'),
+        valCortisol: document.getElementById('val-cortisol'),
+        valHabits: document.getElementById('val-habits'),
+        previewReadiness: document.getElementById('preview-readiness'),
+        sleepMinus: document.getElementById('sleep-minus'),
+        sleepPlus: document.getElementById('sleep-plus'),
+        habBreath: document.getElementById('hab-breath'),
+        habDump: document.getElementById('hab-dump'),
+        habWalk: document.getElementById('hab-walk'),
+        habScreens: document.getElementById('hab-screens'),
+        breathPhase: document.getElementById('breath-phase'),
+        breathTimer: document.getElementById('breath-timer'),
+        breathBar: document.getElementById('breath-bar'),
+        breathMeta: document.getElementById('breath-meta'),
+        btnBreathStart: document.getElementById('btn-breath-start'),
+        btnBreathReset: document.getElementById('btn-breath-reset'),
+        btnBreathAudio: document.getElementById('btn-breath-audio'),
+        chartOfflineNotice: document.getElementById('chart-offline-notice'),
+        simSleep: document.getElementById('sim-sleep'),
+        simConsistency: document.getElementById('sim-consistency'),
+        simWeeks: document.getElementById('sim-weeks'),
+        simValSleep: document.getElementById('sim-val-sleep'),
+        simValConsistency: document.getElementById('sim-val-consistency'),
+        simValWeeks: document.getElementById('sim-val-weeks'),
+        simKpiEnergy: document.getElementById('sim-kpi-energy'),
+        simKpiCortisol: document.getElementById('sim-kpi-cortisol'),
+        simKpiWeeks: document.getElementById('sim-kpi-weeks'),
+        simKpiCross: document.getElementById('sim-kpi-cross'),
+        searchInput: document.getElementById('search-input'),
+        btnSearchClear: document.getElementById('btn-search-clear'),
+        viewListBtn: document.getElementById('view-list-btn'),
+        viewTableBtn: document.getElementById('view-table-btn'),
+        recordsContainer: document.getElementById('records-container'),
+        goalsForm: document.getElementById('goals-form'),
+        goalAge: document.getElementById('goal-age'),
+        goalWeight: document.getElementById('goal-weight'),
+        goalSleep: document.getElementById('goal-sleep'),
+        goalWeeks: document.getElementById('goal-weeks'),
+        btnExportCsv: document.getElementById('btn-export-csv'),
+        btnExportJson: document.getElementById('btn-export-json'),
+        btnImportTrigger: document.getElementById('btn-import-trigger'),
+        importFile: document.getElementById('import-file'),
+        btnResetDemo: document.getElementById('btn-reset-demo'),
+        btnClearAll: document.getElementById('btn-clear-all'),
+        bottomNav: document.getElementById('bottom-nav'),
+        confirmModal: document.getElementById('confirm-modal'),
+        modalTitle: document.getElementById('modal-title'),
+        modalMsg: document.getElementById('modal-msg'),
+        modalCancel: document.getElementById('modal-cancel'),
+        modalConfirm: document.getElementById('modal-confirm'),
+        toast: document.getElementById('toast')
+      };
+
+      /* =====================================================================
+         UTILIDADES
+         ===================================================================== */
+      function defaultSettings() {
+        return { age: 22, weight: 76, sleepGoal: 9, weeksGoal: 8, simSleep: 9, simConsistency: 65 };
+      }
+
+      function getLocalDateISO(offsetDays) {
+        var d = new Date();
+        if (offsetDays) d.setDate(d.getDate() + offsetDays);
+        var y = d.getFullYear();
+        var m = String(d.getMonth() + 1).padStart(2, '0');
+        var day = String(d.getDate()).padStart(2, '0');
+        return y + '-' + m + '-' + day;
+      }
+
+      function formatShortDate(iso) {
+        if (!iso || typeof iso !== 'string') return '';
+        var p = iso.split('-');
+        if (p.length !== 3) return iso;
+        return p[2] + '/' + p[1];
+      }
+
+      function clamp(val, min, max) {
+        var num = Number(val);
+        if (isNaN(num)) return min;
+        return Math.min(max, Math.max(min, num));
+      }
+
+      function escapeHtml(str) {
+        return String(str || '')
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;')
+          .replace(/'/g, '&#39;');
+      }
+
+      function createDebounced(fn, wait) {
+        var tid = null;
+        function wrapped() {
+          var args = arguments;
+          var ctx = this;
+          if (tid !== null) clearTimeout(tid);
+          tid = setTimeout(function () {
+            tid = null;
+            fn.apply(ctx, args);
+          }, wait);
+        }
+        wrapped.cancel = function () {
+          if (tid !== null) {
+            clearTimeout(tid);
+            tid = null;
+          }
+        };
+        wrapped.flush = function () {
+          if (tid !== null) {
+            clearTimeout(tid);
+            tid = null;
+            fn();
+          }
+        };
+        return wrapped;
+      }
+
+      function createDemoEntries() {
+        return [
+          {
+            date: getLocalDateISO(-4),
+            sleep: 6.5,
+            energy: 38,
+            cortisol: 82,
+            habits: { breath: false, dump: true, walk: false, screens: false },
+            note: 'Mente acelerada antes de dormir. Pendientes del día.'
+          },
+          {
+            date: getLocalDateISO(-3),
+            sleep: 7.0,
+            energy: 44,
+            cortisol: 74,
+            habits: { breath: true, dump: true, walk: false, screens: false },
+            note: 'Respiración 4-6 ayudó a bajar la presión nocturna.'
+          },
+          {
+            date: getLocalDateISO(-2),
+            sleep: 7.5,
+            energy: 52,
+            cortisol: 66,
+            habits: { breath: true, dump: false, walk: true, screens: false },
+            note: 'Caminata de 35 min despejó la cabeza por la tarde.'
+          },
+          {
+            date: getLocalDateISO(-1),
+            sleep: 8.0,
+            energy: 58,
+            cortisol: 58,
+            habits: { breath: true, dump: true, walk: true, screens: false },
+            note: 'Menos rumiación mental al acostarme.'
+          },
+          {
+            date: getLocalDateISO(0),
+            sleep: 8.5,
+            energy: 64,
+            cortisol: 51,
+            habits: { breath: true, dump: true, walk: true, screens: true },
+            note: 'Mejor foco desde la mañana. Constancia en hábitos.'
+          }
+        ];
+      }
+
+      function calcHabitPct(habits) {
+        if (!habits) return 0;
+        var count = 0;
+        if (habits.breath) count++;
+        if (habits.dump) count++;
+        if (habits.walk) count++;
+        if (habits.screens) count++;
+        return Math.round((count / 4) * 100);
+      }
+
+      function sanitizeEntry(raw) {
+        if (!raw || typeof raw !== 'object' || !/^\d{4}-\d{2}-\d{2}$/.test(String(raw.date || ''))) {
+          return null;
+        }
+        var h = raw.habits && typeof raw.habits === 'object' ? raw.habits : {};
+        return {
+          date: String(raw.date),
+          sleep: Math.round(clamp(raw.sleep, 3, 12) * 2) / 2,
+          energy: Math.round(clamp(raw.energy, 0, 100)),
+          cortisol: Math.round(clamp(raw.cortisol, 0, 100)),
+          habits: {
+            breath: Boolean(h.breath),
+            dump: Boolean(h.dump),
+            walk: Boolean(h.walk),
+            screens: Boolean(h.screens)
+          },
+          note: String(raw.note || '').slice(0, 2000)
+        };
+      }
+
+      function sanitizeSettings(raw) {
+        var d = defaultSettings();
+        if (!raw || typeof raw !== 'object') return d;
+        return {
+          age: Math.round(clamp(raw.age !== undefined ? raw.age : d.age, 12, 100)),
+          weight: Math.round(clamp(raw.weight !== undefined ? raw.weight : d.weight, 30, 200)),
+          sleepGoal: Math.round(clamp(raw.sleepGoal !== undefined ? raw.sleepGoal : d.sleepGoal, 5, 12) * 2) / 2,
+          weeksGoal: Math.round(clamp(raw.weeksGoal !== undefined ? raw.weeksGoal : d.weeksGoal, 4, 24)),
+          simSleep: Math.round(clamp(raw.simSleep !== undefined ? raw.simSleep : d.simSleep, 5, 9) * 2) / 2,
+          simConsistency: Math.round(clamp(raw.simConsistency !== undefined ? raw.simConsistency : d.simConsistency, 20, 100))
+        };
+      }
+
+      function sortEntriesAsc(arr) {
+        return arr.slice().sort(function (a, b) { return a.date.localeCompare(b.date); });
+      }
+
+      function sortEntriesDesc(arr) {
+        return arr.slice().sort(function (a, b) { return b.date.localeCompare(a.date); });
+      }
+
+      /* =====================================================================
+         PERSISTENCIA (compatible con liveActionData / liveActionV2Data)
+         ===================================================================== */
+      function loadState() {
+        var raw = null;
+        try {
+          raw = localStorage.getItem(STORAGE_KEY) || localStorage.getItem(LEGACY_KEY);
+        } catch (e) {
+          raw = null;
+        }
+        if (raw) {
+          try {
+            var parsed = JSON.parse(raw);
+            var list = Array.isArray(parsed.entries) ? parsed.entries : (Array.isArray(parsed) ? parsed : []);
+            state.entries = list.map(sanitizeEntry).filter(Boolean);
+            state.settings = sanitizeSettings(parsed.settings || parsed.goals);
+            state.isDemo = Boolean(parsed.isDemo);
+            return;
+          } catch (e) {}
+        }
+        state.entries = createDemoEntries();
+        state.settings = defaultSettings();
+        state.isDemo = true;
+        saveState();
+      }
+
+      function saveState() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        } catch (e) {}
+      }
+
+      /* =====================================================================
+         FÓRMULAS EXACTAS DE RECUPERACIÓN MENTAL (22 años / 76 kg)
+         ===================================================================== */
+      function calcEnergyProj(t, sleep, consistency) {
+        return Math.min(100, 35 + (100 - 35) * (1 - Math.exp(-t * (0.04 + (sleep - 4.5) * 0.03 + (consistency / 100) * 0.14))));
+      }
+
+      function calcCortisolProj(t, sleep, consistency) {
+        return Math.max(15, 85 - (85 - 15) * (1 - Math.exp(-t * (0.03 + (sleep - 4.5) * 0.025 + (consistency / 100) * 0.13))));
+      }
+
+      function calcReadiness(entry) {
+        if (!entry) return 0;
+        var goal = state.settings.sleepGoal || 9;
+        var sleepScore = clamp((entry.sleep / goal) * 100, 0, 100);
+        var habitScore = calcHabitPct(entry.habits);
+        var calmScore = 100 - entry.cortisol;
+        return Math.round(clamp(entry.energy * 0.35 + calmScore * 0.30 + sleepScore * 0.25 + habitScore * 0.10, 0, 100));
+      }
+
+      /* =====================================================================
+         UI: TOAST, MODAL, TEMA, NAVEGACIÓN
+         ===================================================================== */
+      function showToast(msg) {
+        if (toastTimerId !== null) clearTimeout(toastTimerId);
+        dom.toast.textContent = msg;
+        dom.toast.hidden = false;
+        toastTimerId = setTimeout(function () {
+          dom.toast.hidden = true;
+          toastTimerId = null;
+        }, 2600);
+      }
+
+      function openConfirm(title, msg, onOk) {
+        dom.modalTitle.textContent = title;
+        dom.modalMsg.textContent = msg;
+        modalAction = onOk;
+        dom.confirmModal.hidden = false;
+      }
+
+      function closeConfirm() {
+        dom.confirmModal.hidden = true;
+        modalAction = null;
+      }
+
+      function getThemeColors() {
+        var dark = document.documentElement.getAttribute('data-theme') !== 'light';
+        return {
+          dark: dark,
+          bg: dark ? '#000000' : '#ffffff',
+          text: dark ? '#f5f5f5' : '#0a0a0a',
+          muted: dark ? '#a3a3a3' : '#525252',
+          dim: dark ? '#737373' : '#737373',
+          grid: dark ? '#262626' : '#e5e5e5',
+          fill: dark ? 'rgba(245,245,245,0.08)' : 'rgba(10,10,10,0.06)'
+        };
+      }
+
+      function applyTheme(theme) {
+        var t = theme === 'light' ? 'light' : 'dark';
+        document.documentElement.setAttribute('data-theme', t);
+        var color = t === 'light' ? '#ffffff' : '#000000';
+        dom.metaTheme.setAttribute('content', color);
+        dom.themeToggle.textContent = t === 'light' ? 'LIGHT' : 'OLED';
+        dom.themeStatus.textContent = t === 'light' ? 'CLARO (#FFFFFF)' : 'OSCURO (OLED)';
+        try { localStorage.setItem(THEME_KEY, t); } catch (e) {}
+        applyChartsTheme();
+      }
+
+      function initTheme() {
+        var saved = 'dark';
+        try { saved = localStorage.getItem(THEME_KEY) || 'dark'; } catch (e) {}
+        applyTheme(saved);
+      }
+
+      function switchTab(name) {
+        var valid = ['hoy', 'graficos', 'tabla', 'metas'];
+        if (valid.indexOf(name) === -1) name = 'hoy';
+        if (activeTab === 'hoy' && name !== 'hoy' && breath.running) {
+          stopBreathing(true);
+        }
+        activeTab = name;
+        for (var i = 0; i < valid.length; i++) {
+          var id = valid[i];
+          document.getElementById('tab-' + id).classList.toggle('active', id === name);
+        }
+        var btns = dom.bottomNav.querySelectorAll('.nav-btn');
+        for (var j = 0; j < btns.length; j++) {
+          btns[j].classList.toggle('active', btns[j].getAttribute('data-tab') === name);
+        }
+        if (name === 'graficos') {
+          if (chartsDirty || !chartInstances.main) {
+            syncAllCharts();
+          } else {
+            resizeVisibleCharts();
+          }
+        }
+        if (name === 'tabla') {
+          renderRecords();
+        }
+      }
+
+      /* =====================================================================
+         KPIs Y FORMULARIO DIARIO
+         ===================================================================== */
+      function renderKPIs() {
+        dom.demoBanner.hidden = !state.isDemo || state.entries.length === 0;
+        dom.statCount.textContent = String(state.entries.length);
+        dom.kpiSleepGoal.textContent = 'Meta: ' + state.settings.sleepGoal.toFixed(1) + 'h';
+
+        if (!state.entries.length) {
+          dom.kpiReadiness.textContent = '--%';
+          dom.kpiReadinessSub.textContent = 'Sin datos';
+          dom.kpiEnergy.textContent = '--%';
+          dom.kpiCortisol.textContent = '--%';
+          dom.kpiSleep.textContent = '--h';
+          return;
+        }
+
+        var sumE = 0, sumC = 0, sumS = 0;
+        for (var i = 0; i < state.entries.length; i++) {
+          sumE += state.entries[i].energy;
+          sumC += state.entries[i].cortisol;
+          sumS += state.entries[i].sleep;
+        }
+        var n = state.entries.length;
+        var sorted = sortEntriesDesc(state.entries);
+        var latest = sorted[0];
+        var ready = calcReadiness(latest);
+
+        dom.kpiReadiness.textContent = ready + '%';
+        dom.kpiReadinessSub.textContent = ready >= 70 ? 'Recuperando' : (ready >= 45 ? 'Estable' : 'Fatiga alta');
+        dom.kpiEnergy.textContent = Math.round(sumE / n) + '%';
+        dom.kpiCortisol.textContent = Math.round(sumC / n) + '%';
+        dom.kpiSleep.textContent = (sumS / n).toFixed(1) + 'h';
+      }
+
+      function getFormHabits() {
+        return {
+          breath: dom.habBreath.checked,
+          dump: dom.habDump.checked,
+          walk: dom.habWalk.checked,
+          screens: dom.habScreens.checked
+        };
+      }
+
+      function updateLiveReadinessPreview() {
+        var habits = getFormHabits();
+        var tmp = {
+          sleep: Number(dom.inSleep.value),
+          energy: Number(dom.inEnergy.value),
+          cortisol: Number(dom.inCortisol.value),
+          habits: habits
+        };
+        dom.valHabits.textContent = calcHabitPct(habits) + '%';
+        dom.previewReadiness.textContent = 'Índice: ' + calcReadiness(tmp) + '%';
+      }
+
+      var debouncedPreview = createDebounced(updateLiveReadinessPreview, 100);
+
+      function loadDateIntoForm(dateStr) {
+        dom.inDate.value = dateStr;
+        var found = null;
+        for (var i = 0; i < state.entries.length; i++) {
+          if (state.entries[i].date === dateStr) { found = state.entries[i]; break; }
+        }
+        if (found) {
+          dom.inSleep.value = String(found.sleep);
+          dom.inEnergy.value = String(found.energy);
+          dom.inCortisol.value = String(found.cortisol);
+          dom.habBreath.checked = Boolean(found.habits.breath);
+          dom.habDump.checked = Boolean(found.habits.dump);
+          dom.habWalk.checked = Boolean(found.habits.walk);
+          dom.habScreens.checked = Boolean(found.habits.screens);
+          dom.inNote.value = found.note || '';
+        } else {
+          dom.inSleep.value = String(state.settings.sleepGoal || 8);
+          dom.inEnergy.value = '50';
+          dom.inCortisol.value = '50';
+          dom.habBreath.checked = false;
+          dom.habDump.checked = false;
+          dom.habWalk.checked = false;
+          dom.habScreens.checked = false;
+          dom.inNote.value = '';
+        }
+        dom.valSleep.textContent = Number(dom.inSleep.value).toFixed(1) + ' h';
+        dom.valEnergy.textContent = dom.inEnergy.value + '%';
+        dom.valCortisol.textContent = dom.inCortisol.value + '%';
+        updateLiveReadinessPreview();
+      }
+
+      /* =====================================================================
+         RESPIRAR 4-6 (1 Hz, limpieza estricta y AudioContext bajo demanda)
+         ===================================================================== */
+      function formatTimer(sec) {
+        var s = Math.max(0, Math.floor(sec));
+        return '00:' + String(s).padStart(2, '0');
+      }
+
+      function playBreathTone(freq) {
+        if (!breath.audioEnabled) return;
+        try {
+          var AC = window.AudioContext || window.webkitAudioContext;
+          if (!AC) return;
+          if (!breath.audioCtx) breath.audioCtx = new AC();
+          if (breath.audioCtx.state === 'suspended') breath.audioCtx.resume();
+          var osc = breath.audioCtx.createOscillator();
+          var gain = breath.audioCtx.createGain();
+          osc.type = 'sine';
+          osc.frequency.value = freq;
+          gain.gain.value = 0.04;
+          osc.connect(gain);
+          gain.connect(breath.audioCtx.destination);
+          osc.start();
+          osc.stop(breath.audioCtx.currentTime + 0.14);
+        } catch (e) {}
+      }
+
+      function suspendAudio() {
+        try {
+          if (breath.audioCtx && breath.audioCtx.state === 'running') {
+            breath.audioCtx.suspend();
+          }
+        } catch (e) {}
+      }
+
+      function closeAudio() {
+        try {
+          if (breath.audioCtx) {
+            breath.audioCtx.close();
+            breath.audioCtx = null;
+          }
+        } catch (e) {
+          breath.audioCtx = null;
+        }
+      }
+
+      function updateBreathUI() {
+        var total = breath.phase === 'inhale' ? 4 : 6;
+        var pct = ((total - breath.secLeft) / total) * 100;
+        dom.breathBar.style.width = clamp(pct, 0, 100) + '%';
+        dom.breathTimer.textContent = formatTimer(breath.secLeft);
+        if (breath.running) {
+          dom.breathPhase.textContent = breath.phase === 'inhale' ? 'INHALA POR LA NARIZ' : 'EXHALA LENTO';
+          dom.btnBreathStart.textContent = 'PAUSAR';
+        } else if (breath.cycle >= TOTAL_BREATH_CYCLES) {
+          dom.breathPhase.textContent = 'COMPLETADO';
+          dom.btnBreathStart.textContent = 'INICIAR';
+        } else if (breath.cycle > 0) {
+          dom.breathPhase.textContent = 'EN PAUSA';
+          dom.btnBreathStart.textContent = 'CONTINUAR';
+        } else {
+          dom.breathPhase.textContent = 'LISTO · ' + TOTAL_BREATH_CYCLES + ' CICLOS';
+          dom.btnBreathStart.textContent = 'INICIAR';
+        }
+        dom.breathMeta.textContent = 'Ciclo ' + breath.cycle + ' / ' + TOTAL_BREATH_CYCLES + ' · Inhala 4s · Exhala 6s';
+        dom.btnBreathAudio.textContent = 'AUDIO: ' + (breath.audioEnabled ? 'ON' : 'OFF');
+      }
+
+      function clearBreathInterval() {
+        if (breath.intervalId !== null) {
+          clearInterval(breath.intervalId);
+          breath.intervalId = null;
+        }
+      }
+
+      function stopBreathing(silent) {
+        clearBreathInterval();
+        breath.running = false;
+        suspendAudio();
+        updateBreathUI();
+        if (!silent) showToast('Respiración en pausa');
+      }
+
+      function startBreathing() {
+        clearBreathInterval();
+        if (breath.cycle >= TOTAL_BREATH_CYCLES) {
+          breath.cycle = 0;
+          breath.phase = 'inhale';
+          breath.secLeft = 4;
+        }
+        breath.running = true;
+        playBreathTone(breath.phase === 'inhale' ? 396 : 264);
+        updateBreathUI();
+        breath.intervalId = setInterval(function () {
+          breath.secLeft--;
+          if (breath.secLeft <= 0) {
+            if (breath.phase === 'inhale') {
+              breath.phase = 'exhale';
+              breath.secLeft = 6;
+              playBreathTone(264);
+            } else {
+              breath.cycle++;
+              if (breath.cycle >= TOTAL_BREATH_CYCLES) {
+                clearBreathInterval();
+                breath.running = false;
+                breath.secLeft = 0;
+                closeAudio();
+                dom.habBreath.checked = true;
+                updateLiveReadinessPreview();
+                updateBreathUI();
+                showToast('10 ciclos completados ✓');
+                return;
+              }
+              breath.phase = 'inhale';
+              breath.secLeft = 4;
+              playBreathTone(396);
+            }
+          }
+          updateBreathUI();
+        }, 1000);
+      }
+
+      /* =====================================================================
+         FASE 3 & 5: CHART.JS MONOCROMÁTICO + CERO ANIMACIONES + LAZY
+         ===================================================================== */
+      function configureChartDefaults() {
+        if (typeof window.Chart !== 'function') return;
+        var Chart = window.Chart;
+        Chart.defaults.animation = false;
+        Chart.defaults.animations = { colors: false, x: false, y: false };
+        Chart.defaults.transitions = { active: { animation: { duration: 0 } } };
+        Chart.defaults.font.family = "'JetBrains Mono', monospace";
+        Chart.defaults.font.size = 11;
+      }
+
+      function getBaseChartOptions(c, maxY) {
+        return {
+          responsive: true,
+          maintainAspectRatio: false,
+          animation: false,
+          normalized: true,
+          devicePixelRatio: Math.min(window.devicePixelRatio || 1, 2),
+          plugins: {
+            legend: { display: false },
+            tooltip: {
+              animation: false,
+              backgroundColor: c.bg,
+              titleColor: c.text,
+              bodyColor: c.text,
+              borderColor: c.text,
+              borderWidth: 1,
+              cornerRadius: 0
+            }
+          },
+          scales: {
+            x: {
+              ticks: { color: c.muted, maxRotation: 0, autoSkip: true },
+              grid: { color: c.grid }
+            },
+            y: {
+              min: 0,
+              max: maxY,
+              ticks: { color: c.muted },
+              grid: { color: c.grid }
+            }
+          }
+        };
+      }
+
+      function toggleChartOfflineNotice(isOffline) {
+        dom.chartOfflineNotice.hidden = !isOffline;
+      }
+
+      function updateSimulationKPIs(sleep, consistency, weeks) {
+        var eEnd = Math.round(calcEnergyProj(weeks, sleep, consistency));
+        var cEnd = Math.round(calcCortisolProj(weeks, sleep, consistency));
+        var cross = '>';
+        for (var w = 0; w <= 24; w++) {
+          if (calcEnergyProj(w, sleep, consistency) >= calcCortisolProj(w, sleep, consistency)) {
+            cross = 'Sem ' + w;
+            break;
+          }
+        }
+        dom.simKpiEnergy.textContent = eEnd + '%';
+        dom.simKpiCortisol.textContent = cEnd + '%';
+        dom.simKpiWeeks.textContent = 'En ' + weeks + ' semanas';
+        dom.simKpiCross.textContent = 'Cruce: ' + cross;
+      }
+
+      function ensureChartsInitialized() {
+        if (typeof window.Chart !== 'function') {
+          toggleChartOfflineNotice(true);
+          return false;
+        }
+        toggleChartOfflineNotice(false);
+        configureChartDefaults();
+        var c = getThemeColors();
+        if (!chartInstances.main) {
+          chartInstances.main = new window.Chart(document.getElementById('chart-main'), {
+            type: 'line',
+            data: { labels: [], datasets: [] },
+            options: getBaseChartOptions(c, 100)
+          });
+        }
+        if (!chartInstances.sleep) {
+          chartInstances.sleep = new window.Chart(document.getElementById('chart-sleep'), {
+            type: 'line',
+            data: { labels: [], datasets: [] },
+            options: getBaseChartOptions(c, 12)
+          });
+        }
+        if (!chartInstances.consistency) {
+          chartInstances.consistency = new window.Chart(document.getElementById('chart-consistency'), {
+            type: 'bar',
+            data: { labels: [], datasets: [] },
+            options: getBaseChartOptions(c, 100)
+          });
+        }
+        return true;
+      }
+
+      function applyThemeToChartOptions(chart, c) {
+        chart.options.plugins.tooltip.backgroundColor = c.bg;
+        chart.options.plugins.tooltip.titleColor = c.text;
+        chart.options.plugins.tooltip.bodyColor = c.text;
+        chart.options.plugins.tooltip.borderColor = c.text;
+        chart.options.scales.x.ticks.color = c.muted;
+        chart.options.scales.x.grid.color = c.grid;
+        chart.options.scales.y.ticks.color = c.muted;
+        chart.options.scales.y.grid.color = c.grid;
+      }
+
+      function syncMainChart() {
+        var sleep = Number(dom.simSleep.value);
+        var consistency = Number(dom.simConsistency.value);
+        var weeks = Number(dom.simWeeks.value);
+        updateSimulationKPIs(sleep, consistency, weeks);
+        if (!ensureChartsInitialized()) return;
+
+        var c = getThemeColors();
+        var labels = [];
+        var eData = [];
+        var cData = [];
+        var realData = [];
+        var sorted = sortEntriesAsc(state.entries);
+        var avgReal = sorted.length
+          ? Math.round(sorted.reduce(function (s, e) { return s + e.energy; }, 0) / sorted.length)
+          : null;
+
+        for (var w = 0; w <= weeks; w++) {
+          labels.push('S' + w);
+          eData.push(Math.round(calcEnergyProj(w, sleep, consistency)));
+          cData.push(Math.round(calcCortisolProj(w, sleep, consistency)));
+          realData.push(w === 0 && avgReal !== null ? avgReal : null);
+        }
+
+        var ch = chartInstances.main;
+        applyThemeToChartOptions(ch, c);
+        ch.data.labels = labels;
+        ch.data.datasets = [
+          {
+            label: 'Energía (%)',
+            data: eData,
+            borderColor: c.text,
+            backgroundColor: c.fill,
+            borderWidth: 2,
+            fill: true,
+            pointRadius: 2,
+            tension: 0.2
+          },
+          {
+            label: 'Cortisol (%)',
+            data: cData,
+            borderColor: c.muted,
+            borderWidth: 2,
+            borderDash: [6, 4],
+            fill: false,
+            pointRadius: 2,
+            tension: 0.2
+          },
+          {
+            label: 'Promedio real',
+            data: realData,
+            borderColor: c.text,
+            backgroundColor: c.text,
+            borderWidth: 1,
+            borderDash: [2, 3],
+            pointRadius: 5,
+            spanGaps: false
+          }
+        ];
+        ch.update('none');
+      }
+
+      function syncAllCharts() {
+        syncMainChart();
+        if (!chartInstances.sleep || !chartInstances.consistency) {
+          chartsDirty = true;
+          return;
+        }
+        var c = getThemeColors();
+        var sorted = sortEntriesAsc(state.entries);
+        var labels = sorted.map(function (e) { return formatShortDate(e.date); });
+        var sleepVals = sorted.map(function (e) { return e.sleep; });
+        var goalLine = sorted.map(function () { return state.settings.sleepGoal || 9; });
+        var habVals = sorted.map(function (e) { return calcHabitPct(e.habits); });
+        var cortVals = sorted.map(function (e) { return e.cortisol; });
+
+        var chS = chartInstances.sleep;
+        applyThemeToChartOptions(chS, c);
+        chS.data.labels = labels;
+        chS.data.datasets = [
+          {
+            label: 'Sueño (h)',
+            data: sleepVals,
+            borderColor: c.text,
+            backgroundColor: c.fill,
+            borderWidth: 2,
+            fill: true,
+            pointRadius: 3
+          },
+          {
+            label: 'Meta',
+            data: goalLine,
+            borderColor: c.muted,
+            borderDash: [5, 5],
+            borderWidth: 1.5,
+            pointRadius: 0,
+            fill: false
+          }
+        ];
+        chS.update('none');
+
+        var chC = chartInstances.consistency;
+        applyThemeToChartOptions(chC, c);
+        chC.data.labels = labels;
+        chC.data.datasets = [
+          {
+            type: 'bar',
+            label: 'Hábitos (%)',
+            data: habVals,
+            backgroundColor: c.dark ? 'rgba(245,245,245,0.28)' : 'rgba(10,10,10,0.22)',
+            borderColor: c.text,
+            borderWidth: 1
+          },
+          {
+            type: 'line',
+            label: 'Cortisol (%)',
+            data: cortVals,
+            borderColor: c.muted,
+            borderDash: [5, 4],
+            borderWidth: 2,
+            pointRadius: 3,
+            fill: false
+          }
+        ];
+        chC.update('none');
+        chartsDirty = false;
+      }
+
+      function applyChartsTheme() {
+        if (activeTab === 'graficos') {
+          syncAllCharts();
+        } else {
+          chartsDirty = true;
+        }
+      }
+
+      function resizeVisibleCharts() {
+        if (activeTab !== 'graficos') return;
+        if (chartInstances.main) chartInstances.main.resize();
+        if (chartInstances.sleep) chartInstances.sleep.resize();
+        if (chartInstances.consistency) chartInstances.consistency.resize();
+      }
+
+      var debouncedSimUpdate = createDebounced(function () {
+        state.settings.simSleep = Number(dom.simSleep.value);
+        state.settings.simConsistency = Number(dom.simConsistency.value);
+        state.settings.weeksGoal = Math.round(Number(dom.simWeeks.value));
+        saveState();
+        syncMainChart();
+      }, 120);
+
+      var debouncedResize = createDebounced(resizeVisibleCharts, 200);
+
+      /* =====================================================================
+         TABLA Y LISTA (delegación de eventos)
+         ===================================================================== */
+      function renderRecords() {
+        var q = String(dom.searchInput.value || '').trim().toLowerCase();
+        var list = sortEntriesDesc(state.entries).filter(function (e) {
+          if (!q) return true;
+          return e.date.toLowerCase().indexOf(q) !== -1 ||
+                 String(e.note || '').toLowerCase().indexOf(q) !== -1;
+        });
+
+        dom.viewListBtn.classList.toggle('btn-primary', tableView === 'list');
+        dom.viewTableBtn.classList.toggle('btn-primary', tableView === 'table');
+
+        if (!list.length) {
+          dom.recordsContainer.innerHTML = '<div class="muted" style="padding:14px 0;">// Sin registros que coincidan.</div>';
+          return;
+        }
+
+        if (tableView === 'list') {
+          var html = '';
+          for (var i = 0; i < list.length; i++) {
+            var e = list[i];
+            var hab = calcHabitPct(e.habits);
+            var hasNote = Boolean(e.note && e.note.trim());
+            html +=
+              '<div class="record-card">' +
+                '<div class="record-top">' +
+                  '<span class="record-date mono-num">' + escapeHtml(e.date) + '</span>' +
+                  '<span class="tag mono-num">IDX ' + calcReadiness(e) + '%</span>' +
+                '</div>' +
+                '<div class="record-metrics mono-num">' +
+                  '<div><div class="kpi-label">SUEÑO</div><div>' + e.sleep.toFixed(1) + 'h</div></div>' +
+                  '<div><div class="kpi-label">ENERG.</div><div>' + e.energy + '%</div></div>' +
+                  '<div><div class="kpi-label">CORT.</div><div>' + e.cortisol + '%</div></div>' +
+                  '<div><div class="kpi-label">HÁBIT.</div><div>' + hab + '%</div></div>' +
+                '</div>' +
+                (hasNote ? '<div class="record-note" data-note-for="' + escapeHtml(e.date) + '" hidden>' + escapeHtml(e.note) + '</div>' : '') +
+                '<div class="record-actions">' +
+                  (hasNote ? '<button type="button" class="btn btn-sm" data-action="note" data-date="' + escapeHtml(e.date) + '">VER NOTA</button>' : '') +
+                  '<button type="button" class="btn btn-sm" data-action="edit" data-date="' + escapeHtml(e.date) + '">EDITAR</button>' +
+                  '<button type="button" class="btn btn-sm" data-action="del" data-date="' + escapeHtml(e.date) + '">BORRAR</button>' +
+                '</div>' +
+              '</div>';
+          }
+          dom.recordsContainer.innerHTML = html;
+        } else {
+          var rows = '';
+          for (var j = 0; j < list.length; j++) {
+            var r = list[j];
+            rows +=
+              '<tr>' +
+                '<td class="mono-num">' + escapeHtml(r.date) + '</td>' +
+                '<td class="mono-num">' + r.sleep.toFixed(1) + 'h</td>' +
+                '<td class="mono-num">' + r.energy + '%</td>' +
+                '<td class="mono-num">' + r.cortisol + '%</td>' +
+                '<td class="mono-num">' + calcHabitPct(r.habits) + '%</td>' +
+                '<td><button type="button" class="btn btn-sm" data-action="edit" data-date="' + escapeHtml(r.date) + '">ED</button> ' +
+                    '<button type="button" class="btn btn-sm" data-action="del" data-date="' + escapeHtml(r.date) + '">X</button></td>' +
+              '</tr>';
+          }
+          dom.recordsContainer.innerHTML =
+            '<div class="table-scroll"><table>' +
+              '<thead><tr><th>Fecha</th><th>Sueño</th><th>Energía</th><th>Cortisol</th><th>Hábitos</th><th>Acción</th></tr></thead>' +
+              '<tbody>' + rows + '</tbody>' +
+            '</table></div>';
+        }
+      }
+
+      var debouncedSearch = createDebounced(renderRecords, 220);
+
+      /* =====================================================================
+         METAS Y EXPORTACIÓN / IMPORTACIÓN
+         ===================================================================== */
+      function populateGoalsForm() {
+        dom.goalAge.value = String(state.settings.age);
+        dom.goalWeight.value = String(state.settings.weight);
+        dom.goalSleep.value = String(state.settings.sleepGoal);
+        dom.goalWeeks.value = String(state.settings.weeksGoal);
+      }
+
+      function syncSimSlidersWithGoals() {
+        dom.simSleep.value = String(clamp(state.settings.simSleep, 5, 9));
+        dom.simConsistency.value = String(clamp(state.settings.simConsistency, 20, 100));
+        dom.simWeeks.value = String(clamp(state.settings.weeksGoal, 4, 24));
+        dom.simValSleep.textContent = Number(dom.simSleep.value).toFixed(1) + ' h';
+        dom.simValConsistency.textContent = dom.simConsistency.value + '%';
+        dom.simValWeeks.textContent = dom.simWeeks.value + ' sem';
+        updateSimulationKPIs(Number(dom.simSleep.value), Number(dom.simConsistency.value), Number(dom.simWeeks.value));
+      }
+
+      function triggerDownload(filename, content, mime) {
+        var blob = new Blob([content], { type: mime });
+        var url = URL.createObjectURL(blob);
+        var a = document.createElement('a');
+        a.href = url;
+        a.download = filename;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
+      }
+
+      function csvEscape(v) {
+        var s = String(v === undefined || v === null ? '' : v);
+        if (/[",\r\n]/.test(s)) {
+          return '"' + s.replace(/"/g, '""') + '"';
+        }
+        return s;
+      }
+
+      function exportCSV() {
+        var lines = ['fecha,sueno_horas,energia_pct,cortisol_pct,habitos_pct,respiracion_4_6,descarga_mental,movimiento,sin_pantallas,nota'];
+        var sorted = sortEntriesAsc(state.entries);
+        for (var i = 0; i < sorted.length; i++) {
+          var e = sorted[i];
+          lines.push([
+            e.date,
+            e.sleep,
+            e.energy,
+            e.cortisol,
+            calcHabitPct(e.habits),
+            e.habits.breath ? 1 : 0,
+            e.habits.dump ? 1 : 0,
+            e.habits.walk ? 1 : 0,
+            e.habits.screens ? 1 : 0,
+            csvEscape(e.note)
+          ].join(','));
+        }
+        triggerDownload('live-action-backup-' + getLocalDateISO(0) + '.csv', lines.join('\n'), 'text/csv;charset=utf-8');
+        showToast('CSV exportado');
+      }
+
+      function exportJSON() {
+        triggerDownload('live-action-backup-' + getLocalDateISO(0) + '.json', JSON.stringify(state, null, 2), 'application/json;charset=utf-8');
+        showToast('JSON exportado');
+      }
+
+      function handleImportJSON(file) {
+        if (!file) return;
+        var reader = new FileReader();
+        reader.onload = function () {
+          try {
+            var parsed = JSON.parse(String(reader.result || '{}'));
+            var rawList = Array.isArray(parsed.entries) ? parsed.entries : (Array.isArray(parsed) ? parsed : null);
+            if (!rawList) throw new Error('Formato inválido');
+            var clean = rawList.map(sanitizeEntry).filter(Boolean);
+            state.entries = clean;
+            if (parsed.settings || parsed.goals) {
+              state.settings = sanitizeSettings(parsed.settings || parsed.goals);
+            }
+            state.isDemo = false;
+            saveState();
+            populateGoalsForm();
+            syncSimSlidersWithGoals();
+            renderKPIs();
+            loadDateIntoForm(dom.inDate.value || getLocalDateISO(0));
+            renderRecords();
+            chartsDirty = true;
+            if (activeTab === 'graficos') syncAllCharts();
+            showToast('Importados ' + clean.length + ' registros');
+          } catch (e) {
+            showToast('Error al importar JSON');
+          } finally {
+            dom.importFile.value = '';
+          }
+        };
+        reader.readAsText(file);
+      }
+
+      /* =====================================================================
+         RED, SERVICE WORKER Y LIMPIEZA GLOBAL
+         ===================================================================== */
+      function updateNetworkStatus() {
+        dom.netBadge.textContent = navigator.onLine ? '[ONLINE]' : '[OFFLINE]';
+      }
+
+      function registerServiceWorker() {
+        if (!('serviceWorker' in navigator)) {
+          dom.swStatus.textContent = '[NO SOPORTADO]';
+          return;
+        }
+        var proto = window.location.protocol;
+        var host = window.location.hostname;
+        var secure = proto === 'https:' || host === 'localhost' || host === '127.0.0.1';
+        if (!secure) {
+          dom.swStatus.textContent = '[LOCAL/APK]';
+          return;
+        }
+        navigator.serviceWorker.register('./sw.js')
+          .then(function () {
+            dom.swStatus.textContent = '[ACTIVO]';
+          })
+          .catch(function () {
+            dom.swStatus.textContent = '[PENDIENTE]';
+          });
+      }
+
+      function handleVisibilityChange() {
+        if (document.hidden && breath.running) {
+          stopBreathing(true);
+        }
+      }
+
+      var onWindowLoadChartRetry = function () {
+        if (activeTab === 'graficos' && typeof window.Chart === 'function' && !chartInstances.main) {
+          syncAllCharts();
+        }
+      };
+
+      function cleanupAll() {
+        debouncedPreview.cancel();
+        debouncedSimUpdate.cancel();
+        debouncedSearch.cancel();
+        debouncedResize.cancel();
+        clearBreathInterval();
+        closeAudio();
+        if (toastTimerId !== null) {
+          clearTimeout(toastTimerId);
+          toastTimerId = null;
+        }
+        if (chartInstances.main) { chartInstances.main.destroy(); chartInstances.main = null; }
+        if (chartInstances.sleep) { chartInstances.sleep.destroy(); chartInstances.sleep = null; }
+        if (chartInstances.consistency) { chartInstances.consistency.destroy(); chartInstances.consistency = null; }
+        window.removeEventListener('resize', debouncedResize);
+        window.removeEventListener('online', updateNetworkStatus);
+        window.removeEventListener('offline', updateNetworkStatus);
+        window.removeEventListener('load', onWindowLoadChartRetry);
+        document.removeEventListener('visibilitychange', handleVisibilityChange);
+      }
+
+      function handlePageHide() {
+        cleanupAll();
+      }
+
+      /* =====================================================================
+         EVENTOS
+         ===================================================================== */
+      function bindEvents() {
+        dom.themeToggle.addEventListener('click', function () {
+          var next = document.documentElement.getAttribute('data-theme') === 'light' ? 'dark' : 'light';
+          applyTheme(next);
+        });
+
+        dom.bottomNav.addEventListener('click', function (ev) {
+          var btn = ev.target.closest('.nav-btn');
+          if (!btn) return;
+          switchTab(btn.getAttribute('data-tab'));
+        });
+
+        dom.btnClearDemo.addEventListener('click', function () {
+          openConfirm('BORRAR EJEMPLOS', '¿Eliminar los 5 registros de ejemplo y empezar en blanco?', function () {
+            state.entries = [];
+            state.isDemo = false;
+            saveState();
+            renderKPIs();
+            loadDateIntoForm(getLocalDateISO(0));
+            renderRecords();
+            chartsDirty = true;
+            if (activeTab === 'graficos') syncAllCharts();
+            showToast('Ejemplos eliminados');
+          });
+        });
+
+        dom.inDate.addEventListener('change', function () {
+          if (dom.inDate.value) loadDateIntoForm(dom.inDate.value);
+        });
+
+        dom.inSleep.addEventListener('input', function () {
+          dom.valSleep.textContent = Number(dom.inSleep.value).toFixed(1) + ' h';
+          debouncedPreview();
+        });
+        dom.sleepMinus.addEventListener('click', function () {
+          dom.inSleep.value = String(clamp(Number(dom.inSleep.value) - 0.5, 3, 12));
+          dom.valSleep.textContent = Number(dom.inSleep.value).toFixed(1) + ' h';
+          debouncedPreview();
+        });
+        dom.sleepPlus.addEventListener('click', function () {
+          dom.inSleep.value = String(clamp(Number(dom.inSleep.value) + 0.5, 3, 12));
+          dom.valSleep.textContent = Number(dom.inSleep.value).toFixed(1) + ' h';
+          debouncedPreview();
+        });
+
+        dom.inEnergy.addEventListener('input', function () {
+          dom.valEnergy.textContent = dom.inEnergy.value + '%';
+          debouncedPreview();
+        });
+        dom.inCortisol.addEventListener('input', function () {
+          dom.valCortisol.textContent = dom.inCortisol.value + '%';
+          debouncedPreview();
+        });
+
+        var cbs = [dom.habBreath, dom.habDump, dom.habWalk, dom.habScreens];
+        for (var i = 0; i < cbs.length; i++) {
+          cbs[i].addEventListener('change', updateLiveReadinessPreview);
+        }
+
+        dom.entryForm.addEventListener('submit', function (ev) {
+          ev.preventDefault();
+          var entry = sanitizeEntry({
+            date: dom.inDate.value || getLocalDateISO(0),
+            sleep: dom.inSleep.value,
+            energy: dom.inEnergy.value,
+            cortisol: dom.inCortisol.value,
+            habits: getFormHabits(),
+            note: dom.inNote.value
+          });
+          if (!entry) {
+            showToast('Fecha inválida');
+            return;
+          }
+          var idx = -1;
+          for (var k = 0; k < state.entries.length; k++) {
+            if (state.entries[k].date === entry.date) { idx = k; break; }
+          }
+          if (idx >= 0) state.entries[idx] = entry;
+          else state.entries.push(entry);
+          state.isDemo = false;
+          saveState();
+          renderKPIs();
+          renderRecords();
+          chartsDirty = true;
+          showToast('Guardado: ' + entry.date);
+        });
+
+        dom.btnBreathStart.addEventListener('click', function () {
+          if (breath.running) stopBreathing(false);
+          else startBreathing();
+        });
+        dom.btnBreathReset.addEventListener('click', function () {
+          clearBreathInterval();
+          breath.running = false;
+          breath.phase = 'inhale';
+          breath.secLeft = 4;
+          breath.cycle = 0;
+          closeAudio();
+          updateBreathUI();
+        });
+        dom.btnBreathAudio.addEventListener('click', function () {
+          breath.audioEnabled = !breath.audioEnabled;
+          if (!breath.audioEnabled) closeAudio();
+          updateBreathUI();
+        });
+
+        dom.simSleep.addEventListener('input', function () {
+          dom.simValSleep.textContent = Number(dom.simSleep.value).toFixed(1) + ' h';
+          debouncedSimUpdate();
+        });
+        dom.simConsistency.addEventListener('input', function () {
+          dom.simValConsistency.textContent = dom.simConsistency.value + '%';
+          debouncedSimUpdate();
+        });
+        dom.simWeeks.addEventListener('input', function () {
+          dom.simValWeeks.textContent = dom.simWeeks.value + ' sem';
+          debouncedSimUpdate();
+        });
+
+        dom.searchInput.addEventListener('input', debouncedSearch);
+        dom.searchInput.addEventListener('keydown', function (ev) {
+          if (ev.key === 'Enter') {
+            ev.preventDefault();
+            debouncedSearch.flush();
+          }
+        });
+        dom.btnSearchClear.addEventListener('click', function () {
+          dom.searchInput.value = '';
+          debouncedSearch.cancel();
+          renderRecords();
+        });
+
+        dom.viewListBtn.addEventListener('click', function () { tableView = 'list'; renderRecords(); });
+        dom.viewTableBtn.addEventListener('click', function () { tableView = 'table'; renderRecords(); });
+
+        dom.recordsContainer.addEventListener('click', function (ev) {
+          var btn = ev.target.closest('button[data-action]');
+          if (!btn) return;
+          var action = btn.getAttribute('data-action');
+          var date = btn.getAttribute('data-date');
+          if (action === 'note') {
+            var noteEl = dom.recordsContainer.querySelector('[data-note-for="' + date + '"]');
+            if (noteEl) {
+              var willShow = noteEl.hidden;
+              noteEl.hidden = !willShow;
+              btn.textContent = willShow ? 'OCULTAR NOTA' : 'VER NOTA';
+            }
+          } else if (action === 'edit') {
+            loadDateIntoForm(date);
+            switchTab('hoy');
+            showToast('Editando ' + date);
+          } else if (action === 'del') {
+            openConfirm('BORRAR REGISTRO', '¿Eliminar la entrada del ' + date + '?', function () {
+              state.entries = state.entries.filter(function (e) { return e.date !== date; });
+              saveState();
+              renderKPIs();
+              renderRecords();
+              chartsDirty = true;
+              showToast('Eliminado: ' + date);
+            });
+          }
+        });
+
+        dom.goalsForm.addEventListener('submit', function (ev) {
+          ev.preventDefault();
+          state.settings = sanitizeSettings({
+            age: dom.goalAge.value,
+            weight: dom.goalWeight.value,
+            sleepGoal: dom.goalSleep.value,
+            weeksGoal: dom.goalWeeks.value,
+            simSleep: state.settings.simSleep,
+            simConsistency: state.settings.simConsistency
+          });
+          saveState();
+          renderKPIs();
+          syncSimSlidersWithGoals();
+          chartsDirty = true;
+          showToast('Metas actualizadas');
+        });
+
+        dom.btnExportCsv.addEventListener('click', exportCSV);
+        dom.btnExportJson.addEventListener('click', exportJSON);
+        dom.btnImportTrigger.addEventListener('click', function () { dom.importFile.click(); });
+        dom.importFile.addEventListener('change', function () {
+          if (dom.importFile.files && dom.importFile.files[0]) {
+            handleImportJSON(dom.importFile.files[0]);
+          }
+        });
+        dom.btnResetDemo.addEventListener('click', function () {
+          openConfirm('CARGAR EJEMPLOS', '¿Reemplazar los registros actuales por los 5 días de ejemplo?', function () {
+            state.entries = createDemoEntries();
+            state.isDemo = true;
+            saveState();
+            renderKPIs();
+            loadDateIntoForm(getLocalDateISO(0));
+            renderRecords();
+            chartsDirty = true;
+            showToast('Ejemplos cargados');
+          });
+        });
+        dom.btnClearAll.addEventListener('click', function () {
+          openConfirm('BORRAR TODO', '¿Eliminar permanentemente todos los registros locales?', function () {
+            state.entries = [];
+            state.isDemo = false;
+            saveState();
+            renderKPIs();
+            loadDateIntoForm(getLocalDateISO(0));
+            renderRecords();
+            chartsDirty = true;
+            showToast('Datos borrados');
+          });
+        });
+
+        dom.modalCancel.addEventListener('click', closeConfirm);
+        dom.modalConfirm.addEventListener('click', function () {
+          var fn = modalAction;
+          closeConfirm();
+          if (typeof fn === 'function') fn();
+        });
+
+        window.addEventListener('resize', debouncedResize, { passive: true });
+        window.addEventListener('online', updateNetworkStatus);
+        window.addEventListener('offline', updateNetworkStatus);
+        window.addEventListener('load', onWindowLoadChartRetry, { once: true });
+        document.addEventListener('visibilitychange', handleVisibilityChange);
+        window.addEventListener('pagehide', handlePageHide);
+        window.addEventListener('beforeunload', handlePageHide);
+      }
+
+      /* =====================================================================
+         INICIALIZACIÓN
+         ===================================================================== */
+      function init() {
+        initTheme();
+        loadState();
+        updateNetworkStatus();
+        populateGoalsForm();
+        syncSimSlidersWithGoals();
+        renderKPIs();
+        updateBreathUI();
+        loadDateIntoForm(getLocalDateISO(0));
+        renderRecords();
+        bindEvents();
+        registerServiceWorker();
+
+        try {
+          var params = new URLSearchParams(window.location.search);
+          var reqTab = params.get('tab');
+          if (reqTab) switchTab(reqTab);
+        } catch (e) {}
+      }
+
+      if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', init, { once: true });
+      } else {
+        init();
+      }
+    })();
+  </script>
+</body>
+</html>
