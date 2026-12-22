@@ -188,6 +188,7 @@ public class MainActivity extends Activity {
             window.setNavigationBarColor(color);
 
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+                if (window.peekDecorView() == null) return;
                 WindowInsetsController controller = window.getInsetsController();
                 if (controller != null) {
                     int mask = WindowInsetsController.APPEARANCE_LIGHT_STATUS_BARS
