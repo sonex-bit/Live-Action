@@ -5,13 +5,13 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <meta name="color-scheme" content="dark light">
   <meta name="theme-color" id="meta-theme-color" content="#000000">
-  <meta name="description" content="Live Action v2.4.2 — Recuperación mental, sueño, energía y cortisol con carpetas magnéticas Liquid Glass, bienvenida personalizable y parches OTA directos.">
+  <meta name="description" content="Live Action v2.4.4 — Recordatorios push personalizados para hábitos y descansos, horas de silencio, posponer, gráficos vivos y parches OTA.">
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="apple-mobile-web-app-title" content="Live Action">
   <meta name="format-detection" content="telephone=no">
-  <title>Live Action · v2.4.2</title>
+  <title>Live Action · v2.4.4</title>
 
   <link rel="manifest" href="./manifest.json">
   <link rel="icon" type="image/svg+xml" href="./icon.svg">
@@ -504,19 +504,505 @@
 
     .brand-pill {
       position: relative;
-      overflow: visible;
+      overflow: hidden;
+      border-color: rgba(255, 255, 255, 0.16);
     }
-    .xmas-pompom {
+
+    /* INTERACTIVE ONE-TIME SNOW OVERLAY (v2.4.3) */
+    .snow-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 210;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: flex-end;
+      padding: 24px 18px calc(env(safe-area-inset-bottom, 0px) + 34px);
+      background: radial-gradient(circle at 50% 0%, rgba(56, 189, 248, 0.18), rgba(4, 7, 13, 0.72) 68%, rgba(2, 4, 8, 0.86));
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      animation: iosBackdropIn 0.36s ease forwards;
+      touch-action: none;
+    }
+    .snow-overlay[hidden] { display: none !important; }
+    .snow-canvas {
       position: absolute;
-      top: -6px;
-      left: -5px;
-      width: 22px;
-      height: 22px;
-      pointer-events: none;
-      z-index: 5;
-      filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.35));
-      transform: translateZ(0) rotate(-8deg);
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      display: block;
+      cursor: crosshair;
+      touch-action: none;
     }
+    .snow-card {
+      position: relative;
+      z-index: 2;
+      width: min(100%, 340px);
+      padding: 16px 18px;
+      border-radius: 26px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      gap: 8px;
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      box-shadow: 0 24px 56px rgba(0, 0, 0, 0.55);
+      pointer-events: auto;
+    }
+    .snow-kicker {
+      font-size: 0.68rem;
+      font-weight: 700;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: #BAE6FD;
+    }
+    .snow-title {
+      font-size: 1.18rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      color: #F8FAFC;
+    }
+    .snow-sub {
+      font-size: 0.82rem;
+      color: rgba(241, 245, 249, 0.78);
+      line-height: 1.38;
+    }
+    .snow-meta {
+      font-family: var(--font-num);
+      font-size: 0.74rem;
+      color: #7DD3FC;
+      font-weight: 600;
+    }
+
+    /* HOLOGRAPHIC STREAK PREVIEW CARD (Hoy) */
+    .holo-wrap {
+      perspective: 720px;
+      margin-top: 2px;
+    }
+    .holo-wrap[hidden] { display: none !important; }
+    .holo-card {
+      --holo-x: 50%;
+      --holo-y: 35%;
+      --holo-rx: 0deg;
+      --holo-ry: 0deg;
+      position: relative;
+      overflow: hidden;
+      border-radius: 22px;
+      padding: 13px 15px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      background:
+        radial-gradient(circle at var(--holo-x) var(--holo-y), rgba(255, 255, 255, 0.18), transparent 52%),
+        linear-gradient(125deg, rgba(52, 211, 153, 0.14), rgba(56, 189, 248, 0.14), rgba(167, 139, 250, 0.16), rgba(244, 114, 182, 0.1));
+      transform: rotateX(var(--holo-rx)) rotateY(var(--holo-ry)) translateZ(0);
+      transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.2s ease;
+      cursor: pointer;
+      user-select: none;
+      -webkit-user-select: none;
+      touch-action: manipulation;
+    }
+    .holo-card::before {
+      content: "";
+      position: absolute;
+      inset: -40%;
+      pointer-events: none;
+      background: conic-gradient(from 120deg at var(--holo-x) var(--holo-y), rgba(52, 211, 153, 0.28), rgba(56, 189, 248, 0.26), rgba(167, 139, 250, 0.28), rgba(251, 191, 36, 0.22), rgba(244, 114, 182, 0.22), rgba(52, 211, 153, 0.28));
+      opacity: 0.36;
+      mix-blend-mode: screen;
+      transition: opacity 0.22s ease;
+    }
+    html[data-theme="normal"] .holo-card::before {
+      opacity: 0.2;
+      mix-blend-mode: multiply;
+    }
+    .holo-card:active { transform: scale(0.985) translateZ(0); }
+    .holo-left { position: relative; z-index: 1; display: flex; align-items: center; gap: 11px; min-width: 0; }
+    .holo-emblem {
+      width: 40px;
+      height: 40px;
+      border-radius: 14px;
+      display: grid;
+      place-items: center;
+      font-family: var(--font-num);
+      font-weight: 800;
+      font-size: 0.94rem;
+      color: #F8FAFC;
+      background: linear-gradient(135deg, rgba(52, 211, 153, 0.85), rgba(56, 189, 248, 0.85), rgba(167, 139, 250, 0.85));
+      box-shadow: 0 6px 18px rgba(56, 189, 248, 0.28);
+      flex-shrink: 0;
+    }
+    .holo-copy { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+    .holo-title { font-size: 0.88rem; font-weight: 700; color: var(--text); letter-spacing: -0.015em; white-space: nowrap; }
+    .holo-sub { font-size: 0.72rem; color: var(--text-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .holo-badge {
+      position: relative;
+      z-index: 1;
+      font-size: 0.64rem;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      padding: 4px 8px;
+      border-radius: var(--radius-pill);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      color: var(--text);
+      background: rgba(255, 255, 255, 0.08);
+      flex-shrink: 0;
+    }
+
+    /* LIVE INTERACTIVE BALANCE RINGS & 28-DAY HEATMAP */
+    .rings-layout {
+      display: grid;
+      grid-template-columns: 146px 1fr;
+      align-items: center;
+      gap: 14px;
+      margin-top: 4px;
+    }
+    .rings-svg-wrap {
+      position: relative;
+      width: 146px;
+      height: 146px;
+      display: grid;
+      place-items: center;
+      margin: 0 auto;
+    }
+    .rings-svg { width: 146px; height: 146px; transform: rotate(-90deg); overflow: visible; }
+    .ring-track { fill: none; stroke: rgba(255, 255, 255, 0.09); stroke-width: 10; }
+    html[data-theme="normal"] .ring-track { stroke: rgba(15, 23, 42, 0.08); }
+    .ring-arc {
+      fill: none;
+      stroke-width: 10;
+      stroke-linecap: round;
+      transition: stroke-dashoffset 0.55s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.2s ease, stroke 0.25s ease;
+      cursor: pointer;
+    }
+    .ring-arc.is-dim { opacity: 0.24; }
+    .rings-center {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      pointer-events: none;
+      text-align: center;
+    }
+    .rings-center-val { font-family: var(--font-num); font-size: 1.38rem; font-weight: 800; color: var(--text); line-height: 1.05; }
+    .rings-center-lbl { font-size: 0.64rem; color: var(--text-muted); font-weight: 600; text-transform: uppercase; letter-spacing: 0.06em; margin-top: 2px; }
+    .rings-legend { display: flex; flex-direction: column; gap: 7px; }
+    .ring-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 8px 10px;
+      border-radius: 14px;
+      border: 1px solid var(--glass-divider);
+      background: rgba(255, 255, 255, 0.03);
+      color: var(--text);
+      font-size: 0.8rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: transform 0.14s ease, border-color 0.18s ease, background 0.18s ease;
+      width: 100%;
+    }
+    .ring-item:active { transform: scale(0.98); }
+    .ring-item.active { border-color: var(--accent-primary); background: var(--accent-primary-soft); }
+    .ring-item-lead { display: inline-flex; align-items: center; gap: 7px; }
+    .ring-item-val { font-family: var(--font-num); font-weight: 700; }
+    .rings-insight {
+      margin-top: 10px;
+      padding: 10px 12px;
+      border-radius: 14px;
+      border: 1px solid var(--glass-divider);
+      background: rgba(255, 255, 255, 0.035);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      line-height: 1.35;
+    }
+
+    .heatmap-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-top: 14px;
+      margin-bottom: 8px;
+      gap: 8px;
+    }
+    .heatmap-title { font-size: 0.76rem; font-weight: 700; color: var(--text); letter-spacing: 0.01em; }
+    .heatmap-legend { display: inline-flex; align-items: center; gap: 4px; font-size: 0.66rem; color: var(--text-muted); }
+    .hm-dot { width: 9px; height: 9px; border-radius: 3px; display: inline-block; }
+    .heatmap-grid {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 6px;
+    }
+    .hm-cell {
+      aspect-ratio: 1;
+      border-radius: 8px;
+      border: 1px solid var(--glass-divider);
+      background: rgba(255, 255, 255, 0.04);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: var(--font-num);
+      font-size: 0.64rem;
+      font-weight: 600;
+      color: var(--text-muted);
+      cursor: pointer;
+      padding: 0;
+      transition: transform 0.14s ease, border-color 0.16s ease;
+    }
+    html[data-theme="normal"] .hm-cell { background: rgba(15, 23, 42, 0.04); }
+    .hm-cell:active { transform: scale(0.92); }
+    .hm-cell.lv-low { background: rgba(248, 113, 113, 0.28); border-color: rgba(248, 113, 113, 0.45); color: #FEE2E2; }
+    .hm-cell.lv-mid { background: rgba(56, 189, 248, 0.28); border-color: rgba(56, 189, 248, 0.48); color: #E0F2FE; }
+    .hm-cell.lv-high { background: rgba(52, 211, 153, 0.34); border-color: rgba(52, 211, 153, 0.56); color: #ECFDF5; }
+    html[data-theme="normal"] .hm-cell.lv-low { color: #991B1B; }
+    html[data-theme="normal"] .hm-cell.lv-mid { color: #075985; }
+    html[data-theme="normal"] .hm-cell.lv-high { color: #065F46; }
+    .hm-cell.is-today { box-shadow: 0 0 0 1.5px var(--accent-primary); }
+
+    .settings-more summary {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 11px 0 4px;
+      cursor: pointer;
+      list-style: none;
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: var(--text-muted);
+      border-top: 1px solid var(--glass-divider);
+      margin-top: 6px;
+    }
+    .settings-more summary::-webkit-details-marker { display: none; }
+    .settings-more-body { padding-top: 4px; }
+
+    .brand-footer-clean {
+      margin-top: 14px;
+      text-align: center;
+      font-size: 0.72rem;
+      color: var(--text-muted);
+      letter-spacing: 0.04em;
+      opacity: 0.75;
+    }
+    .kpi-tile.energy .kpi-value { text-shadow: 0 0 16px rgba(52, 211, 153, 0.28); }
+    .kpi-tile.cortisol .kpi-value { text-shadow: 0 0 16px rgba(248, 113, 113, 0.26); }
+    .kpi-tile.sleep .kpi-value { text-shadow: 0 0 16px rgba(56, 189, 248, 0.26); }
+    @media (max-width: 360px) {
+      .rings-layout { grid-template-columns: 1fr; }
+    }
+
+    /* ADVANCED CUSTOM PUSH NOTIFICATIONS (v2.4.4) */
+    .rem-section {
+      margin-top: 8px;
+      padding-top: 10px;
+      border-top: 1px solid var(--glass-divider);
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+    }
+    .rem-section-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .rem-section-title {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      font-size: 0.84rem;
+      font-weight: 700;
+      color: var(--text);
+    }
+    .rem-count-pill {
+      font-family: var(--font-num);
+      font-size: 0.68rem;
+      font-weight: 700;
+      padding: 2px 7px;
+      border-radius: var(--radius-pill);
+      background: var(--accent-primary-soft);
+      color: var(--accent-primary);
+    }
+    .rem-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .rem-card {
+      padding: 11px 12px;
+      border-radius: 16px;
+      border: 1px solid var(--glass-divider);
+      background: rgba(255, 255, 255, 0.035);
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+      transition: border-color 0.18s ease, opacity 0.18s ease;
+    }
+    html[data-theme="normal"] .rem-card { background: rgba(15, 23, 42, 0.035); }
+    .rem-card.is-off { opacity: 0.62; }
+    .rem-card-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .rem-card-info {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      min-width: 0;
+      flex: 1;
+    }
+    .rem-card-title {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.84rem;
+      font-weight: 700;
+      color: var(--text);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .rem-cat-dot { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; }
+    .rem-cat-dot.habit { background: var(--accent-energy); }
+    .rem-cat-dot.break { background: var(--accent-sleep); }
+    .rem-cat-dot.sleep { background: #A78BFA; }
+    .rem-card-meta {
+      font-family: var(--font-num);
+      font-size: 0.7rem;
+      color: var(--text-muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .rem-card-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+    .rem-chip-btn {
+      min-height: 28px;
+      padding: 0 10px;
+      border-radius: var(--radius-pill);
+      border: 1px solid var(--glass-divider);
+      background: rgba(255, 255, 255, 0.04);
+      color: var(--text-muted);
+      font-size: 0.7rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+    }
+    .rem-chip-btn:active { transform: scale(0.96); }
+    .rem-chip-btn.danger { color: #F87171; border-color: rgba(248, 113, 113, 0.28); }
+    .rem-empty {
+      text-align: center;
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      padding: 12px 10px;
+      border: 1px dashed var(--glass-divider);
+      border-radius: 14px;
+    }
+    .rem-quiet-times {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      margin-top: 2px;
+      flex-wrap: wrap;
+    }
+    .rem-editor-card {
+      width: min(100%, 400px);
+      max-height: calc(100dvh - 36px);
+      overflow-y: auto;
+      padding: 14px 16px 16px;
+      border-radius: 26px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .rem-presets {
+      display: flex;
+      gap: 6px;
+      overflow-x: auto;
+      padding-bottom: 2px;
+      scrollbar-width: none;
+    }
+    .rem-presets::-webkit-scrollbar { display: none; }
+    .rem-field {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .rem-field label {
+      font-size: 0.72rem;
+      font-weight: 600;
+      color: var(--text-muted);
+    }
+    .rem-input, .rem-select {
+      width: 100%;
+      min-height: 38px;
+      padding: 0 11px;
+      border-radius: 12px;
+      border: 1px solid var(--glass-border);
+      background: rgba(255, 255, 255, 0.05);
+      color: var(--text);
+      font-size: 0.84rem;
+      font-family: inherit;
+    }
+    html[data-theme="normal"] .rem-input,
+    html[data-theme="normal"] .rem-select {
+      background: rgba(15, 23, 42, 0.04);
+    }
+    .rem-row-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+    .rem-days {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 5px;
+    }
+    .rem-day-btn {
+      min-height: 34px;
+      border-radius: 10px;
+      border: 1px solid var(--glass-divider);
+      background: rgba(255, 255, 255, 0.04);
+      color: var(--text-muted);
+      font-size: 0.72rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: background 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+    }
+    .rem-day-btn.active {
+      background: var(--accent-primary-soft);
+      border-color: var(--accent-primary);
+      color: var(--accent-primary);
+    }
+    .notif-snooze-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 7px 10px;
+      margin-bottom: 6px;
+      border-radius: 12px;
+      background: rgba(56, 189, 248, 0.1);
+      border: 1px solid rgba(56, 189, 248, 0.25);
+      font-size: 0.72rem;
+      color: var(--text);
+    }
+    .notif-snooze-bar[hidden] { display: none !important; }
 
     .brand-copy {
       display: flex;
@@ -1434,50 +1920,6 @@
     }
     .swatch-btn.active { transform: scale(1.14); border-color: var(--text); box-shadow: 0 0 12px var(--dock-aura); }
 
-    /* ALFA SIGNATURE FOOTER (AJUSTES) */
-    .alfa-signature {
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      gap: 9px;
-      margin: 10px auto 4px;
-      padding: 8px 16px;
-      border-radius: var(--radius-pill);
-      width: fit-content;
-      background: var(--glass-bg-soft);
-      border: 0.5px solid var(--glass-divider);
-      color: var(--text-muted);
-      font-size: 0.78rem;
-      font-weight: 500;
-      letter-spacing: 0.01em;
-    }
-    .alfa-signature strong {
-      color: var(--text);
-      font-weight: 700;
-      letter-spacing: -0.01em;
-    }
-    .alfa-infinity-badge {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      width: 34px;
-      height: 22px;
-      border-radius: var(--radius-pill);
-      background: linear-gradient(180deg, #F5F5F7 0%, #E5E5EA 100%);
-      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.9), 0 1px 4px rgba(0, 0, 0, 0.35);
-      flex-shrink: 0;
-    }
-    html[data-theme="normal"] .alfa-infinity-badge {
-      background: linear-gradient(180deg, #FFFFFF 0%, #ECEEF2 100%);
-      border: 0.5px solid rgba(15, 23, 42, 0.12);
-      box-shadow: 0 1px 3px rgba(15, 23, 42, 0.10);
-    }
-    .alfa-infinity-svg {
-      width: 24px;
-      height: 14px;
-      display: block;
-    }
-
     .switch { position: relative; display: inline-flex; width: 48px; height: 28px; flex-shrink: 0; }
     .switch input { opacity: 0; width: 0; height: 0; }
     .switch-track {
@@ -2046,16 +2488,6 @@
   <!-- SPLIT FLOATING HEADER -->
   <header class="floating-header">
     <div class="header-pill brand-pill glass-strong">
-      <span class="xmas-pompom" id="xmas-pompom" hidden aria-hidden="true">
-        <svg viewBox="0 0 24 24" width="22" height="22" fill="none">
-          <path d="M12 12 C8 8, 5 10, 6.5 14 C8 12.8, 10 12.8, 12 12 Z" fill="#15803D"/>
-          <path d="M12 12 C16 7.5, 19.5 9.5, 18 13.5 C16.2 12.5, 14 12.5, 12 12 Z" fill="#16A34A"/>
-          <circle cx="9.2" cy="11.2" r="4.8" fill="#DC2626"/>
-          <circle cx="14.5" cy="11.8" r="4.2" fill="#22C55E"/>
-          <circle cx="11.8" cy="8.2" r="3.8" fill="#EF4444"/>
-          <circle cx="10.4" cy="7.2" r="1.2" fill="#FCA5A5" fill-opacity="0.85"/>
-        </svg>
-      </span>
       <span class="brand-dot" id="brand-dot" aria-hidden="true">
         <svg viewBox="0 0 24 24" width="17" height="17" fill="none">
           <circle cx="12" cy="12" r="8.5" stroke="#FFFFFF" stroke-opacity="0.2" stroke-width="1.8"/>
@@ -2066,7 +2498,7 @@
       </span>
       <div class="brand-copy">
         <span class="brand-title">Live Action</span>
-        <span class="brand-sub">v2.4.2</span>
+        <span class="brand-sub">v2.4.4</span>
       </div>
     </div>
 
@@ -2105,6 +2537,10 @@
     <div class="notif-head">
       <strong>Avisos</strong>
       <button type="button" class="micro-pill" id="btn-clear-notifs">Limpiar</button>
+    </div>
+    <div class="notif-snooze-bar" id="notif-snooze-bar" hidden>
+      <span id="notif-snooze-label">Pospuesto 10 min</span>
+      <button type="button" class="rem-chip-btn" id="btn-cancel-snooze">Cancelar</button>
     </div>
     <div class="notif-list" id="notif-list"></div>
   </div>
@@ -2204,6 +2640,19 @@
               <span class="kpi-label">Sueño</span>
               <span class="kpi-value" id="kpi-sleep">--h</span>
               <span class="kpi-sub" id="kpi-sleep-sub">Meta 9.0h</span>
+            </div>
+          </div>
+
+          <div class="holo-wrap" id="holo-streak-wrap">
+            <div class="holo-card glass" id="holo-streak-card" role="button" tabindex="0" aria-label="Insignia holográfica de racha">
+              <div class="holo-left">
+                <div class="holo-emblem" id="holo-streak-val">0d</div>
+                <div class="holo-copy">
+                  <span class="holo-title" id="holo-streak-title">Empieza tu racha</span>
+                  <span class="holo-sub" id="holo-streak-sub">Desliza el dedo para probar el reflejo</span>
+                </div>
+              </div>
+              <span class="holo-badge">Vista previa</span>
             </div>
           </div>
 
@@ -2429,12 +2878,73 @@
       </div>
 
       <div class="deck-tabs" data-deck-tabs="graficos-deck" role="tablist" aria-label="Gráficos deslizables">
-        <button type="button" class="deck-chip active" data-slide="0">Simulador</button>
-        <button type="button" class="deck-chip" data-slide="1">Sueño</button>
-        <button type="button" class="deck-chip" data-slide="2">Constancia</button>
+        <button type="button" class="deck-chip active" data-slide="0">Equilibrio</button>
+        <button type="button" class="deck-chip" data-slide="1">Simulador</button>
+        <button type="button" class="deck-chip" data-slide="2">Sueño</button>
+        <button type="button" class="deck-chip" data-slide="3">Constancia</button>
       </div>
 
       <div class="swipe-deck" id="graficos-deck">
+        <div class="deck-slide">
+          <article class="card glass" id="balance-card">
+            <div class="win-grab" title="Arrastra para mover · Doble toque para centrar"><span></span></div>
+            <div class="card-header" style="margin-bottom:4px;">
+              <div>
+                <h2 class="card-title">Equilibrio vivo</h2>
+                <p class="card-subtitle" id="balance-sub">Toca un anillo o un día del calendario</p>
+              </div>
+              <span class="micro-pill num" id="balance-score-pill">--%</span>
+            </div>
+
+            <div class="rings-layout">
+              <div class="rings-svg-wrap" id="live-balance-rings">
+                <svg class="rings-svg" viewBox="0 0 146 146" aria-label="Anillos de energía, sueño y cortisol">
+                  <circle class="ring-track" cx="73" cy="73" r="58"/>
+                  <circle class="ring-track" cx="73" cy="73" r="43"/>
+                  <circle class="ring-track" cx="73" cy="73" r="28"/>
+                  <circle class="ring-arc" id="ring-energy" data-ring-focus="energy" cx="73" cy="73" r="58" stroke="#34D399" stroke-dasharray="364.42" stroke-dashoffset="364.42"/>
+                  <circle class="ring-arc" id="ring-sleep" data-ring-focus="sleep" cx="73" cy="73" r="43" stroke="#38BDF8" stroke-dasharray="270.18" stroke-dashoffset="270.18"/>
+                  <circle class="ring-arc" id="ring-cortisol" data-ring-focus="cortisol" cx="73" cy="73" r="28" stroke="#F87171" stroke-dasharray="175.93" stroke-dashoffset="175.93"/>
+                </svg>
+                <div class="rings-center">
+                  <span class="rings-center-val" id="rings-center-val">--%</span>
+                  <span class="rings-center-lbl" id="rings-center-lbl">Balance</span>
+                </div>
+              </div>
+
+              <div class="rings-legend">
+                <button type="button" class="ring-item" data-ring-focus="energy">
+                  <span class="ring-item-lead"><span class="dot-swatch" style="background:var(--accent-energy);"></span>Energía</span>
+                  <span class="ring-item-val" id="ring-val-energy" style="color:var(--accent-energy);">--%</span>
+                </button>
+                <button type="button" class="ring-item" data-ring-focus="sleep">
+                  <span class="ring-item-lead"><span class="dot-swatch" style="background:var(--accent-sleep);"></span>Sueño</span>
+                  <span class="ring-item-val" id="ring-val-sleep" style="color:var(--accent-sleep);">--h</span>
+                </button>
+                <button type="button" class="ring-item" data-ring-focus="cortisol">
+                  <span class="ring-item-lead"><span class="dot-swatch" style="background:var(--accent-cortisol);"></span>Cortisol</span>
+                  <span class="ring-item-val" id="ring-val-cortisol" style="color:var(--accent-cortisol);">--%</span>
+                </button>
+              </div>
+            </div>
+
+            <div class="rings-insight">
+              <span id="rings-insight-text">Registra tu día o toca cualquier anillo para explorar tu estado.</span>
+              <button type="button" class="micro-pill" id="btn-rings-action" style="flex-shrink:0;">Registrar</button>
+            </div>
+
+            <div class="heatmap-head">
+              <span class="heatmap-title">Mapa de constancia (28 días)</span>
+              <span class="heatmap-legend">
+                <i class="hm-dot" style="background:rgba(248,113,113,0.45);"></i>
+                <i class="hm-dot" style="background:rgba(56,189,248,0.48);"></i>
+                <i class="hm-dot" style="background:rgba(52,211,153,0.56);"></i>
+              </span>
+            </div>
+            <div class="heatmap-grid" id="live-heatmap" role="grid" aria-label="Calendario de constancia de 28 días"></div>
+          </article>
+        </div>
+
         <div class="deck-slide">
           <article class="card glass">
             <div class="win-grab" title="Arrastra para mover · Doble toque para centrar"><span></span></div>
@@ -2571,6 +3081,7 @@
 
       <div class="swipe-dots" data-deck-dots="graficos-deck" aria-hidden="true">
         <span class="swipe-dot active"></span>
+        <span class="swipe-dot"></span>
         <span class="swipe-dot"></span>
         <span class="swipe-dot"></span>
       </div>
@@ -2722,40 +3233,6 @@
 
             <div class="setting-row">
               <div class="setting-lead">
-                <span class="set-ico teal" aria-hidden="true">
-                  <svg class="ico" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="6" rx="2"/><rect x="3" y="14" width="18" height="6" rx="2"/></svg>
-                </span>
-                <span class="setting-title">Espaciado</span>
-              </div>
-              <div class="segmented" role="group" aria-label="Espaciado">
-                <button type="button" class="seg-btn active" data-set-density="airy">Amplio</button>
-                <button type="button" class="seg-btn" data-set-density="compact">Compacto</button>
-              </div>
-            </div>
-
-            <div class="setting-row">
-              <div class="setting-lead">
-                <span class="set-ico amber" aria-hidden="true">
-                  <svg class="ico" viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="4"/></svg>
-                </span>
-                <span class="setting-title">Bordes / Texto</span>
-              </div>
-              <div style="display:inline-flex; gap:5px; flex-wrap:wrap; justify-content:flex-end;">
-                <div class="segmented" role="group" aria-label="Radio de bordes">
-                  <button type="button" class="seg-btn" data-set-radius="18">18</button>
-                  <button type="button" class="seg-btn active" data-set-radius="26">26</button>
-                  <button type="button" class="seg-btn" data-set-radius="32">32</button>
-                </div>
-                <div class="segmented" role="group" aria-label="Tamaño de texto">
-                  <button type="button" class="seg-btn" data-set-text="compact">S</button>
-                  <button type="button" class="seg-btn active" data-set-text="normal">M</button>
-                  <button type="button" class="seg-btn" data-set-text="large">L</button>
-                </div>
-              </div>
-            </div>
-
-            <div class="setting-row">
-              <div class="setting-lead">
                 <span class="set-ico rose" aria-hidden="true">
                   <svg class="ico" viewBox="0 0 24 24"><path d="M5 12h2l3-7 4 14 3-7h2"/></svg>
                 </span>
@@ -2784,6 +3261,64 @@
                 <span class="switch-track"></span>
               </label>
             </div>
+
+            <details class="settings-more">
+              <summary>
+                <span>Más ajustes visuales</span>
+                <span style="font-size:0.74rem;">▾</span>
+              </summary>
+              <div class="settings-more-body">
+                <div class="setting-row">
+                  <div class="setting-lead">
+                    <span class="set-ico teal" aria-hidden="true">
+                      <svg class="ico" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="6" rx="2"/><rect x="3" y="14" width="18" height="6" rx="2"/></svg>
+                    </span>
+                    <span class="setting-title">Espaciado</span>
+                  </div>
+                  <div class="segmented" role="group" aria-label="Espaciado">
+                    <button type="button" class="seg-btn active" data-set-density="airy">Amplio</button>
+                    <button type="button" class="seg-btn" data-set-density="compact">Compacto</button>
+                  </div>
+                </div>
+
+                <div class="setting-row">
+                  <div class="setting-lead">
+                    <span class="set-ico amber" aria-hidden="true">
+                      <svg class="ico" viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="4"/></svg>
+                    </span>
+                    <span class="setting-title">Bordes / Texto</span>
+                  </div>
+                  <div style="display:inline-flex; gap:5px; flex-wrap:wrap; justify-content:flex-end;">
+                    <div class="segmented" role="group" aria-label="Radio de bordes">
+                      <button type="button" class="seg-btn" data-set-radius="18">18</button>
+                      <button type="button" class="seg-btn active" data-set-radius="26">26</button>
+                      <button type="button" class="seg-btn" data-set-radius="32">32</button>
+                    </div>
+                    <div class="segmented" role="group" aria-label="Tamaño de texto">
+                      <button type="button" class="seg-btn" data-set-text="compact">S</button>
+                      <button type="button" class="seg-btn active" data-set-text="normal">M</button>
+                      <button type="button" class="seg-btn" data-set-text="large">L</button>
+                    </div>
+                  </div>
+                </div>
+
+                <div class="setting-row">
+                  <div class="setting-lead">
+                    <span class="set-ico indigo" aria-hidden="true">
+                      <svg class="ico" viewBox="0 0 24 24"><polygon points="12 2 15 8.5 22 9.3 17 14 18.2 21 12 17.7 5.8 21 7 14 2 9.3 9 8.5 12 2"/></svg>
+                    </span>
+                    <div class="setting-info">
+                      <span class="setting-title">Insignia holográfica</span>
+                      <span class="setting-desc">Vista previa en Hoy</span>
+                    </div>
+                  </div>
+                  <label class="switch">
+                    <input type="checkbox" id="pref-holo-preview" checked>
+                    <span class="switch-track"></span>
+                  </label>
+                </div>
+              </div>
+            </details>
           </article>
         </div>
 
@@ -2897,6 +3432,43 @@
 
             <div class="setting-row">
               <div class="setting-lead">
+                <span class="set-ico sky" aria-hidden="true">
+                  <svg class="ico" viewBox="0 0 24 24"><path d="M12 8v4l3 2"/><circle cx="12" cy="12" r="9"/></svg>
+                </span>
+                <div class="setting-info">
+                  <span class="setting-title">Aviso por inactividad</span>
+                  <span class="setting-desc">Si pasas 24h sin registrar</span>
+                </div>
+              </div>
+              <label class="switch">
+                <input type="checkbox" id="pref-inactivity-remind" checked>
+                <span class="switch-track"></span>
+              </label>
+            </div>
+
+            <div class="setting-row">
+              <div class="setting-lead">
+                <span class="set-ico indigo" aria-hidden="true">
+                  <svg class="ico" viewBox="0 0 24 24"><path d="M21 12.79A9 9 0 1 1 11.21 3a7 7 0 0 0 9.79 9.79z"/></svg>
+                </span>
+                <div class="setting-info">
+                  <span class="setting-title">Horas de silencio</span>
+                  <span class="setting-desc">Pausa avisos de hábitos y descansos</span>
+                  <div class="rem-quiet-times">
+                    <input type="time" class="time-input" id="pref-quiet-start" value="23:00" aria-label="Inicio de silencio">
+                    <span style="font-size:0.72rem; color:var(--text-muted);">a</span>
+                    <input type="time" class="time-input" id="pref-quiet-end" value="07:30" aria-label="Fin de silencio">
+                  </div>
+                </div>
+              </div>
+              <label class="switch">
+                <input type="checkbox" id="pref-quiet-enabled" checked>
+                <span class="switch-track"></span>
+              </label>
+            </div>
+
+            <div class="setting-row">
+              <div class="setting-lead">
                 <span class="set-ico rose" aria-hidden="true">
                   <svg class="ico" viewBox="0 0 24 24"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
                 </span>
@@ -2906,6 +3478,17 @@
                 </div>
               </div>
               <button type="button" class="micro-pill" style="min-height:36px; padding:0 12px;" id="btn-request-notif">Permitir</button>
+            </div>
+
+            <div class="rem-section">
+              <div class="rem-section-head">
+                <span class="rem-section-title">
+                  Avisos personalizados
+                  <span class="rem-count-pill" id="custom-rem-count">0</span>
+                </span>
+                <button type="button" class="micro-pill" id="btn-add-reminder" style="min-height:32px; padding:0 11px;">+ Nuevo</button>
+              </div>
+              <div class="rem-list" id="custom-reminders-list"></div>
             </div>
 
             <div class="setting-row">
@@ -2971,19 +3554,23 @@
 
             <details class="diag-details" id="diag-details" style="margin-top:6px;">
               <summary>
-                <span>Sistema y pruebas</span>
-                <span class="micro-pill num" id="diag-sw-pill">v2.4.2</span>
+                <span>Centro de diagnóstico</span>
+                <span class="micro-pill num" id="diag-sw-pill">v2.4.4</span>
               </summary>
               <div class="diag-body">
                 <div class="diag-grid">
                   <div class="diag-kv"><span class="diag-k">Registros</span><span class="diag-v" id="diag-count">0</span></div>
                   <div class="diag-kv"><span class="diag-k">Entorno</span><span class="diag-v" id="diag-sw-state">Verificando</span></div>
-                  <div class="diag-kv"><span class="diag-k">Caché</span><span class="diag-v" id="diag-cache">live-action-v2.4.2</span></div>
+                  <div class="diag-kv"><span class="diag-k">Caché</span><span class="diag-v" id="diag-cache">live-action-v2.4.4</span></div>
                   <div class="diag-kv"><span class="diag-k">Espacio</span><span class="diag-v" id="diag-storage">0 KB</span></div>
                 </div>
                 <div class="btn-row-2" style="margin-top:2px;">
                   <button type="button" class="btn" id="btn-test-notif">Probar aviso</button>
                   <button type="button" class="btn" id="btn-load-demo">Cargar demo</button>
+                </div>
+                <div class="btn-row-2" style="margin-top:2px;">
+                  <button type="button" class="btn" id="btn-diag-welcome">Ver bienvenida</button>
+                  <button type="button" class="btn" id="btn-replay-snow">Ver nieve</button>
                 </div>
                 <button type="button" class="btn btn-danger btn-block" id="btn-wipe-data" style="margin-top:4px;">Borrar datos</button>
               </div>
@@ -2998,14 +3585,8 @@
         <span class="swipe-dot"></span>
       </div>
 
-      <footer class="alfa-signature" aria-label="Hecho por Alfa">
-        <span>Hecho por <strong>Alfa</strong></span>
-        <span class="alfa-infinity-badge" aria-hidden="true">
-          <svg class="alfa-infinity-svg" viewBox="0 0 36 18" fill="none">
-            <path d="M9.2 13.4c-2.55 0-4.6-1.97-4.6-4.4s2.05-4.4 4.6-4.4c3.4 0 5.75 4.4 8.8 4.4s5.4-4.4 8.8-4.4c2.55 0 4.6 1.97 4.6 4.4s-2.05 4.4-4.6 4.4c-3.4 0-5.75-4.4-8.8-4.4s-5.4 4.4-8.8 4.4Z" stroke="#141416" stroke-width="2.7" stroke-linecap="round" stroke-linejoin="round"/>
-            <path d="M9.2 13.4c-2.55 0-4.6-1.97-4.6-4.4s2.05-4.4 4.6-4.4c3.4 0 5.75 4.4 8.8 4.4s5.4-4.4 8.8-4.4c2.55 0 4.6 1.97 4.6 4.4s-2.05 4.4-4.6 4.4c-3.4 0-5.75-4.4-8.8-4.4s-5.4 4.4-8.8 4.4Z" stroke="#2C2C2E" stroke-width="0.65" stroke-opacity="0.55" stroke-linecap="round" stroke-linejoin="round"/>
-          </svg>
-        </span>
+      <footer class="brand-footer-clean" aria-label="Live Action v2.4.4">
+        Live Action · v2.4.4 · Local
       </footer>
     </section>
   </main>
@@ -3329,6 +3910,118 @@
     </div>
   </div>
 
+  <!-- CUSTOM REMINDER EDITOR MODAL (v2.4.4) -->
+  <div class="modal-backdrop" id="rem-modal-backdrop" hidden role="dialog" aria-modal="true" aria-labelledby="rem-modal-title">
+    <div class="modal-card rem-editor-card glass-strong" id="rem-modal-card">
+      <div class="win-grab" data-win-drag="rem-modal-card" title="Arrastra para mover"><span></span></div>
+      <div style="display:flex; align-items:center; justify-content:space-between; gap:8px;">
+        <h3 class="modal-title" id="rem-modal-title" style="margin:0;">Nuevo recordatorio</h3>
+        <button type="button" class="rem-chip-btn" id="btn-rem-close" aria-label="Cerrar">Cerrar</button>
+      </div>
+
+      <div class="rem-presets" aria-label="Plantillas rápidas">
+        <button type="button" class="deck-chip" data-rem-preset="water">Agua</button>
+        <button type="button" class="deck-chip" data-rem-preset="eyes">Descanso visual</button>
+        <button type="button" class="deck-chip" data-rem-preset="stretch">Estiramiento</button>
+        <button type="button" class="deck-chip" data-rem-preset="breath">Respirar 4-6</button>
+        <button type="button" class="deck-chip" data-rem-preset="screens">Sin pantallas</button>
+      </div>
+
+      <div class="rem-field">
+        <label for="rem-title-input">Título</label>
+        <input type="text" class="rem-input" id="rem-title-input" maxlength="48" placeholder="Ej. Pausa visual y postura">
+      </div>
+
+      <div class="rem-field">
+        <label for="rem-body-input">Mensaje</label>
+        <input type="text" class="rem-input" id="rem-body-input" maxlength="110" placeholder="Ej. Mira a lo lejos 20s y relaja los hombros.">
+      </div>
+
+      <div class="rem-row-2">
+        <div class="rem-field">
+          <label for="rem-kind-select">Categoría</label>
+          <select class="rem-select" id="rem-kind-select">
+            <option value="habit">Hábito</option>
+            <option value="break">Descanso</option>
+            <option value="sleep">Sueño</option>
+          </select>
+        </div>
+        <div class="rem-field">
+          <label for="rem-tone-select">Sonido / Tono</label>
+          <select class="rem-select" id="rem-tone-select">
+            <option value="default">Normal</option>
+            <option value="soft">Suave</option>
+            <option value="silent">Silencioso</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="rem-field">
+        <label>Frecuencia</label>
+        <div class="segmented" style="width:100%;" role="group" aria-label="Modo de recordatorio">
+          <button type="button" class="seg-btn active" id="rem-mode-fixed" data-rem-mode="fixed" style="flex:1;">Hora fija</button>
+          <button type="button" class="seg-btn" id="rem-mode-interval" data-rem-mode="interval" style="flex:1;">Por intervalo</button>
+        </div>
+      </div>
+
+      <div id="rem-fixed-fields" class="rem-field">
+        <label for="rem-time-input">Hora exacta</label>
+        <input type="time" class="rem-input" id="rem-time-input" value="10:00">
+      </div>
+
+      <div id="rem-interval-fields" hidden style="display:flex; flex-direction:column; gap:8px;">
+        <div class="rem-field">
+          <label for="rem-interval-select">Repetir cada</label>
+          <select class="rem-select" id="rem-interval-select">
+            <option value="30">30 minutos</option>
+            <option value="45">45 minutos</option>
+            <option value="60" selected>60 minutos</option>
+            <option value="90">90 minutos</option>
+            <option value="120">2 horas</option>
+          </select>
+        </div>
+        <div class="rem-row-2">
+          <div class="rem-field">
+            <label for="rem-win-start">Desde</label>
+            <input type="time" class="rem-input" id="rem-win-start" value="09:00">
+          </div>
+          <div class="rem-field">
+            <label for="rem-win-end">Hasta</label>
+            <input type="time" class="rem-input" id="rem-win-end" value="19:00">
+          </div>
+        </div>
+      </div>
+
+      <div class="rem-field">
+        <label>Días activos</label>
+        <div class="rem-days" id="rem-days-group" role="group" aria-label="Días de la semana">
+          <button type="button" class="rem-day-btn" data-rem-day="1">L</button>
+          <button type="button" class="rem-day-btn" data-rem-day="2">M</button>
+          <button type="button" class="rem-day-btn" data-rem-day="3">X</button>
+          <button type="button" class="rem-day-btn" data-rem-day="4">J</button>
+          <button type="button" class="rem-day-btn" data-rem-day="5">V</button>
+          <button type="button" class="rem-day-btn" data-rem-day="6">S</button>
+          <button type="button" class="rem-day-btn" data-rem-day="0">D</button>
+        </div>
+      </div>
+
+      <div class="rem-field">
+        <label for="rem-tab-select">Al tocar la notificación, abrir</label>
+        <select class="rem-select" id="rem-tab-select">
+          <option value="hoy">Hoy / Registro</option>
+          <option value="graficos">Gráficos</option>
+          <option value="tabla">Tabla</option>
+        </select>
+      </div>
+
+      <div class="btn-row-2" style="margin-top:4px;">
+        <button type="button" class="btn" id="btn-rem-test">Probar ahora</button>
+        <button type="button" class="btn btn-primary" id="btn-rem-save">Guardar aviso</button>
+      </div>
+      <button type="button" class="btn btn-danger btn-block" id="btn-rem-delete" hidden>Eliminar recordatorio</button>
+    </div>
+  </div>
+
   <!-- MODAL -->
   <div class="modal-backdrop" id="modal-backdrop" hidden role="dialog" aria-modal="true" aria-labelledby="modal-title">
     <div class="modal-card glass-strong" id="modal-card">
@@ -3336,6 +4029,18 @@
       <h3 class="modal-title" id="modal-title">Confirmar</h3>
       <p class="modal-msg" id="modal-msg"></p>
       <div class="modal-actions" id="modal-actions"></div>
+    </div>
+  </div>
+
+  <!-- ONE-TIME INTERACTIVE CHRISTMAS SNOW OVERLAY (v2.4.3) -->
+  <div class="snow-overlay" id="snow-overlay" hidden role="dialog" aria-modal="true" aria-label="Felices fiestas">
+    <canvas class="snow-canvas" id="snow-canvas"></canvas>
+    <div class="snow-card glass-strong">
+      <span class="snow-kicker">Edición de temporada</span>
+      <h3 class="snow-title">Felices fiestas</h3>
+      <p class="snow-sub">Toca o desliza los copos de nieve para desintegrarlos.</p>
+      <span class="snow-meta" id="snow-pop-count">0 copos desintegrados</span>
+      <button type="button" class="btn btn-primary btn-block" id="btn-close-snow" style="margin-top:4px;">Entrar a Live Action</button>
     </div>
   </div>
 
@@ -3349,9 +4054,10 @@
     (function () {
       'use strict';
 
-      const APP_VERSION = '2.4.2';
-      const ONBOARDING_SERIES = '2.4.2';
-      const SW_CACHE_NAME = 'live-action-v2.4.2';
+      const APP_VERSION = '2.4.4';
+      const ONBOARDING_SERIES = '2.4.4';
+      const SW_CACHE_NAME = 'live-action-v2.4.4';
+      const SNOW_SEASON_VERSION = '2.4.3';
       const XMAS_END_MS = new Date(2026, 11, 23, 13, 0, 0).getTime();
       const OPTIMAL_THRESHOLD = 70;
       const FATIGUE_THRESHOLD = 48;
@@ -3359,6 +4065,7 @@
       const LEGACY_KEYS = ['liveActionData'];
       const DRAFTS_KEY = 'liveActionDrafts';
       const REMINDER_LOG_KEY = 'liveActionReminderLog';
+      const SNOOZE_KEY = 'liveActionNotifSnooze';
       const PATCH_URLS = [
         './patch.json',
         'https://ais-pre-huzdzoebq6rjvhqgk2ibi3-299837820284.us-east1.run.app/patch.json'
@@ -3382,6 +4089,9 @@
       let lastDeleted = null;
       let toastTimerId = null;
       let clockTimerId = null;
+      let snoozeTimerId = null;
+      let editingReminderId = null;
+      let editorMode = 'fixed';
       let pendingSWWorker = null;
       let pendingUpdateUrl = '';
       let swRegistration = null;
@@ -3522,6 +4232,170 @@
         return Array.from(map.values()).sort((a, b) => a.date.localeCompare(b.date));
       }
 
+      const VALID_INTERVALS = [30, 45, 60, 90, 120];
+      const REMINDER_PRESETS = {
+        water: {
+          title: 'Beber agua',
+          body: 'Toma un vaso de agua fresca para mantener energía y enfoque.',
+          kind: 'habit',
+          tone: 'soft',
+          mode: 'interval',
+          intervalMin: 90,
+          windowStart: '09:00',
+          windowEnd: '20:00',
+          days: [0, 1, 2, 3, 4, 5, 6],
+          targetTab: 'hoy'
+        },
+        eyes: {
+          title: 'Descanso visual',
+          body: 'Mira un punto lejano durante 20 segundos y parpadea despacio.',
+          kind: 'break',
+          tone: 'soft',
+          mode: 'interval',
+          intervalMin: 60,
+          windowStart: '09:00',
+          windowEnd: '19:00',
+          days: [1, 2, 3, 4, 5],
+          targetTab: 'hoy'
+        },
+        stretch: {
+          title: 'Estirar postura',
+          body: 'Levántate 2 minutos, abre los hombros y suelta la espalda.',
+          kind: 'break',
+          tone: 'default',
+          mode: 'interval',
+          intervalMin: 90,
+          windowStart: '09:30',
+          windowEnd: '18:30',
+          days: [1, 2, 3, 4, 5],
+          targetTab: 'hoy'
+        },
+        breath: {
+          title: 'Pausa Respirar 4-6',
+          body: 'Dedica 1 min 40 s a bajar el cortisol y recuperar claridad.',
+          kind: 'break',
+          tone: 'soft',
+          mode: 'fixed',
+          time: '16:00',
+          days: [0, 1, 2, 3, 4, 5, 6],
+          targetTab: 'hoy'
+        },
+        screens: {
+          title: 'Sin pantallas',
+          body: 'Baja el brillo y prepara tu mente para un descanso profundo.',
+          kind: 'sleep',
+          tone: 'soft',
+          mode: 'fixed',
+          time: '22:00',
+          days: [0, 1, 2, 3, 4, 5, 6],
+          targetTab: 'hoy'
+        }
+      };
+
+      function isValidHHMM(v) {
+        if (typeof v !== 'string' || !/^\d{2}:\d{2}$/.test(v)) return false;
+        const p = v.split(':').map(Number);
+        return p[0] >= 0 && p[0] <= 23 && p[1] >= 0 && p[1] <= 59;
+      }
+
+      function normalizeHHMM(v, fallback) {
+        return isValidHHMM(v) ? v : fallback;
+      }
+
+      function parseHHMMToMin(v, fallbackMin) {
+        if (!isValidHHMM(v)) return fallbackMin;
+        const p = v.split(':').map(Number);
+        return p[0] * 60 + p[1];
+      }
+
+      function defaultCustomReminders() {
+        return [
+          {
+            id: 'starter-visual-break',
+            title: 'Pausa visual y postura',
+            body: 'Mira a lo lejos 20 s, hidrátate y relaja los hombros.',
+            kind: 'break',
+            tone: 'soft',
+            mode: 'interval',
+            time: '10:00',
+            intervalMin: 60,
+            windowStart: '09:00',
+            windowEnd: '19:00',
+            days: [1, 2, 3, 4, 5],
+            targetTab: 'hoy',
+            enabled: false
+          },
+          {
+            id: 'starter-evening-close',
+            title: 'Cierre mental',
+            body: 'Desconecta pantallas y registra cómo cerraste el día.',
+            kind: 'habit',
+            tone: 'default',
+            mode: 'fixed',
+            time: '21:30',
+            intervalMin: 60,
+            windowStart: '09:00',
+            windowEnd: '21:00',
+            days: [0, 1, 2, 3, 4, 5, 6],
+            targetTab: 'hoy',
+            enabled: false
+          }
+        ];
+      }
+
+      function sanitizeReminderRule(raw, idx) {
+        if (!raw || typeof raw !== 'object') return null;
+        const idRaw = typeof raw.id === 'string' && raw.id.trim() ? raw.id.trim().replace(/[^a-zA-Z0-9_-]/g, '') : `rem-${Date.now()}-${idx || 0}`;
+        const title = typeof raw.title === 'string' && raw.title.trim() ? raw.title.trim().slice(0, 48) : 'Recordatorio';
+        const body = typeof raw.body === 'string' ? raw.body.trim().slice(0, 110) : '';
+        const kind = ['habit', 'break', 'sleep'].includes(raw.kind) ? raw.kind : 'habit';
+        const tone = ['default', 'soft', 'silent'].includes(raw.tone) ? raw.tone : 'default';
+        const mode = raw.mode === 'interval' ? 'interval' : 'fixed';
+        const time = normalizeHHMM(raw.time, '10:00');
+        const intVal = Number(raw.intervalMin);
+        const intervalMin = VALID_INTERVALS.includes(intVal) ? intVal : 60;
+        const windowStart = normalizeHHMM(raw.windowStart, '09:00');
+        const windowEnd = normalizeHHMM(raw.windowEnd, '19:00');
+        const daysSet = new Set();
+        if (Array.isArray(raw.days)) {
+          for (const d of raw.days) {
+            const dn = Number(d);
+            if (Number.isInteger(dn) && dn >= 0 && dn <= 6) daysSet.add(dn);
+          }
+        }
+        const days = daysSet.size ? Array.from(daysSet).sort((a, b) => a - b) : [0, 1, 2, 3, 4, 5, 6];
+        const targetTab = ['hoy', 'graficos', 'tabla'].includes(raw.targetTab) ? raw.targetTab : 'hoy';
+        return {
+          id: idRaw.slice(0, 40),
+          title,
+          body,
+          kind,
+          tone,
+          mode,
+          time,
+          intervalMin,
+          windowStart,
+          windowEnd,
+          days,
+          targetTab,
+          enabled: Boolean(raw.enabled)
+        };
+      }
+
+      function sanitizeCustomReminders(raw) {
+        if (!Array.isArray(raw)) return defaultCustomReminders();
+        const out = [];
+        const seen = new Set();
+        for (let i = 0; i < raw.length && out.length < 20; i++) {
+          const clean = sanitizeReminderRule(raw[i], i);
+          if (!clean) continue;
+          if (seen.has(clean.id)) clean.id = `${clean.id}-${i}`.slice(0, 40);
+          seen.add(clean.id);
+          out.push(clean);
+        }
+        return out;
+      }
+
       function defaultSettings() {
         return {
           age: 22,
@@ -3545,6 +4419,13 @@
           sleepRemindTime: '22:30',
           breathRemind: false,
           breathRemindTime: '15:30',
+          inactivityRemind: true,
+          quietHoursEnabled: true,
+          quietStart: '23:00',
+          quietEnd: '07:30',
+          customReminders: defaultCustomReminders(),
+          showHoloPreview: true,
+          snowSeenVersion: '',
           onboardingVersion: '',
           cardOrders: {}
         };
@@ -3564,9 +4445,9 @@
       function defaultNotifications() {
         return [
           {
-            id: 'welcome-v242',
-            title: 'Live Action v2.4.2',
-            sub: 'Carpetas magnéticas, inicio personalizable y fluidez optimizada.',
+            id: 'welcome-v244',
+            title: 'Live Action v2.4.4',
+            sub: 'Recordatorios push personalizados, horas de silencio y posponer 10 min.',
             time: 'Hoy'
           }
         ];
@@ -3605,9 +4486,16 @@
           motion: ['fluid', 'reduced'].includes(s.motion) ? s.motion : 'fluid',
           haptics: s.haptics !== false,
           sleepRemind: Boolean(s.sleepRemind),
-          sleepRemindTime: typeof s.sleepRemindTime === 'string' && /^\d{2}:\d{2}$/.test(s.sleepRemindTime) ? s.sleepRemindTime : '22:30',
+          sleepRemindTime: normalizeHHMM(s.sleepRemindTime, '22:30'),
           breathRemind: Boolean(s.breathRemind),
-          breathRemindTime: typeof s.breathRemindTime === 'string' && /^\d{2}:\d{2}$/.test(s.breathRemindTime) ? s.breathRemindTime : '15:30',
+          breathRemindTime: normalizeHHMM(s.breathRemindTime, '15:30'),
+          inactivityRemind: s.inactivityRemind !== false,
+          quietHoursEnabled: s.quietHoursEnabled !== false,
+          quietStart: normalizeHHMM(s.quietStart, '23:00'),
+          quietEnd: normalizeHHMM(s.quietEnd, '07:30'),
+          customReminders: sanitizeCustomReminders(s.customReminders),
+          showHoloPreview: s.showHoloPreview !== false,
+          snowSeenVersion: typeof s.snowSeenVersion === 'string' ? s.snowSeenVersion : '',
           onboardingVersion: typeof s.onboardingVersion === 'string' ? s.onboardingVersion : '',
           cardOrders: sanitizeCardOrders(s.cardOrders)
         };
@@ -4174,9 +5062,134 @@
         }, 580);
       }
 
+      // ---------------------------------------------------------------------
+      // ONE-TIME INTERACTIVE SNOW OVERLAY (v2.4.3)
+      // ---------------------------------------------------------------------
+      let snowRafId = null;
+      let snowActive = false;
+      let snowPopped = 0;
+
+      function closeSnowOverlay() {
+        const ov = $('snow-overlay');
+        snowActive = false;
+        if (snowRafId !== null) { cancelAnimationFrame(snowRafId); snowRafId = null; }
+        if (ov) ov.hidden = true;
+        if (state && state.settings && state.settings.snowSeenVersion !== SNOW_SEASON_VERSION) {
+          state.settings.snowSeenVersion = SNOW_SEASON_VERSION;
+          saveState();
+        }
+      }
+
+      function openSnowOverlay(isManual) {
+        const ov = $('snow-overlay');
+        const canvas = $('snow-canvas');
+        if (!ov || !canvas) return;
+        if (!isManual && state && state.settings && state.settings.snowSeenVersion === SNOW_SEASON_VERSION) return;
+        if (!isManual && Date.now() >= XMAS_END_MS) return;
+
+        ov.hidden = false;
+        snowActive = true;
+        snowPopped = 0;
+        const countEl = $('snow-pop-count');
+        if (countEl) countEl.textContent = '0 copos desintegrados';
+
+        const ctx = canvas.getContext && canvas.getContext('2d');
+        if (!ctx) return;
+
+        const w = Math.max(300, window.innerWidth || 390);
+        const h = Math.max(480, window.innerHeight || 844);
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        canvas.width = Math.round(w * dpr);
+        canvas.height = Math.round(h * dpr);
+        canvas.style.width = w + 'px';
+        canvas.style.height = h + 'px';
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+        const flakes = Array.from({ length: 46 }, () => ({
+          x: Math.random() * w,
+          y: Math.random() * h,
+          r: 3.5 + Math.random() * 6.5,
+          vy: 0.7 + Math.random() * 1.4,
+          vx: -0.35 + Math.random() * 0.7,
+          phase: Math.random() * Math.PI * 2,
+          alpha: 0.52 + Math.random() * 0.44
+        }));
+        const shards = [];
+
+        const popAt = (px, py) => {
+          let hit = false;
+          for (let i = flakes.length - 1; i >= 0; i--) {
+            const f = flakes[i];
+            if (Math.hypot(f.x - px, f.y - py) <= f.r + 22) {
+              hit = true;
+              snowPopped++;
+              for (let k = 0; k < 7; k++) {
+                const ang = (Math.PI * 2 * k) / 7 + Math.random() * 0.45;
+                const spd = 1.6 + Math.random() * 2.8;
+                shards.push({
+                  x: f.x, y: f.y,
+                  vx: Math.cos(ang) * spd,
+                  vy: Math.sin(ang) * spd - 0.5,
+                  r: 1.5 + Math.random() * 2.4,
+                  life: 1
+                });
+              }
+              f.y = -12 - Math.random() * 40;
+              f.x = Math.random() * w;
+            }
+          }
+          if (hit) {
+            if (countEl) countEl.textContent = `${snowPopped} ${snowPopped === 1 ? 'copo desintegrado' : 'copos desintegrados'}`;
+            triggerHaptic('light');
+          }
+        };
+
+        canvas.onpointerdown = (ev) => popAt(ev.clientX, ev.clientY);
+        canvas.onpointermove = (ev) => { if (ev.buttons || ev.pointerType === 'touch') popAt(ev.clientX, ev.clientY); };
+
+        const step = () => {
+          if (!snowActive) return;
+          ctx.clearRect(0, 0, w, h);
+
+          for (const f of flakes) {
+            f.phase += 0.025;
+            f.x += f.vx + Math.sin(f.phase) * 0.45;
+            f.y += f.vy;
+            if (f.y > h + 16) { f.y = -12; f.x = Math.random() * w; }
+            if (f.x < -16) f.x = w + 12;
+            else if (f.x > w + 16) f.x = -12;
+
+            ctx.beginPath();
+            ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
+            ctx.fillStyle = `rgba(240, 249, 255, ${f.alpha.toFixed(2)})`;
+            ctx.fill();
+            ctx.beginPath();
+            ctx.arc(f.x - f.r * 0.25, f.y - f.r * 0.25, f.r * 0.35, 0, Math.PI * 2);
+            ctx.fillStyle = 'rgba(255, 255, 255, 0.85)';
+            ctx.fill();
+          }
+
+          for (let i = shards.length - 1; i >= 0; i--) {
+            const p = shards[i];
+            p.x += p.vx;
+            p.y += p.vy;
+            p.vy += 0.05;
+            p.life -= 0.045;
+            if (p.life <= 0) { shards.splice(i, 1); continue; }
+            ctx.beginPath();
+            ctx.arc(p.x, p.y, p.r * p.life, 0, Math.PI * 2);
+            ctx.fillStyle = `rgba(186, 230, 253, ${p.life.toFixed(2)})`;
+            ctx.fill();
+          }
+
+          snowRafId = requestAnimationFrame(step);
+        };
+        if (snowRafId !== null) cancelAnimationFrame(snowRafId);
+        snowRafId = requestAnimationFrame(step);
+      }
+
       function syncSeasonalDecor() {
-        const pom = $('xmas-pompom');
-        if (pom) pom.hidden = Date.now() >= XMAS_END_MS;
+        if (Date.now() >= XMAS_END_MS && snowActive) closeSnowOverlay();
       }
 
       function applyVisualPreferences() {
@@ -4288,6 +5301,265 @@
         } catch (err) {}
       }
 
+      function isWithinQuietHours(dateObj) {
+        if (!state || !state.settings || !state.settings.quietHoursEnabled) return false;
+        const d = dateObj || new Date();
+        const nowMin = d.getHours() * 60 + d.getMinutes();
+        const startMin = parseHHMMToMin(state.settings.quietStart, 23 * 60);
+        const endMin = parseHHMMToMin(state.settings.quietEnd, 7 * 60 + 30);
+        if (startMin === endMin) return false;
+        if (startMin < endMin) return nowMin >= startMin && nowMin < endMin;
+        return nowMin >= startMin || nowMin < endMin;
+      }
+
+      function readPendingSnooze() {
+        try {
+          const raw = localStorage.getItem(SNOOZE_KEY);
+          if (!raw) return null;
+          const parsed = JSON.parse(raw);
+          if (!parsed || !Number.isFinite(Number(parsed.at))) return null;
+          return parsed;
+        } catch (err) { return null; }
+      }
+
+      function updateSnoozeBar() {
+        const bar = $('notif-snooze-bar');
+        const label = $('notif-snooze-label');
+        if (!bar || !label) return;
+        const s = readPendingSnooze();
+        if (!s) { bar.hidden = true; return; }
+        const dt = new Date(Number(s.at));
+        const hh = String(dt.getHours()).padStart(2, '0');
+        const mm = String(dt.getMinutes()).padStart(2, '0');
+        label.textContent = `Pospuesto · ${hh}:${mm}`;
+        bar.hidden = false;
+      }
+
+      function scheduleSnooze(title, sub, channelId, targetTab, mins, tone) {
+        const waitMins = Math.max(1, Math.min(120, Number(mins) || 10));
+        const payload = {
+          at: Date.now() + waitMins * 60000,
+          title: String(title || 'Recordatorio · Live Action').slice(0, 60),
+          sub: String(sub || 'Tu aviso pospuesto está listo.').slice(0, 140),
+          channelId: channelId || 'liveaction_reminders',
+          targetTab: targetTab || 'hoy',
+          tone: tone || 'default'
+        };
+        try { localStorage.setItem(SNOOZE_KEY, JSON.stringify(payload)); } catch (err) {}
+        if (snoozeTimerId !== null) clearTimeout(snoozeTimerId);
+        snoozeTimerId = setTimeout(() => { snoozeTimerId = null; checkPendingSnooze(); }, waitMins * 60000 + 250);
+        updateSnoozeBar();
+        showToast(`Aviso pospuesto ${waitMins} min`);
+      }
+
+      function cancelSnooze() {
+        if (snoozeTimerId !== null) { clearTimeout(snoozeTimerId); snoozeTimerId = null; }
+        try { localStorage.removeItem(SNOOZE_KEY); } catch (err) {}
+        updateSnoozeBar();
+        showToast('Pospuesto cancelado');
+      }
+
+      function checkPendingSnooze() {
+        const s = readPendingSnooze();
+        if (!s) { updateSnoozeBar(); return; }
+        if (Date.now() >= Number(s.at)) {
+          if (snoozeTimerId !== null) { clearTimeout(snoozeTimerId); snoozeTimerId = null; }
+          try { localStorage.removeItem(SNOOZE_KEY); } catch (err) {}
+          updateSnoozeBar();
+          pushNotification(s.title, s.sub, true, { channelId: s.channelId, targetTab: s.targetTab, tone: s.tone, snoozeable: true, toastSnooze: true });
+        } else if (snoozeTimerId === null) {
+          const remain = Math.max(500, Math.min(2147483000, Number(s.at) - Date.now()));
+          snoozeTimerId = setTimeout(() => { snoozeTimerId = null; checkPendingSnooze(); }, remain);
+          updateSnoozeBar();
+        }
+      }
+
+      function channelForRule(rule) {
+        if (!rule) return 'liveaction_reminders';
+        if (rule.tone === 'silent') return 'liveaction_silent';
+        if (rule.kind === 'break') return 'liveaction_breathing';
+        return 'liveaction_reminders';
+      }
+
+      function formatDaysShort(days) {
+        const labels = ['D', 'L', 'M', 'X', 'J', 'V', 'S'];
+        const list = Array.isArray(days) ? days : [];
+        if (list.length === 7) return 'Todos los días';
+        const sorted = [...list].sort((a, b) => a - b);
+        if (sorted.length === 5 && sorted.join(',') === '1,2,3,4,5') return 'Lun–Vie';
+        if (sorted.length === 2 && sorted.join(',') === '0,6') return 'Fin de semana';
+        return sorted.map((d) => labels[d] || '').filter(Boolean).join(' · ');
+      }
+
+      function describeRuleSchedule(rule) {
+        const daysTxt = formatDaysShort(rule.days);
+        const modeTxt = rule.mode === 'interval'
+          ? `Cada ${rule.intervalMin >= 120 ? '2 h' : rule.intervalMin + ' min'} · ${rule.windowStart}–${rule.windowEnd}`
+          : rule.time;
+        const toneTxt = rule.tone === 'silent' ? ' · Silencioso' : (rule.tone === 'soft' ? ' · Suave' : '');
+        return `${modeTxt} · ${daysTxt}${toneTxt}`;
+      }
+
+      function renderCustomReminders() {
+        const listEl = $('custom-reminders-list');
+        const countEl = $('custom-rem-count');
+        if (!listEl || !state || !state.settings) return;
+        const rules = Array.isArray(state.settings.customReminders) ? state.settings.customReminders : [];
+        const activeCount = rules.filter((r) => r.enabled).length;
+        if (countEl) countEl.textContent = `${activeCount}/${rules.length}`;
+        if (!rules.length) {
+          listEl.innerHTML = '<div class="rem-empty">Sin recordatorios personalizados. Toca <b>+ Nuevo</b> para crear el tuyo.</div>';
+          return;
+        }
+        listEl.innerHTML = rules.map((r) => `
+          <div class="rem-card ${r.enabled ? '' : 'is-off'}" data-rem-card="${escapeHtml(r.id)}">
+            <div class="rem-card-top">
+              <div class="rem-card-info">
+                <span class="rem-card-title">
+                  <span class="rem-cat-dot ${escapeHtml(r.kind)}" aria-hidden="true"></span>
+                  <span>${escapeHtml(r.title)}</span>
+                </span>
+                <span class="rem-card-meta">${escapeHtml(describeRuleSchedule(r))}</span>
+              </div>
+              <label class="switch" aria-label="Activar ${escapeHtml(r.title)}">
+                <input type="checkbox" data-rem-toggle="${escapeHtml(r.id)}" ${r.enabled ? 'checked' : ''}>
+                <span class="switch-track"></span>
+              </label>
+            </div>
+            <div class="rem-card-actions">
+              <button type="button" class="rem-chip-btn" data-rem-test="${escapeHtml(r.id)}">Probar</button>
+              <button type="button" class="rem-chip-btn" data-rem-edit="${escapeHtml(r.id)}">Editar</button>
+              <button type="button" class="rem-chip-btn" data-rem-snooze="${escapeHtml(r.id)}">+10 min</button>
+            </div>
+          </div>
+        `).join('');
+      }
+
+      function setEditorMode(mode) {
+        editorMode = mode === 'interval' ? 'interval' : 'fixed';
+        if ($('rem-mode-fixed')) $('rem-mode-fixed').classList.toggle('active', editorMode === 'fixed');
+        if ($('rem-mode-interval')) $('rem-mode-interval').classList.toggle('active', editorMode === 'interval');
+        if ($('rem-fixed-fields')) $('rem-fixed-fields').hidden = editorMode !== 'fixed';
+        if ($('rem-interval-fields')) $('rem-interval-fields').hidden = editorMode !== 'interval';
+      }
+
+      function setEditorDays(days) {
+        const set = new Set(Array.isArray(days) ? days.map(Number) : [0, 1, 2, 3, 4, 5, 6]);
+        document.querySelectorAll('#rem-days-group [data-rem-day]').forEach((btn) => {
+          btn.classList.toggle('active', set.has(Number(btn.getAttribute('data-rem-day'))));
+        });
+      }
+
+      function getEditorDays() {
+        const out = [];
+        document.querySelectorAll('#rem-days-group [data-rem-day].active').forEach((btn) => {
+          const n = Number(btn.getAttribute('data-rem-day'));
+          if (Number.isInteger(n) && n >= 0 && n <= 6) out.push(n);
+        });
+        return out.length ? out.sort((a, b) => a - b) : [0, 1, 2, 3, 4, 5, 6];
+      }
+
+      function applyReminderPreset(presetKey) {
+        const p = REMINDER_PRESETS[presetKey];
+        if (!p) return;
+        $('rem-title-input').value = p.title;
+        $('rem-body-input').value = p.body;
+        $('rem-kind-select').value = p.kind;
+        $('rem-tone-select').value = p.tone;
+        $('rem-tab-select').value = p.targetTab;
+        setEditorMode(p.mode);
+        if (p.mode === 'interval') {
+          $('rem-interval-select').value = String(p.intervalMin || 60);
+          $('rem-win-start').value = p.windowStart || '09:00';
+          $('rem-win-end').value = p.windowEnd || '19:00';
+        } else {
+          $('rem-time-input').value = p.time || '10:00';
+        }
+        setEditorDays(p.days);
+        document.querySelectorAll('[data-rem-preset]').forEach((b) => b.classList.toggle('active', b.getAttribute('data-rem-preset') === presetKey));
+        triggerHaptic('light');
+      }
+
+      function openReminderEditor(ruleId) {
+        const rules = Array.isArray(state.settings.customReminders) ? state.settings.customReminders : [];
+        const existing = ruleId ? rules.find((r) => r.id === ruleId) : null;
+        editingReminderId = existing ? existing.id : null;
+        $('rem-modal-title').textContent = existing ? 'Editar recordatorio' : 'Nuevo recordatorio';
+        $('btn-rem-delete').hidden = !existing;
+        document.querySelectorAll('[data-rem-preset]').forEach((b) => b.classList.remove('active'));
+
+        $('rem-title-input').value = existing ? existing.title : '';
+        $('rem-body-input').value = existing ? existing.body : '';
+        $('rem-kind-select').value = existing ? existing.kind : 'habit';
+        $('rem-tone-select').value = existing ? existing.tone : 'default';
+        $('rem-time-input').value = existing ? existing.time : '10:00';
+        $('rem-interval-select').value = String(existing ? existing.intervalMin : 60);
+        $('rem-win-start').value = existing ? existing.windowStart : '09:00';
+        $('rem-win-end').value = existing ? existing.windowEnd : '19:00';
+        $('rem-tab-select').value = existing ? existing.targetTab : 'hoy';
+        setEditorMode(existing ? existing.mode : 'fixed');
+        setEditorDays(existing ? existing.days : [1, 2, 3, 4, 5]);
+        resetOverlayDrag($('rem-modal-card'));
+        $('rem-modal-backdrop').hidden = false;
+      }
+
+      function closeReminderEditor() {
+        $('rem-modal-backdrop').hidden = true;
+        resetOverlayDrag($('rem-modal-card'));
+        editingReminderId = null;
+      }
+
+      function buildRuleFromEditor(enabledFallback) {
+        const rawTitle = ($('rem-title-input').value || '').trim();
+        const rawBody = ($('rem-body-input').value || '').trim();
+        return sanitizeReminderRule({
+          id: editingReminderId || ('rem-' + Date.now().toString(36)),
+          title: rawTitle || 'Recordatorio Live Action',
+          body: rawBody || 'Tómate un momento para tu hábito.',
+          kind: $('rem-kind-select').value,
+          tone: $('rem-tone-select').value,
+          mode: editorMode,
+          time: $('rem-time-input').value || '10:00',
+          intervalMin: Number($('rem-interval-select').value) || 60,
+          windowStart: $('rem-win-start').value || '09:00',
+          windowEnd: $('rem-win-end').value || '19:00',
+          days: getEditorDays(),
+          targetTab: $('rem-tab-select').value || 'hoy',
+          enabled: enabledFallback
+        }, 0);
+      }
+
+      function saveReminderFromEditor() {
+        const rules = Array.isArray(state.settings.customReminders) ? [...state.settings.customReminders] : [];
+        const existingIdx = editingReminderId ? rules.findIndex((r) => r.id === editingReminderId) : -1;
+        const rule = buildRuleFromEditor(existingIdx >= 0 ? rules[existingIdx].enabled : true);
+        if (existingIdx >= 0) rules[existingIdx] = rule;
+        else {
+          if (rules.length >= 20) { showToast('Máximo 20 recordatorios personalizados'); return; }
+          rules.push(rule);
+        }
+        state.settings.customReminders = sanitizeCustomReminders(rules);
+        saveState();
+        renderCustomReminders();
+        syncNativeReminders();
+        if (rule.enabled && isNativeAndroid() && getNativePermState() === 'prompt') {
+          try { window.AndroidBridge.requestNotificationPermission(); } catch (err) {}
+        }
+        closeReminderEditor();
+        triggerHaptic('success');
+        showToast(existingIdx >= 0 ? 'Recordatorio actualizado' : 'Recordatorio creado');
+      }
+
+      function deleteReminder(ruleId) {
+        state.settings.customReminders = (state.settings.customReminders || []).filter((r) => r.id !== ruleId);
+        saveState();
+        renderCustomReminders();
+        syncNativeReminders();
+        closeReminderEditor();
+        triggerHaptic('medium');
+        showToast('Recordatorio eliminado');
+      }
+
       function syncNativeReminders() {
         if (!state || !state.settings) return;
         try {
@@ -4297,6 +5569,15 @@
             }
             if (typeof window.AndroidBridge.scheduleBreathReminder === 'function') {
               window.AndroidBridge.scheduleBreathReminder(Boolean(state.settings.breathRemind), state.settings.breathRemindTime || '15:30');
+            }
+            if (typeof window.AndroidBridge.syncCustomReminders === 'function') {
+              const payload = JSON.stringify({
+                quietEnabled: state.settings.quietHoursEnabled !== false,
+                quietStart: state.settings.quietStart || '23:00',
+                quietEnd: state.settings.quietEnd || '07:30',
+                rules: Array.isArray(state.settings.customReminders) ? state.settings.customReminders : []
+              });
+              window.AndroidBridge.syncCustomReminders(payload);
             }
           }
         } catch (err) {}
@@ -4315,7 +5596,7 @@
       function pushNotification(title, sub, trySystem, opts) {
         const now = new Date();
         state.notifications.unshift({
-          id: 'n-' + Date.now(),
+          id: 'n-' + Date.now() + '-' + Math.floor(Math.random() * 100),
           title,
           sub,
           time: `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`
@@ -4325,25 +5606,42 @@
         saveState();
         renderNotifications();
 
-        if (!trySystem) return;
         const channelId = (opts && opts.channelId) || 'liveaction_reminders';
         const targetTab = (opts && opts.targetTab) || 'hoy';
+        const tone = (opts && opts.tone) || 'default';
+        const isSilent = tone === 'silent' || channelId === 'liveaction_silent';
+
+        if (opts && opts.toastSnooze) {
+          showToast(title, {
+            duration: 5200,
+            actionLabel: 'Posponer 10m',
+            onAction: () => scheduleSnooze(title, sub, channelId, targetTab, 10, tone)
+          });
+        }
+
+        if (!trySystem) return;
 
         if (isNativeAndroid() && typeof window.AndroidBridge.showNotification === 'function') {
-          try { window.AndroidBridge.showNotification(title, sub, channelId, targetTab); } catch (err) {}
+          try { window.AndroidBridge.showNotification(title, sub, isSilent ? 'liveaction_silent' : channelId, targetTab); } catch (err) {}
           return;
         }
-        if ('Notification' in window && Notification.permission === 'granted') {
+        if (typeof window.Notification !== 'undefined' && window.Notification && window.Notification.permission === 'granted') {
+          const notifOpts = {
+            body: sub,
+            icon: './icon-192.png',
+            badge: './icon-192.png',
+            tag: 'live-action-' + channelId,
+            silent: isSilent,
+            data: { tab: targetTab, title, body: sub, channelId, tone }
+          };
+          if (opts && opts.snoozeable) {
+            notifOpts.actions = [{ action: 'snooze', title: 'Posponer 10 min' }];
+          }
           if (swRegistration && typeof swRegistration.showNotification === 'function') {
-            swRegistration.showNotification(title, {
-              body: sub,
-              icon: './icon-192.png',
-              badge: './icon-192.png',
-              tag: 'live-action-' + channelId,
-              data: { tab: targetTab }
-            }).catch(() => { try { new Notification(title, { body: sub, icon: './icon-192.png' }); } catch (e) {} });
+            swRegistration.showNotification(title, notifOpts)
+              .catch(() => { try { new Notification(title, { body: sub, icon: './icon-192.png', silent: isSilent }); } catch (e) {} });
           } else {
-            try { new Notification(title, { body: sub, icon: './icon-192.png' }); } catch (err) {}
+            try { new Notification(title, { body: sub, icon: './icon-192.png', silent: isSilent }); } catch (err) {}
           }
         }
       }
@@ -4351,6 +5649,7 @@
       function renderNotifications() {
         const list = $('notif-list');
         $('bell-dot').hidden = !state.unreadNotifs || !state.notifications.length;
+        updateSnoozeBar();
         if (!state.notifications.length) {
           list.innerHTML = '<div class="empty-state" style="padding:14px;">Sin avisos pendientes.</div>';
           return;
@@ -4399,21 +5698,92 @@
       }
 
       function checkLocalScheduledReminders() {
-        if (!state || !state.settings || isNativeAndroid()) return;
+        if (!state || !state.settings) return;
+        checkPendingSnooze();
         const now = new Date();
         const hhmm = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
+        const nowMin = now.getHours() * 60 + now.getMinutes();
+        const dow = now.getDay();
         const today = getLocalDateISO();
+        const quiet = isWithinQuietHours(now);
+
         let log = {};
         try { log = JSON.parse(localStorage.getItem(REMINDER_LOG_KEY) || '{}') || {}; } catch (err) { log = {}; }
         let changed = false;
-        if (state.settings.sleepRemind && hhmm === state.settings.sleepRemindTime && log.sleep !== today) {
-          log.sleep = today; changed = true;
-          pushNotification('Hora de descansar · Live Action', 'Registra tu día y prepara tu sueño.', true, { channelId: 'liveaction_reminders', targetTab: 'hoy' });
+
+        // Prune stale custom rule keys from previous days
+        for (const k of Object.keys(log)) {
+          if (k.startsWith('c:') && !k.includes(`:${today}:`)) {
+            delete log[k]; changed = true;
+          }
         }
-        if (state.settings.breathRemind && hhmm === state.settings.breathRemindTime && log.breath !== today) {
-          log.breath = today; changed = true;
-          pushNotification('Pausa Respirar 4-6', 'Tómate 1 min 40 s para bajar el cortisol.', true, { channelId: 'liveaction_breathing', targetTab: 'hoy' });
+
+        if (!isNativeAndroid()) {
+          if (state.settings.sleepRemind && hhmm === state.settings.sleepRemindTime && log.sleep !== today) {
+            log.sleep = today; changed = true;
+            pushNotification('Hora de descansar · Live Action', 'Registra tu día y prepara tu sueño.', true, { channelId: 'liveaction_reminders', targetTab: 'hoy', snoozeable: true, toastSnooze: true });
+          }
+          if (state.settings.breathRemind && !quiet && hhmm === state.settings.breathRemindTime && log.breath !== today) {
+            log.breath = today; changed = true;
+            pushNotification('Pausa Respirar 4-6', 'Tómate 1 min 40 s para bajar el cortisol.', true, { channelId: 'liveaction_breathing', targetTab: 'hoy', snoozeable: true, toastSnooze: true });
+          }
+
+          const customRules = Array.isArray(state.settings.customReminders) ? state.settings.customReminders : [];
+          for (const rule of customRules) {
+            if (!rule || !rule.enabled) continue;
+            if (!Array.isArray(rule.days) || !rule.days.includes(dow)) continue;
+            if (quiet && (rule.kind === 'habit' || rule.kind === 'break')) continue;
+
+            if (rule.mode === 'fixed') {
+              const key = `c:${rule.id}:${today}:${rule.time}`;
+              if (hhmm === rule.time && !log[key]) {
+                log[key] = 1; changed = true;
+                pushNotification(rule.title, rule.body || 'Recordatorio de Live Action.', true, {
+                  channelId: channelForRule(rule),
+                  targetTab: rule.targetTab,
+                  tone: rule.tone,
+                  snoozeable: true,
+                  toastSnooze: true
+                });
+              }
+            } else {
+              const startMin = parseHHMMToMin(rule.windowStart, 9 * 60);
+              const endMin = parseHHMMToMin(rule.windowEnd, 19 * 60);
+              const step = VALID_INTERVALS.includes(Number(rule.intervalMin)) ? Number(rule.intervalMin) : 60;
+              let elapsed = -1;
+              if (startMin < endMin) {
+                if (nowMin >= startMin && nowMin <= endMin) elapsed = nowMin - startMin;
+              } else if (startMin > endMin) {
+                if (nowMin >= startMin || nowMin <= endMin) elapsed = (nowMin - startMin + 1440) % 1440;
+              }
+              if (elapsed >= 0 && (elapsed % step) < 2) {
+                const slot = Math.floor(elapsed / step);
+                const key = `c:${rule.id}:${today}:s${slot}`;
+                if (!log[key]) {
+                  log[key] = 1; changed = true;
+                  pushNotification(rule.title, rule.body || 'Recordatorio de Live Action.', true, {
+                    channelId: channelForRule(rule),
+                    targetTab: rule.targetTab,
+                    tone: rule.tone,
+                    snoozeable: true,
+                    toastSnooze: true
+                  });
+                }
+              }
+            }
+          }
         }
+
+        if (state.settings.inactivityRemind !== false && !quiet && log.inactivity !== today) {
+          const latest = state.entries[state.entries.length - 1];
+          const lastUpdated = latest && latest.updatedAt ? Number(latest.updatedAt) : 0;
+          const hoursSince = lastUpdated ? (Date.now() - lastUpdated) / 3600000 : 0;
+          if (latest && hoursSince >= 24) {
+            log.inactivity = today; changed = true;
+            pushNotification('¿Cómo vas hoy?', 'Llevas más de 24h sin registrar tu progreso en Live Action.', true, { channelId: 'liveaction_reminders', targetTab: 'hoy', snoozeable: true, toastSnooze: true });
+          }
+        }
+
         if (changed) { try { localStorage.setItem(REMINDER_LOG_KEY, JSON.stringify(log)); } catch (err) {} }
       }
 
@@ -4656,6 +6026,191 @@
         $('kpi-cortisol-sub').textContent = recent.length ? `Prom. ${avgCortisol}%` : 'Sin datos';
         $('kpi-sleep').textContent = latest ? `${latest.sleep.toFixed(1)}h` : '--h';
         $('kpi-sleep-sub').textContent = `Meta ${state.settings.sleepGoal.toFixed(1)}h · ${avgSleep ? avgSleep.toFixed(1) : '--'}h`;
+
+        updateHoloCard(streak, latest ? readiness : 0, avgEnergy);
+        renderBalanceAndHeatmap();
+      }
+
+      // ---------------------------------------------------------------------
+      // HOLOGRAPHIC STREAK PREVIEW & LIVE BALANCE RINGS / 28-DAY HEATMAP
+      // ---------------------------------------------------------------------
+      let focusedRing = '';
+
+      function updateHoloCard(streak, readiness, avgEnergy) {
+        const wrap = $('holo-streak-wrap');
+        if (!wrap) return;
+        wrap.hidden = state.settings.showHoloPreview === false;
+        const val = $('holo-streak-val');
+        const title = $('holo-streak-title');
+        const sub = $('holo-streak-sub');
+        if (val) val.textContent = `${streak}d`;
+        if (title) {
+          title.textContent = streak >= 14 ? 'Racha imparable'
+            : streak >= 7 ? 'Vas por excelente camino'
+            : streak >= 3 ? 'Buen impulso activo'
+            : streak >= 1 ? 'Primer paso logrado'
+            : 'Empieza tu racha';
+        }
+        if (sub) {
+          sub.textContent = readiness > 0
+            ? `Nivel ${readiness >= 70 ? 'Óptimo' : (readiness >= 48 ? 'Estable' : 'Recuperación')} · Energía prom. ${avgEnergy}%`
+            : 'Desliza el dedo para probar el reflejo';
+        }
+      }
+
+      function bindHoloCard() {
+        const card = $('holo-streak-card');
+        if (!card) return;
+        let raf = null;
+        let lx = 50, ly = 35;
+        const flush = () => {
+          raf = null;
+          const ry = ((lx - 50) / 50) * 9;
+          const rx = ((50 - ly) / 50) * 7;
+          card.style.setProperty('--holo-x', lx.toFixed(1) + '%');
+          card.style.setProperty('--holo-y', ly.toFixed(1) + '%');
+          card.style.setProperty('--holo-rx', rx.toFixed(2) + 'deg');
+          card.style.setProperty('--holo-ry', ry.toFixed(2) + 'deg');
+        };
+        card.addEventListener('pointermove', (ev) => {
+          const r = card.getBoundingClientRect();
+          lx = clamp(((ev.clientX - r.left) / Math.max(1, r.width)) * 100, 0, 100);
+          ly = clamp(((ev.clientY - r.top) / Math.max(1, r.height)) * 100, 0, 100);
+          if (raf === null) raf = requestAnimationFrame(flush);
+        });
+        card.addEventListener('pointerleave', () => {
+          lx = 50; ly = 35;
+          card.style.setProperty('--holo-rx', '0deg');
+          card.style.setProperty('--holo-ry', '0deg');
+        });
+        card.addEventListener('click', () => {
+          triggerHaptic('light');
+          switchTab('graficos', 0);
+        });
+      }
+
+      function renderBalanceAndHeatmap() {
+        const ringE = $('ring-energy'), ringS = $('ring-sleep'), ringC = $('ring-cortisol');
+        const hm = $('live-heatmap');
+        if (!ringE || !ringS || !ringC || !hm) return;
+
+        const latest = state.entries[state.entries.length - 1];
+        const energy = latest ? latest.energy : 0;
+        const sleep = latest ? latest.sleep : 0;
+        const cortisol = latest ? latest.cortisol : 0;
+        const goal = Math.max(4, state.settings.sleepGoal || 8.5);
+        const sleepPct = latest ? clamp((sleep / goal) * 100, 0, 100) : 0;
+        const readiness = latest ? calcReadiness(sleep, energy, cortisol, latest.habits) : 0;
+
+        const setArc = (el, circum, pct) => {
+          el.setAttribute('stroke-dashoffset', (circum * (1 - clamp(pct, 0, 100) / 100)).toFixed(2));
+        };
+        setArc(ringE, 364.42, energy);
+        setArc(ringS, 270.18, sleepPct);
+        setArc(ringC, 175.93, cortisol);
+
+        const cEnergy = energy >= 70 ? '#34D399' : (energy >= 45 ? '#6EE7B7' : '#FBBF24');
+        const cSleep = sleepPct >= 90 ? '#38BDF8' : (sleepPct >= 70 ? '#7DD3FC' : '#F59E0B');
+        const cCort = cortisol >= 60 ? '#F87171' : (cortisol >= 40 ? '#FB923C' : '#34D399');
+        ringE.setAttribute('stroke', cEnergy);
+        ringS.setAttribute('stroke', cSleep);
+        ringC.setAttribute('stroke', cCort);
+
+        if ($('balance-score-pill')) $('balance-score-pill').textContent = latest ? `${readiness}%` : '--%';
+        if ($('ring-val-energy')) $('ring-val-energy').textContent = latest ? `${energy}%` : '--%';
+        if ($('ring-val-sleep')) $('ring-val-sleep').textContent = latest ? `${sleep.toFixed(1)}h` : '--h';
+        if ($('ring-val-cortisol')) $('ring-val-cortisol').textContent = latest ? `${cortisol}%` : '--%';
+
+        const applyFocus = () => {
+          ['energy', 'sleep', 'cortisol'].forEach((k) => {
+            const arc = $('ring-' + k);
+            if (arc) arc.classList.toggle('is-dim', Boolean(focusedRing) && focusedRing !== k);
+          });
+          document.querySelectorAll('.ring-item[data-ring-focus]').forEach((b) => {
+            b.classList.toggle('active', b.getAttribute('data-ring-focus') === focusedRing);
+          });
+          const cVal = $('rings-center-val'), cLbl = $('rings-center-lbl'), ins = $('rings-insight-text'), act = $('btn-rings-action');
+          if (!latest) {
+            if (cVal) cVal.textContent = '--%';
+            if (cLbl) cLbl.textContent = 'Balance';
+            if (ins) ins.textContent = 'Guarda tu primer registro para encender tus anillos vivos.';
+            if (act) act.textContent = 'Registrar';
+            return;
+          }
+          if (focusedRing === 'energy') {
+            if (cVal) cVal.textContent = `${energy}%`;
+            if (cLbl) cLbl.textContent = 'Energía';
+            if (ins) ins.textContent = energy >= 70 ? 'Energía alta: buen momento para tareas de enfoque.' : 'Energía moderada: prioriza pausas breves y buena luz.';
+            if (act) act.textContent = 'Registrar';
+          } else if (focusedRing === 'sleep') {
+            if (cVal) cVal.textContent = `${sleep.toFixed(1)}h`;
+            if (cLbl) cLbl.textContent = 'Sueño';
+            if (ins) ins.textContent = sleep >= goal ? 'Meta de sueño cumplida. Buen soporte mental.' : `Te faltan ${(goal - sleep).toFixed(1)}h para tu meta diaria.`;
+            if (act) act.textContent = 'Ajustar';
+          } else if (focusedRing === 'cortisol') {
+            if (cVal) cVal.textContent = `${cortisol}%`;
+            if (cLbl) cLbl.textContent = 'Cortisol';
+            if (ins) ins.textContent = cortisol >= 55 ? 'Tensión elevada: prueba Respirar 4-6 para bajarla.' : 'Nivel de estrés bajo control hoy.';
+            if (act) act.textContent = cortisol >= 55 ? 'Respirar' : 'Hoy';
+          } else {
+            if (cVal) cVal.textContent = `${readiness}%`;
+            if (cLbl) cLbl.textContent = 'Balance';
+            if (ins) ins.textContent = 'Toca un anillo o un día del mapa para abrir ese registro.';
+            if (act) act.textContent = 'Registrar';
+          }
+        };
+        applyFocus();
+
+        const byDate = new Map(state.entries.map((e) => [e.date, e]));
+        const todayIso = getLocalDateISO(0);
+        const cells = [];
+        for (let i = 27; i >= 0; i--) {
+          const iso = getLocalDateISO(-i);
+          const dayNum = Number(iso.slice(8, 10));
+          const entry = byDate.get(iso);
+          let cls = 'hm-cell';
+          let lbl = iso;
+          if (entry) {
+            const sc = calcReadiness(entry.sleep, entry.energy, entry.cortisol, entry.habits);
+            cls += sc >= OPTIMAL_THRESHOLD ? ' lv-high' : (sc >= FATIGUE_THRESHOLD ? ' lv-mid' : ' lv-low');
+            lbl = `${iso}: ${sc}%`;
+          }
+          if (iso === todayIso) cls += ' is-today';
+          cells.push(`<button type="button" class="${cls}" data-hm-date="${iso}" title="${lbl}" aria-label="${lbl}">${dayNum}</button>`);
+        }
+        hm.innerHTML = cells.join('');
+      }
+
+      function bindBalanceRings() {
+        document.querySelectorAll('[data-ring-focus]').forEach((el) => {
+          el.addEventListener('click', () => {
+            const k = el.getAttribute('data-ring-focus');
+            focusedRing = focusedRing === k ? '' : k;
+            renderBalanceAndHeatmap();
+            triggerHaptic('light');
+          });
+        });
+        const hm = $('live-heatmap');
+        if (hm) {
+          hm.addEventListener('click', (ev) => {
+            const btn = ev.target.closest && ev.target.closest('[data-hm-date]');
+            if (!btn) return;
+            const iso = btn.getAttribute('data-hm-date');
+            loadDateIntoForm(iso);
+            switchTab('hoy', 1);
+            triggerHaptic('light');
+            showToast(`Editando ${formatShortDate(iso)}`);
+          });
+        }
+        const act = $('btn-rings-action');
+        if (act) {
+          act.addEventListener('click', () => {
+            if (focusedRing === 'cortisol') switchTab('hoy', 2);
+            else if (focusedRing === 'sleep') switchTab('ajustes', 1);
+            else switchTab('hoy', 1);
+            triggerHaptic('light');
+          });
+        }
       }
 
       // ---------------------------------------------------------------------
@@ -5068,14 +6623,24 @@
 
         const c = getChartColors();
 
+        const makeVertGrad = (ctx, hex, aTop, aBot) => {
+          try {
+            const g = ctx.createLinearGradient(0, 0, 0, 220);
+            g.addColorStop(0, hex + aTop);
+            g.addColorStop(1, hex + aBot);
+            return g;
+          } catch (e) { return hex + aTop; }
+        };
+
         if (!chartInstances.main) {
-          chartInstances.main = new Chart($('chart-main').getContext('2d'), {
+          const mCtx = $('chart-main').getContext('2d');
+          chartInstances.main = new Chart(mCtx, {
             type: 'line',
             data: {
               labels: sim.labels,
               datasets: [
-                { label: 'Energía mental', data: sim.energyData, borderColor: c.energy, backgroundColor: c.energy + '22', fill: true, tension: 0.35, borderWidth: 2.5, pointRadius: 2.5 },
-                { label: 'Estrés / Cortisol', data: sim.cortisolData, borderColor: c.cortisol, borderDash: [5, 4], fill: false, tension: 0.35, borderWidth: 2.2, pointRadius: 2.5 }
+                { label: 'Energía mental', data: sim.energyData, borderColor: c.energy, backgroundColor: makeVertGrad(mCtx, c.energy, '44', '02'), fill: true, tension: 0.42, borderWidth: 2.8, pointRadius: 3, pointHoverRadius: 6, pointBackgroundColor: c.energy },
+                { label: 'Estrés / Cortisol', data: sim.cortisolData, borderColor: c.cortisol, backgroundColor: makeVertGrad(mCtx, c.cortisol, '28', '00'), fill: true, borderDash: [5, 4], tension: 0.42, borderWidth: 2.3, pointRadius: 2.5, pointHoverRadius: 6, pointBackgroundColor: c.cortisol }
               ]
             },
             options: getBaseChartOptions(100, '%')
@@ -5087,12 +6652,13 @@
         }
 
         if (!chartInstances.sleep) {
-          chartInstances.sleep = new Chart($('chart-sleep').getContext('2d'), {
+          const sCtx = $('chart-sleep').getContext('2d');
+          chartInstances.sleep = new Chart(sCtx, {
             data: {
               labels: sleepLabels,
               datasets: [
-                { type: 'bar', label: 'Sueño (h)', data: sleepVals, backgroundColor: c.sleep + 'CC', borderRadius: 8, maxBarThickness: 28 },
-                { type: 'line', label: 'Meta', data: goalLine, borderColor: c.text, borderWidth: 1.4, borderDash: [4, 4], pointRadius: 0 }
+                { type: 'bar', label: 'Sueño (h)', data: sleepVals, backgroundColor: makeVertGrad(sCtx, c.sleep, 'DD', '44'), borderRadius: 10, borderSkipped: false, maxBarThickness: 28 },
+                { type: 'line', label: 'Meta', data: goalLine, borderColor: c.text, borderWidth: 1.5, borderDash: [4, 4], pointRadius: 0 }
               ]
             },
             options: getBaseChartOptions(12, 'h')
@@ -5104,11 +6670,12 @@
         }
 
         if (!chartInstances.consistency) {
-          chartInstances.consistency = new Chart($('chart-consistency').getContext('2d'), {
+          const cCtx = $('chart-consistency').getContext('2d');
+          chartInstances.consistency = new Chart(cCtx, {
             type: 'bar',
             data: {
               labels: sleepLabels,
-              datasets: [{ label: 'Constancia (%)', data: consVals, backgroundColor: c.energy + 'B8', borderRadius: 8, maxBarThickness: 28 }]
+              datasets: [{ label: 'Constancia (%)', data: consVals, backgroundColor: makeVertGrad(cCtx, c.energy, 'DD', '40'), borderRadius: 10, borderSkipped: false, maxBarThickness: 28 }]
             },
             options: getBaseChartOptions(100, '%')
           });
@@ -5377,9 +6944,16 @@
         $('pref-sleep-time').value = s.sleepRemindTime;
         $('pref-breath-remind').checked = s.breathRemind;
         $('pref-breath-time').value = s.breathRemindTime || '15:30';
+        if ($('pref-inactivity-remind')) $('pref-inactivity-remind').checked = s.inactivityRemind !== false;
+        if ($('pref-quiet-enabled')) $('pref-quiet-enabled').checked = s.quietHoursEnabled !== false;
+        if ($('pref-quiet-start')) $('pref-quiet-start').value = s.quietStart || '23:00';
+        if ($('pref-quiet-end')) $('pref-quiet-end').value = s.quietEnd || '07:30';
+        if ($('pref-holo-preview')) $('pref-holo-preview').checked = s.showHoloPreview !== false;
         $('pref-haptics').checked = s.haptics !== false;
         $('app-version-label').textContent = `v${APP_VERSION}`;
         updateNotifPermLabel();
+        renderCustomReminders();
+        updateSnoozeBar();
       }
 
       function updateDiagnostics() {
@@ -5457,7 +7031,11 @@
           });
 
         navigator.serviceWorker.addEventListener('message', (ev) => {
-          if (ev.data && ev.data.type === 'OPEN_TAB' && ev.data.tab) switchTab(ev.data.tab);
+          if (!ev.data || typeof ev.data !== 'object') return;
+          if (ev.data.type === 'OPEN_TAB' && ev.data.tab) switchTab(ev.data.tab);
+          else if (ev.data.type === 'SNOOZE_NOTIF') {
+            scheduleSnooze(ev.data.title, ev.data.body, ev.data.channelId, ev.data.tab, 10, ev.data.tone);
+          }
         });
       }
 
@@ -5534,6 +7112,7 @@
       const onKeyDown = (ev) => {
         if (ev.key === 'Escape') {
           if (!$('modal-backdrop').hidden) closeModal();
+          if ($('rem-modal-backdrop') && !$('rem-modal-backdrop').hidden) closeReminderEditor();
           if (!$('notif-panel').hidden) { $('notif-panel').hidden = true; resetOverlayDrag($('notif-panel')); $('btn-bell').setAttribute('aria-expanded', 'false'); }
           if ($('welcome-overlay') && !$('welcome-overlay').hidden) closeWelcome();
         }
@@ -5546,6 +7125,7 @@
         debouncers.forEach((d) => d.cancel());
         if (toastTimerId !== null) { clearTimeout(toastTimerId); toastTimerId = null; }
         if (clockTimerId !== null) { clearInterval(clockTimerId); clockTimerId = null; }
+        if (snoozeTimerId !== null) { clearTimeout(snoozeTimerId); snoozeTimerId = null; }
         if (breath.running) clearBreathInterval();
         setBreathWakeLock(false);
         closeAudio();
@@ -5569,6 +7149,8 @@
         bindSwipeDecks();
         bindDockSlider();
         bindLiquidWindows();
+        bindHoloCard();
+        bindBalanceRings();
 
         // Bottom Dock + Header
         document.querySelectorAll('.dock-tab').forEach((btn) => {
@@ -5790,17 +7372,17 @@
             else window.AndroidBridge.requestNotificationPermission();
             return;
           }
-          if (!('Notification' in window)) {
+          if (typeof window.Notification === 'undefined') {
             pushNotification(`Live Action v${APP_VERSION}`, 'Aviso local en la app.', false);
             showToast('Avisos activos dentro de la app');
             return;
           }
-          if (Notification.permission === 'granted') {
+          if (window.Notification.permission === 'granted') {
             pushNotification(`Live Action v${APP_VERSION}`, 'Notificaciones activas.', true, { channelId: 'liveaction_updates', targetTab: 'hoy' });
             showToast('Notificación enviada');
             return;
           }
-          Notification.requestPermission().then(() => updateNotifPermLabel()).catch(() => updateNotifPermLabel());
+          window.Notification.requestPermission().then(() => updateNotifPermLabel()).catch(() => updateNotifPermLabel());
         });
 
         // Apple-style Welcome Onboarding events
@@ -5922,6 +7504,119 @@
           pushNotification('Prueba · Live Action', 'Los recordatorios funcionan correctamente.', true, { channelId: 'liveaction_updates', targetTab: 'hoy' });
           triggerHaptic('success'); showToast('Aviso de prueba enviado');
         });
+        if ($('pref-inactivity-remind')) {
+          $('pref-inactivity-remind').addEventListener('change', (ev) => {
+            state.settings.inactivityRemind = ev.target.checked;
+            saveState(); triggerHaptic('light');
+          });
+        }
+        if ($('pref-quiet-enabled')) {
+          $('pref-quiet-enabled').addEventListener('change', (ev) => {
+            state.settings.quietHoursEnabled = ev.target.checked;
+            saveState(); syncNativeReminders(); triggerHaptic('light');
+            showToast(ev.target.checked ? `Horas de silencio activas (${state.settings.quietStart}–${state.settings.quietEnd})` : 'Horas de silencio desactivadas');
+          });
+        }
+        if ($('pref-quiet-start')) {
+          $('pref-quiet-start').addEventListener('change', (ev) => {
+            state.settings.quietStart = normalizeHHMM(ev.target.value, '23:00');
+            ev.target.value = state.settings.quietStart;
+            saveState(); syncNativeReminders();
+          });
+        }
+        if ($('pref-quiet-end')) {
+          $('pref-quiet-end').addEventListener('change', (ev) => {
+            state.settings.quietEnd = normalizeHHMM(ev.target.value, '07:30');
+            ev.target.value = state.settings.quietEnd;
+            saveState(); syncNativeReminders();
+          });
+        }
+        if ($('btn-cancel-snooze')) {
+          $('btn-cancel-snooze').addEventListener('click', () => { cancelSnooze(); triggerHaptic('light'); });
+        }
+        if ($('btn-add-reminder')) {
+          $('btn-add-reminder').addEventListener('click', () => { openReminderEditor(null); triggerHaptic('light'); });
+        }
+        if ($('custom-reminders-list')) {
+          $('custom-reminders-list').addEventListener('change', (ev) => {
+            const cb = ev.target.closest('[data-rem-toggle]');
+            if (!cb) return;
+            const id = cb.getAttribute('data-rem-toggle');
+            const rule = (state.settings.customReminders || []).find((r) => r.id === id);
+            if (!rule) return;
+            rule.enabled = cb.checked;
+            saveState(); renderCustomReminders(); syncNativeReminders(); triggerHaptic('light');
+            if (rule.enabled && isNativeAndroid() && getNativePermState() === 'prompt') {
+              try { window.AndroidBridge.requestNotificationPermission(); } catch (err) {}
+            }
+            showToast(rule.enabled ? `Activo: ${rule.title}` : `Pausado: ${rule.title}`);
+          });
+          $('custom-reminders-list').addEventListener('click', (ev) => {
+            const testBtn = ev.target.closest('[data-rem-test]');
+            if (testBtn) {
+              const rule = (state.settings.customReminders || []).find((r) => r.id === testBtn.getAttribute('data-rem-test'));
+              if (rule) {
+                pushNotification(rule.title, rule.body || 'Prueba de recordatorio.', true, {
+                  channelId: channelForRule(rule),
+                  targetTab: rule.targetTab,
+                  tone: rule.tone,
+                  snoozeable: true,
+                  toastSnooze: true
+                });
+                triggerHaptic('success');
+              }
+              return;
+            }
+            const editBtn = ev.target.closest('[data-rem-edit]');
+            if (editBtn) { openReminderEditor(editBtn.getAttribute('data-rem-edit')); return; }
+            const snzBtn = ev.target.closest('[data-rem-snooze]');
+            if (snzBtn) {
+              const rule = (state.settings.customReminders || []).find((r) => r.id === snzBtn.getAttribute('data-rem-snooze'));
+              if (rule) scheduleSnooze(rule.title, rule.body, channelForRule(rule), rule.targetTab, 10, rule.tone);
+            }
+          });
+        }
+        if ($('btn-rem-close')) $('btn-rem-close').addEventListener('click', closeReminderEditor);
+        if ($('rem-modal-backdrop')) {
+          $('rem-modal-backdrop').addEventListener('click', (ev) => {
+            if (ev.target === $('rem-modal-backdrop')) closeReminderEditor();
+          });
+        }
+        document.querySelectorAll('[data-rem-preset]').forEach((btn) => {
+          btn.addEventListener('click', () => applyReminderPreset(btn.getAttribute('data-rem-preset')));
+        });
+        document.querySelectorAll('[data-rem-mode]').forEach((btn) => {
+          btn.addEventListener('click', () => { setEditorMode(btn.getAttribute('data-rem-mode')); triggerHaptic('light'); });
+        });
+        document.querySelectorAll('#rem-days-group [data-rem-day]').forEach((btn) => {
+          btn.addEventListener('click', () => { btn.classList.toggle('active'); triggerHaptic('light'); });
+        });
+        if ($('btn-rem-test')) {
+          $('btn-rem-test').addEventListener('click', () => {
+            const tmp = buildRuleFromEditor(true);
+            pushNotification(tmp.title, tmp.body || 'Prueba de recordatorio.', true, {
+              channelId: channelForRule(tmp),
+              targetTab: tmp.targetTab,
+              tone: tmp.tone,
+              snoozeable: true,
+              toastSnooze: true
+            });
+            triggerHaptic('success');
+          });
+        }
+        if ($('btn-rem-save')) $('btn-rem-save').addEventListener('click', saveReminderFromEditor);
+        if ($('btn-rem-delete')) {
+          $('btn-rem-delete').addEventListener('click', () => { if (editingReminderId) deleteReminder(editingReminderId); });
+        }
+        if ($('pref-holo-preview')) {
+          $('pref-holo-preview').addEventListener('change', (ev) => {
+            state.settings.showHoloPreview = ev.target.checked;
+            saveState(); renderKPIs(); triggerHaptic('light');
+          });
+        }
+        if ($('btn-diag-welcome')) $('btn-diag-welcome').addEventListener('click', () => { openWelcome(); triggerHaptic('light'); });
+        if ($('btn-replay-snow')) $('btn-replay-snow').addEventListener('click', () => { openSnowOverlay(true); triggerHaptic('light'); });
+        if ($('btn-close-snow')) $('btn-close-snow').addEventListener('click', () => { closeSnowOverlay(); triggerHaptic('success'); });
         $('btn-load-demo').addEventListener('click', () => {
           openModal('Cargar datos de ejemplo', 'Se agregarán 5 registros demo fusionados por fecha.', [
             { label: 'Cancelar' },
@@ -5978,6 +7673,7 @@
           if (status === 'ready' && version) {
             if (desc) desc.textContent = `Parche v${version} listo`;
             showUpdateBanner(`Parche v${version} descargado · Aplicar`, '__OTA_NATIVE__');
+            pushNotification(`Parche v${version} disponible`, 'Toca para actualizar Live Action sin perder tus datos.', true, { channelId: 'liveaction_updates', targetTab: 'ajustes' });
             if (!silent) showToast(`Parche v${version} listo para aplicar`);
           } else if (status === 'uptodate') {
             if (desc) desc.textContent = `Al día (v${APP_VERSION})`;
@@ -6024,8 +7720,10 @@
           }
         } catch (err) {}
 
-        if (!deepLinked && !String(state.settings.onboardingVersion || '').startsWith(ONBOARDING_SERIES)) {
+        if (!deepLinked && !state.settings.onboardingVersion) {
           openWelcome();
+        } else if (!deepLinked && state.settings.snowSeenVersion !== SNOW_SEASON_VERSION && Date.now() < XMAS_END_MS) {
+          openSnowOverlay(false);
         }
       }
 

@@ -10,8 +10,8 @@ android {
         applicationId = "com.liveaction.tracker"
         minSdk = 24
         targetSdk = 34
-        versionCode = 11
-        versionName = "2.4.2"
+        versionCode = 13
+        versionName = "2.4.4"
     }
 
     buildTypes {

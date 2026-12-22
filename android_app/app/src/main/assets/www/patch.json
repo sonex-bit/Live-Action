@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "version": "2.4.2",
+  "version": "2.4.4",
   "minNativeCode": 9,
-  "notes": "Bienvenida iPhone personalizable, carpetas magnéticas con reordenamiento FLIP, flash sutil de logotipo, pompón navideño temporal y optimización 60 fps."
+  "notes": "Sistema avanzado de notificaciones push personalizadas: recordatorios por hora fija o intervalo, días activos, tono silencioso, plantillas rápidas, horas de silencio y posponer 10 min."
 }

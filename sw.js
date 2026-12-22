@@ -1,5 +1,5 @@
-/* Live Action v2.4.2 — Service Worker (100% Offline-First + Parches OTA) */
-const CACHE_NAME = 'live-action-v2.4.2';
+/* Live Action v2.4.4 — Service Worker (100% Offline-First + Parches OTA) */
+const CACHE_NAME = 'live-action-v2.4.4';
 const CORE_ASSETS = [
   './',
   './index.html',
@@ -42,13 +42,45 @@ self.addEventListener('message', (event) => {
   if (event.data.type === 'SKIP_WAITING') {
     self.skipWaiting();
   } else if (event.data.type === 'GET_VERSION' && event.ports && event.ports[0]) {
-    event.ports[0].postMessage({ cacheName: CACHE_NAME, version: '2.4.2' });
+    event.ports[0].postMessage({ cacheName: CACHE_NAME, version: '2.4.4' });
   }
 });
 
 self.addEventListener('notificationclick', (event) => {
   event.notification.close();
-  const targetTab = (event.notification.data && event.notification.data.tab) || 'hoy';
+  const data = event.notification.data || {};
+  const targetTab = data.tab || 'hoy';
+  if (event.action === 'snooze') {
+    event.waitUntil(
+      self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then((clients) => {
+        for (const client of clients) {
+          if ('postMessage' in client) {
+            client.postMessage({
+              type: 'SNOOZE_NOTIF',
+              tab: targetTab,
+              title: data.title || event.notification.title || 'Recordatorio · Live Action',
+              body: data.body || event.notification.body || '',
+              channelId: data.channelId || 'liveaction_reminders',
+              tone: data.tone || 'default'
+            });
+            if ('focus' in client) return client.focus();
+          }
+        }
+        return self.registration.showNotification(
+          data.title || event.notification.title || 'Recordatorio · Live Action',
+          {
+            body: 'Pospuesto · ' + (data.body || event.notification.body || 'Tómate un momento para tu hábito.'),
+            icon: './icon-192.png',
+            badge: './icon-192.png',
+            tag: 'live-action-snoozed',
+            silent: data.tone === 'silent',
+            data
+          }
+        ).catch(() => null);
+      })
+    );
+    return;
+  }
   event.waitUntil(
     self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then((clients) => {
       for (const client of clients) {

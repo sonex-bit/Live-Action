@@ -42,8 +42,8 @@ public class MainActivity extends Activity {
 
     private static final int REQ_POST_NOTIFICATIONS = 401;
     private static final String BUNDLED_URL = "file:///android_asset/www/index.html";
-    private static final String BUNDLED_VERSION = "2.4.2";
-    private static final int NATIVE_VERSION_CODE = 11;
+    private static final String BUNDLED_VERSION = "2.4.4";
+    private static final int NATIVE_VERSION_CODE = 13;
     private static final String PREFS_NAME = "liveaction_native_prefs";
     private static final String KEY_OTA_VERSION = "ota_version";
     private static final String KEY_OTA_NATIVE_CODE = "ota_native_code";
@@ -345,6 +345,17 @@ public class MainActivity extends Activity {
                                 .putInt(KEY_OTA_NATIVE_CODE, NATIVE_VERSION_CODE)
                                 .apply();
 
+                        try {
+                            NotificationHelper.showNotification(
+                                    MainActivity.this,
+                                    "Parche v" + remoteVer + " disponible",
+                                    "Toca para aplicar la actualización sin perder tus datos.",
+                                    NotificationHelper.CHANNEL_UPDATES,
+                                    "ajustes",
+                                    3901
+                            );
+                        } catch (Throwable ignoredNotif) {}
+
                         notifyOtaStatus("ready", remoteVer, silent);
                         return;
                     } catch (Throwable err) {
@@ -620,6 +631,11 @@ public class MainActivity extends Activity {
         @JavascriptInterface
         public void scheduleBreathReminder(final boolean enabled, final String hhmm) {
             NotificationHelper.saveAndScheduleBreath(MainActivity.this, enabled, hhmm);
+        }
+
+        @JavascriptInterface
+        public void syncCustomReminders(final String jsonPayload) {
+            NotificationHelper.saveAndSyncCustomReminders(MainActivity.this, jsonPayload);
         }
 
         @JavascriptInterface

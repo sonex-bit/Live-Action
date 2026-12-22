@@ -1,9 +1,9 @@
 {
   "name": "live-action",
-  "version": "2.4.2",
+  "version": "2.4.4",
   "private": true,
   "type": "module",
-  "description": "Live Action v2.4.2 — Recuperación mental, sueño, energía y cortisol (Carpetas magnéticas · Bienvenida personalizable · Fluidez 60fps · Parches OTA).",
+  "description": "Live Action v2.4.4 — Notificaciones push personalizadas, intervalos, días activos, horas de silencio y posponer 10 min.",
   "scripts": {
     "dev": "node server.js",
     "start": "node server.js",
