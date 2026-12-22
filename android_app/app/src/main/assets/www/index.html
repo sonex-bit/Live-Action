@@ -5,13 +5,13 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <meta name="color-scheme" content="dark light">
   <meta name="theme-color" id="meta-theme-color" content="#000000">
-  <meta name="description" content="Live Action v2.3.2 — Recuperación mental, sueño, energía y cortisol con filosofía Apple Liquid Glass, dock deslizable fluido y operación 100% local offline-first.">
+  <meta name="description" content="Live Action v2.4.0 — Recuperación mental, sueño, energía y cortisol con ventanas Liquid Glass móviles, bienvenida guiada estilo Apple y operación 100% local.">
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="apple-mobile-web-app-title" content="Live Action">
   <meta name="format-detection" content="telephone=no">
-  <title>Live Action · v2.3.2</title>
+  <title>Live Action · v2.4.0</title>
 
   <link rel="manifest" href="./manifest.json">
   <link rel="icon" type="image/svg+xml" href="./icon.svg">
@@ -29,7 +29,7 @@
 
   <style>
     /* =====================================================================
-       LIVE ACTION v2.3.2 — APPLE LIQUID GLASS, DOCK FLUIDO & PERSONALIZACIÓN
+       LIVE ACTION v2.4.0 — VENTANAS LIQUID GLASS LIBRES & BIENVENIDA APPLE
        Android APK Nativa + Apple iOS PWA + 100% Offline-First Local
        ===================================================================== */
     :root,
@@ -1497,7 +1497,7 @@
       bottom: calc(var(--safe-bottom) + 84px);
       width: calc(100% - 28px); max-width: 460px;
       border-radius: var(--radius-pill);
-      padding: 7px 10px 7px 14px;
+      padding: 14px 10px 8px 14px;
       display: flex; align-items: center; justify-content: space-between; gap: 10px;
       z-index: 42; overflow: hidden;
     }
@@ -1669,6 +1669,331 @@
     }
     .dock-fab:active { transform: scale(0.92); }
 
+    /* =====================================================================
+       DRAGGABLE LIQUID GLASS WINDOWS (2D FREE MOVE + SPECULAR REFRACTION)
+       ===================================================================== */
+    .card, .modal-card, .welcome-card {
+      position: relative;
+    }
+
+    .win-grab {
+      width: 100%;
+      height: 22px;
+      margin: -6px 0 4px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      cursor: grab;
+      touch-action: none;
+      user-select: none;
+      -webkit-user-select: none;
+      z-index: 4;
+    }
+    .win-grab::before {
+      content: "";
+      position: absolute;
+      inset: -6px 14px;
+    }
+    .win-grab > span {
+      width: 36px;
+      height: 4px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.24);
+      transition: width 0.2s var(--spring), background-color 0.2s ease, transform 0.2s var(--spring);
+    }
+    html[data-theme="normal"] .win-grab > span {
+      background: rgba(15, 23, 42, 0.18);
+    }
+    .win-grab:active > span,
+    .is-win-dragging .win-grab > span {
+      width: 48px;
+      background: var(--accent-primary);
+    }
+    .is-win-dragging .win-grab { cursor: grabbing; }
+
+    .win-redock {
+      position: absolute;
+      top: 10px;
+      right: 12px;
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      background: var(--glass-bg-active);
+      border: 0.5px solid var(--glass-border);
+      color: var(--text);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 6;
+      transition: transform 0.14s var(--spring), background-color 0.16s ease;
+    }
+    .win-redock:active { transform: scale(0.9); }
+    .is-win-floating > .win-redock { display: inline-flex; }
+
+    .win-slot {
+      width: 100%;
+      border-radius: var(--radius-card);
+      border: 1px dashed var(--glass-divider);
+      background: rgba(255, 255, 255, 0.015);
+      pointer-events: none;
+      flex-shrink: 0;
+    }
+
+    .is-win-floating {
+      z-index: 62 !important;
+      margin: 0 !important;
+      transition: transform 0.34s var(--spring), box-shadow 0.24s ease, border-color 0.22s ease;
+    }
+    .is-win-dragging {
+      z-index: 68 !important;
+      transition: none !important;
+      border-color: var(--glass-specular) !important;
+      box-shadow:
+        0 26px 56px rgba(0, 0, 0, 0.56),
+        0 0 26px var(--dock-aura),
+        inset 0 1px 0 rgba(255, 255, 255, 0.44) !important;
+      will-change: transform;
+    }
+    .is-win-dragging::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      border-radius: inherit;
+      pointer-events: none;
+      background: radial-gradient(210px circle at var(--gx, 50%) var(--gy, 22%), rgba(255, 255, 255, 0.22), transparent 68%);
+      z-index: 2;
+    }
+    html[data-theme="normal"] .is-win-dragging::after {
+      background: radial-gradient(210px circle at var(--gx, 50%) var(--gy, 22%), rgba(255, 255, 255, 0.65), transparent 68%);
+    }
+
+    /* =====================================================================
+       APPLE-STYLE WELCOME ONBOARDING (v2.4.0)
+       ===================================================================== */
+    .welcome-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 95;
+      background: rgba(0, 0, 0, 0.78);
+      backdrop-filter: blur(18px) saturate(160%);
+      -webkit-backdrop-filter: blur(18px) saturate(160%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: calc(var(--safe-top) + 14px) 14px calc(var(--safe-bottom) + 14px);
+      overflow-y: auto;
+    }
+    html[data-theme="normal"] .welcome-overlay {
+      background: rgba(236, 242, 246, 0.80);
+    }
+
+    .welcome-card {
+      width: 100%;
+      max-width: 430px;
+      border-radius: 30px;
+      padding: 18px 18px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      margin: auto;
+      animation: viewFade 0.26s var(--spring);
+    }
+
+    .welcome-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .ob-dots {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .ob-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 999px;
+      background: var(--track-bg);
+      transition: width 0.25s var(--spring), background-color 0.2s ease;
+    }
+    .ob-dot.active {
+      width: 22px;
+      background: var(--accent-primary);
+    }
+    .ob-skip {
+      min-height: 36px;
+      padding: 0 12px;
+      border-radius: var(--radius-pill);
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: var(--text-muted);
+      background: var(--glass-bg-soft);
+      border: 0.5px solid var(--glass-divider);
+      white-space: nowrap;
+    }
+    .ob-skip:active { transform: scale(0.95); }
+
+    .ob-step {
+      display: none;
+      flex-direction: column;
+      gap: 14px;
+    }
+    .ob-step.active {
+      display: flex;
+      animation: viewFade 0.22s var(--spring);
+    }
+
+    .ob-hero-head {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      gap: 8px;
+      padding: 4px 4px 2px;
+    }
+    .ob-app-mark {
+      width: 58px;
+      height: 58px;
+      border-radius: 18px;
+      background: #040608;
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      display: grid;
+      place-items: center;
+      box-shadow: 0 10px 26px var(--dock-aura);
+    }
+    .ob-title {
+      font-size: 1.48rem;
+      font-weight: 700;
+      letter-spacing: -0.03em;
+      line-height: 1.15;
+      margin: 0;
+      text-wrap: balance;
+    }
+    .ob-lead {
+      font-size: 0.85rem;
+      color: var(--text-muted);
+      line-height: 1.42;
+      margin: 0;
+      max-width: 34ch;
+    }
+
+    .ob-features {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      padding: 6px 2px;
+    }
+    .ob-feature-row {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 8px 10px;
+      border-radius: 16px;
+      background: var(--glass-bg-soft);
+      border: 0.5px solid var(--glass-divider);
+    }
+    .ob-feature-copy {
+      display: flex;
+      flex-direction: column;
+      gap: 1px;
+      min-width: 0;
+    }
+    .ob-feature-copy strong { font-size: 0.84rem; font-weight: 600; }
+    .ob-feature-copy span { font-size: 0.74rem; color: var(--text-muted); line-height: 1.3; }
+
+    .ob-profile-box {
+      display: flex;
+      flex-direction: column;
+      border-radius: 20px;
+      background: var(--glass-bg-soft);
+      border: 0.5px solid var(--glass-divider);
+      padding: 4px 14px;
+    }
+    .ob-profile-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 12px 0;
+      border-bottom: 0.5px solid var(--glass-divider);
+    }
+    .ob-profile-row:last-child { border-bottom: 0; }
+    .ob-stepper-group {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    /* Interactive 3-Tab Showcase */
+    .ob-showcase {
+      border-radius: 22px;
+      padding: 12px;
+      background: var(--glass-bg-soft);
+      border: 0.5px solid var(--glass-border);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      min-height: 172px;
+    }
+    .ob-showcase-pane {
+      display: none;
+      flex-direction: column;
+      gap: 9px;
+    }
+    .ob-showcase-pane.active {
+      display: flex;
+      animation: viewFade 0.2s var(--spring);
+    }
+    .ob-mini-hero {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 10px 12px;
+      border-radius: 16px;
+      background: var(--glass-bg);
+      border: 0.5px solid var(--glass-divider);
+    }
+    .ob-mini-kpis {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 6px;
+    }
+    .ob-mini-tile {
+      padding: 8px 6px;
+      border-radius: 14px;
+      background: var(--glass-bg);
+      border: 0.5px solid var(--glass-divider);
+      text-align: center;
+    }
+    .ob-mini-tile span { display: block; font-size: 0.66rem; color: var(--text-muted); }
+    .ob-mini-tile strong { display: block; font-family: var(--font-num); font-size: 0.92rem; margin-top: 2px; }
+    .ob-mini-list {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .ob-mini-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 9px 11px;
+      border-radius: 14px;
+      background: var(--glass-bg);
+      border: 0.5px solid var(--glass-divider);
+      font-size: 0.76rem;
+    }
+
+    .welcome-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-top: 2px;
+    }
+    .welcome-actions .btn { flex: 1; }
+    .welcome-actions .btn-back { flex: 0 0 auto; min-width: 84px; }
+
     /* Modal & Toast */
     .modal-backdrop {
       position: fixed; inset: 0; background: var(--modal-backdrop);
@@ -1676,7 +2001,7 @@
     }
     @media (min-width: 560px) { .modal-backdrop { align-items: center; } }
     .modal-card {
-      width: 100%; max-width: 420px; border-radius: 26px; padding: 18px;
+      width: 100%; max-width: 420px; border-radius: 26px; padding: 16px 18px 18px;
       display: flex; flex-direction: column; gap: 12px; margin-bottom: var(--safe-bottom);
     }
     .modal-title { font-size: 1rem; font-weight: 700; margin: 0; }
@@ -1690,7 +2015,7 @@
       width: max-content; max-width: calc(100vw - 28px);
       padding: 10px 14px; border-radius: var(--radius-pill);
       display: flex; align-items: center; gap: 10px;
-      font-size: 0.82rem; font-weight: 500; z-index: 90;
+      font-size: 0.82rem; font-weight: 500; z-index: 98;
     }
     .toast-action {
       color: var(--accent-primary); font-weight: 700; font-size: 0.8rem;
@@ -1725,7 +2050,7 @@
       </span>
       <div class="brand-copy">
         <span class="brand-title">Live Action</span>
-        <span class="brand-sub">v2.3.2 · RECUPERACIÓN</span>
+        <span class="brand-sub">v2.4.0</span>
       </div>
     </div>
 
@@ -1749,7 +2074,7 @@
         </svg>
       </button>
 
-      <button type="button" class="icon-btn" id="btn-settings-top" aria-label="Abrir Bóveda de Ajustes">
+      <button type="button" class="icon-btn" id="btn-settings-top" aria-label="Abrir Ajustes">
         <svg class="ico" viewBox="0 0 24 24">
           <path d="M12 3v3M12 18v3M4.2 7.5l2.6 1.5M17.2 15l2.6 1.5M4.2 16.5l2.6-1.5M17.2 9l2.6-1.5"/>
           <circle cx="12" cy="12" r="4"/>
@@ -1759,7 +2084,8 @@
   </header>
 
   <!-- NOTIFICATION POPOVER -->
-  <div class="notif-panel glass-strong" id="notif-panel" hidden role="region" aria-label="Centro de avisos">
+  <div class="notif-panel glass-strong" id="notif-panel" hidden role="region" aria-label="Avisos">
+    <div class="win-grab" data-win-drag="notif-panel" title="Arrastra para mover"><span></span></div>
     <div class="notif-head">
       <strong>Avisos</strong>
       <button type="button" class="micro-pill" id="btn-clear-notifs">Limpiar</button>
@@ -1806,34 +2132,31 @@
         <!-- SLIDE 0: RESUMEN & KPIs -->
         <div class="deck-slide">
           <article class="card glass hero-status" id="hero-card">
+            <div class="win-grab" title="Arrastra para mover · Doble toque para centrar"><span></span></div>
             <div class="hero-top-row">
               <div>
-                <span class="hero-kicker">Disponibilidad mental</span>
+                <span class="hero-kicker">Disponibilidad</span>
                 <div class="hero-state-line">
                   <span class="status-dot" id="hero-status-dot"></span>
                   <span id="hero-status-label">En recuperación</span>
                 </div>
               </div>
-              <span class="micro-pill num" id="hero-clock">--:--</span>
+              <span style="font-size:0.78rem; color:var(--text-muted); font-weight:600;">Racha <strong class="num" id="hero-streak" style="color:var(--text);">0d</strong></span>
             </div>
 
             <div class="hero-score-row">
               <div class="hero-big-num" id="hero-readiness">--%</div>
-              <div class="hero-meta-pills">
-                <span class="micro-pill">Racha <strong class="num" id="hero-streak">0d</strong></span>
-                <span class="micro-pill" id="hero-net-badge">Local</span>
-              </div>
             </div>
 
             <div class="progress-track" aria-hidden="true">
               <div class="progress-fill" id="hero-progress-fill" style="width: 50%;"></div>
             </div>
 
-            <div class="hero-tip" id="hero-tip">Haz tu primer registro para ver tu análisis diario.</div>
+            <div class="hero-tip" id="hero-tip">Haz tu primer registro para ver tu lectura del día.</div>
 
             <div class="hero-onboard" id="hero-onboard" hidden>
               <button type="button" class="btn btn-primary" id="btn-onboard-first">Primer registro</button>
-              <button type="button" class="btn" id="btn-onboard-demo">Ver ejemplo (5d)</button>
+              <button type="button" class="btn" id="btn-onboard-demo">Ejemplo 5d</button>
             </div>
 
             <div class="date-nav">
@@ -1871,7 +2194,7 @@
           <div class="quick-action-strip">
             <button type="button" class="btn glass" id="btn-jump-register">
               <svg class="ico ico-sm" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>
-              Registrar día
+              Registrar
             </button>
             <button type="button" class="btn glass" id="btn-jump-breath">
               <svg class="ico ico-sm" viewBox="0 0 24 24"><path d="M17.7 7.7A7 7 0 1 0 19 13H5"/></svg>
@@ -1883,14 +2206,15 @@
         <!-- SLIDE 1: REGISTRO DIARIO -->
         <div class="deck-slide">
           <article class="card glass" id="daily-form-card">
+            <div class="win-grab" title="Arrastra para mover · Doble toque para centrar"><span></span></div>
             <div class="card-header">
               <div class="card-title-wrap">
                 <span class="card-icon">
                   <svg class="ico" viewBox="0 0 24 24"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>
                 </span>
                 <div>
-                  <h2 class="card-title">Registro diario</h2>
-                  <p class="card-subtitle" id="form-date-status">Sin guardar aún</p>
+                  <h2 class="card-title">Registro</h2>
+                  <p class="card-subtitle" id="form-date-status">Pendiente</p>
                 </div>
               </div>
               <span class="micro-pill num" id="live-readiness-badge">--%</span>
@@ -1899,7 +2223,7 @@
             <div class="metric-group">
               <div class="metric-row">
                 <div class="metric-head">
-                  <span class="metric-name"><span class="dot-swatch" style="background:var(--accent-sleep);"></span>Horas de sueño</span>
+                  <span class="metric-name"><span class="dot-swatch" style="background:var(--accent-sleep);"></span>Sueño</span>
                   <span class="metric-val" id="val-sleep" style="color:var(--accent-sleep);">7.5 h</span>
                 </div>
                 <div class="slider-stepper">
@@ -1915,7 +2239,7 @@
 
               <div class="metric-row">
                 <div class="metric-head">
-                  <span class="metric-name"><span class="dot-swatch" style="background:var(--accent-energy);"></span>Energía mental</span>
+                  <span class="metric-name"><span class="dot-swatch" style="background:var(--accent-energy);"></span>Energía</span>
                   <span class="metric-val" id="val-energy" style="color:var(--accent-energy);">60%</span>
                 </div>
                 <div class="slider-stepper">
@@ -1931,7 +2255,7 @@
 
               <div class="metric-row">
                 <div class="metric-head">
-                  <span class="metric-name"><span class="dot-swatch" style="background:var(--accent-cortisol);"></span>Estrés / Cortisol</span>
+                  <span class="metric-name"><span class="dot-swatch" style="background:var(--accent-cortisol);"></span>Cortisol</span>
                   <span class="metric-val" id="val-cortisol" style="color:var(--accent-cortisol);">45%</span>
                 </div>
                 <div class="slider-stepper">
@@ -1948,7 +2272,7 @@
 
             <button type="button" class="btn btn-primary btn-block" id="btn-save-entry" style="margin-top:14px;">
               <svg class="ico ico-sm" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></svg>
-              Guardar registro
+              Guardar día
             </button>
           </article>
         </div>
@@ -1956,6 +2280,7 @@
         <!-- SLIDE 2: RESPIRAR 4-6 -->
         <div class="deck-slide">
           <article class="card glass breath-card" id="breath-card">
+            <div class="win-grab" title="Arrastra para mover · Doble toque para centrar"><span></span></div>
             <div class="card-header" style="width:100%; margin-bottom:0;">
               <div class="card-title-wrap">
                 <span class="card-icon">
@@ -1963,7 +2288,7 @@
                 </span>
                 <div>
                   <h2 class="card-title">Respirar 4-6</h2>
-                  <p class="card-subtitle">Inhala 4 s · Exhala 6 s · 10 ciclos</p>
+                  <p class="card-subtitle">4s inhala · 6s exhala · 10 ciclos</p>
                 </div>
               </div>
               <button type="button" class="micro-pill" id="btn-breath-audio" aria-pressed="false">Audio: Off</button>
@@ -1996,14 +2321,15 @@
         <!-- SLIDE 3: HÁBITOS & DESCARGA MENTAL -->
         <div class="deck-slide">
           <article class="card glass" id="habits-card">
+            <div class="win-grab" title="Arrastra para mover · Doble toque para centrar"><span></span></div>
             <div class="card-header">
               <div class="card-title-wrap">
                 <span class="card-icon">
                   <svg class="ico" viewBox="0 0 24 24"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
                 </span>
                 <div>
-                  <h2 class="card-title">Hábitos diarios</h2>
-                  <p class="card-subtitle">Desliza para completar tu día</p>
+                  <h2 class="card-title">Hábitos</h2>
+                  <p class="card-subtitle">4 hábitos clave</p>
                 </div>
               </div>
               <span class="micro-pill num" id="habits-count">0/4</span>
@@ -2049,19 +2375,20 @@
           </article>
 
           <article class="card glass" id="notes-card">
+            <div class="win-grab" title="Arrastra para mover · Doble toque para centrar"><span></span></div>
             <div class="card-header" style="margin-bottom:8px;">
               <div>
-                <h2 class="card-title">Descarga mental</h2>
-                <p class="card-subtitle" id="draft-status">Sin borrador pendiente</p>
+                <h2 class="card-title">Nota mental</h2>
+                <p class="card-subtitle" id="draft-status">Listo</p>
               </div>
               <button type="button" class="micro-pill" id="btn-clear-draft">Vaciar</button>
             </div>
-            <textarea class="note-area" id="input-note" placeholder="Suelta aquí lo que tienes en la cabeza..."></textarea>
+            <textarea class="note-area" id="input-note" placeholder="Escribe lo que tienes en mente..."></textarea>
             <div class="draft-hint">
-              <span>Disponibilidad: <strong class="num" id="preview-readiness-text" style="color:var(--accent-primary);">--%</strong></span>
+              <span></span>
               <span class="num" id="note-chars">0 car.</span>
             </div>
-            <button type="button" class="btn btn-primary btn-block" id="btn-save-habits-note" style="margin-top:10px;">Guardar hábitos y nota</button>
+            <button type="button" class="btn btn-primary btn-block" id="btn-save-habits-note" style="margin-top:10px;">Guardar día</button>
           </article>
         </div>
       </div>
@@ -2080,10 +2407,9 @@
     <section class="view-section" id="view-graficos" aria-label="Gráficos">
       <div class="insight-pill-card glass">
         <div class="insight-copy">
-          <span class="insight-kicker">Resumen de rendimiento</span>
+          <span class="insight-kicker">Tendencia</span>
           <span class="insight-text" id="charts-verdict">Calculando tu tendencia...</span>
         </div>
-        <span class="micro-pill num" id="crossover-badge">Sem. --</span>
       </div>
 
       <div class="deck-tabs" data-deck-tabs="graficos-deck" role="tablist" aria-label="Gráficos deslizables">
@@ -2095,12 +2421,12 @@
       <div class="swipe-deck" id="graficos-deck">
         <div class="deck-slide">
           <article class="card glass">
+            <div class="win-grab" title="Arrastra para mover · Doble toque para centrar"><span></span></div>
             <div class="card-header" style="margin-bottom:6px;">
               <div>
                 <h2 class="card-title">Energía vs. Cortisol</h2>
-                <p class="card-subtitle" id="profile-proj-sub">Perfil: 22 años · 76 kg</p>
+                <p class="card-subtitle" id="profile-proj-sub">22 años · 76 kg</p>
               </div>
-              <span class="micro-pill">En vivo</span>
             </div>
             <div class="legend-pills">
               <span class="legend-pill"><span class="dot-swatch" style="background:var(--accent-energy);"></span>Energía</span>
@@ -2110,17 +2436,17 @@
               <canvas id="chart-main" aria-label="Gráfico de Energía vs Cortisol"></canvas>
               <div class="chart-offline" id="chart-offline-main" hidden>
                 <strong>Gráfico no disponible</strong>
-                <span>No se pudo cargar Chart.js local.</span>
+                <span>Chart.js local no cargó.</span>
               </div>
             </div>
 
             <div class="sim-kpis">
               <div class="sim-kpi">
-                <span class="sim-kpi-lbl">Energía final</span>
+                <span class="sim-kpi-lbl">Energía</span>
                 <span class="sim-kpi-val" id="sim-final-energy" style="color:var(--accent-energy);">--%</span>
               </div>
               <div class="sim-kpi">
-                <span class="sim-kpi-lbl">Cortisol final</span>
+                <span class="sim-kpi-lbl">Cortisol</span>
                 <span class="sim-kpi-val" id="sim-final-cortisol" style="color:var(--accent-cortisol);">--%</span>
               </div>
               <div class="sim-kpi">
@@ -2132,7 +2458,7 @@
             <div class="metric-group metric-group-compact">
               <div class="metric-row">
                 <div class="metric-head">
-                  <span class="metric-name">Sueño simulado</span>
+                  <span class="metric-name">Sueño</span>
                   <span class="metric-val" id="sim-sleep-val" style="color:var(--accent-sleep);">9.0 h</span>
                 </div>
                 <div class="slider-stepper">
@@ -2148,7 +2474,7 @@
 
               <div class="metric-row">
                 <div class="metric-head">
-                  <span class="metric-name">Constancia diaria</span>
+                  <span class="metric-name">Constancia</span>
                   <span class="metric-val" id="sim-consistency-val" style="color:var(--accent-energy);">65%</span>
                 </div>
                 <div class="slider-stepper">
@@ -2188,6 +2514,7 @@
 
         <div class="deck-slide">
           <article class="card glass">
+            <div class="win-grab" title="Arrastra para mover · Doble toque para centrar"><span></span></div>
             <div class="card-header">
               <div>
                 <h2 class="card-title">Horas de sueño</h2>
@@ -2198,8 +2525,8 @@
             <div class="chart-box">
               <canvas id="chart-sleep" aria-label="Gráfico de horas de sueño"></canvas>
               <div class="chart-empty" id="chart-empty-sleep" hidden>
-                <strong>Aún sin registros de sueño</strong>
-                <span>Guarda tu primer día para comparar tu descanso frente a la meta.</span>
+                <strong>Sin registros de sueño</strong>
+                <span>Guarda tu primer día para ver tu curva.</span>
               </div>
             </div>
           </article>
@@ -2207,18 +2534,19 @@
 
         <div class="deck-slide">
           <article class="card glass">
+            <div class="win-grab" title="Arrastra para mover · Doble toque para centrar"><span></span></div>
             <div class="card-header">
               <div>
-                <h2 class="card-title">Constancia de hábitos</h2>
-                <p class="card-subtitle">Cumplimiento diario (%)</p>
+                <h2 class="card-title">Constancia</h2>
+                <p class="card-subtitle">Cumplimiento diario</p>
               </div>
               <span class="micro-pill num" id="consistency-avg-badge">--%</span>
             </div>
             <div class="chart-box">
               <canvas id="chart-consistency" aria-label="Gráfico de constancia"></canvas>
               <div class="chart-empty" id="chart-empty-consistency" hidden>
-                <strong>Aún sin historial de hábitos</strong>
-                <span>Marca tus hábitos diarios para medir tu constancia real.</span>
+                <strong>Sin historial de hábitos</strong>
+                <span>Marca tus hábitos para medir tu constancia.</span>
               </div>
             </div>
           </article>
@@ -2272,14 +2600,14 @@
         <!-- SLIDE 0: PERSONALIZACIÓN VISUAL -->
         <div class="deck-slide">
           <article class="card glass">
+            <div class="win-grab" title="Arrastra para mover · Doble toque para centrar"><span></span></div>
             <div class="card-header" style="margin-bottom:4px;">
               <div class="card-title-wrap">
                 <span class="card-icon">
                   <svg class="ico" viewBox="0 0 24 24"><circle cx="13.5" cy="6.5" r=".5"/><circle cx="17.5" cy="10.5" r=".5"/><circle cx="8.5" cy="7.5" r=".5"/><circle cx="6.5" cy="12.5" r=".5"/><path d="M12 2C6.5 2 2 6.5 2 12s4.5 10 10 10c.9 0 1.6-.7 1.6-1.6 0-.4-.2-.8-.4-1.1-.3-.3-.4-.7-.4-1.1 0-.9.7-1.6 1.6-1.6H16c3.3 0 6-2.7 6-6 0-5-4.5-8.6-10-8.6Z"/></svg>
                 </span>
                 <div>
-                  <h2 class="card-title">Apariencia y Estilo</h2>
-                  <p class="card-subtitle">Vista previa en tiempo real</p>
+                  <h2 class="card-title">Apariencia</h2>
                 </div>
               </div>
             </div>
@@ -2292,7 +2620,7 @@
               </div>
               <div class="vp-bar"><span></span></div>
               <div class="vp-caption">
-                <span>Disponibilidad mental</span>
+                <span>Disponibilidad</span>
                 <span class="num">78%</span>
               </div>
             </div>
@@ -2304,7 +2632,6 @@
                 </span>
                 <div class="setting-info">
                   <span class="setting-title">Tema</span>
-                  <span class="setting-desc">OLED, noche o claro</span>
                 </div>
               </div>
               <div class="segmented" role="group" aria-label="Tema">
@@ -2339,7 +2666,7 @@
                 </span>
                 <div class="setting-info">
                   <span class="setting-title">Material</span>
-                  <span class="setting-desc">Plano ahorra batería</span>
+                  <span class="setting-desc">Transparencia</span>
                 </div>
               </div>
               <div class="segmented" role="group" aria-label="Material">
@@ -2418,7 +2745,6 @@
                 </span>
                 <div class="setting-info">
                   <span class="setting-title">Movimiento</span>
-                  <span class="setting-desc">Reducido ahorra energía</span>
                 </div>
               </div>
               <div class="segmented" role="group" aria-label="Movimiento">
@@ -2433,8 +2759,8 @@
                   <svg class="ico" viewBox="0 0 24 24"><path d="M2 12a10 10 0 0 1 20 0"/><path d="M6 12a6 6 0 0 1 12 0"/><circle cx="12" cy="12" r="2"/></svg>
                 </span>
                 <div class="setting-info">
-                  <span class="setting-title">Respuesta háptica</span>
-                  <span class="setting-desc">Vibración sutil al deslizar</span>
+                  <span class="setting-title">Háptica</span>
+                  <span class="setting-desc">Vibración sutil</span>
                 </div>
               </div>
               <label class="switch">
@@ -2448,14 +2774,14 @@
         <!-- SLIDE 2: SUEÑO, PERFIL Y NOTIFICACIONES -->
         <div class="deck-slide">
           <article class="card glass">
+            <div class="win-grab" title="Arrastra para mover · Doble toque para centrar"><span></span></div>
             <div class="card-header" style="margin-bottom:6px;">
               <div class="card-title-wrap">
                 <span class="card-icon">
                   <svg class="ico" viewBox="0 0 24 24"><path d="M21 12.79A9 9 0 1 1 11.21 3a7 7 0 0 0 9.79 9.79z"/></svg>
                 </span>
                 <div>
-                  <h2 class="card-title">Sueño, Perfil y Avisos</h2>
-                  <p class="card-subtitle">Metas y notificaciones en tu teléfono</p>
+                  <h2 class="card-title">Perfil y Avisos</h2>
                 </div>
               </div>
             </div>
@@ -2466,13 +2792,14 @@
                   <svg class="ico" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 20a8 8 0 0 1 16 0"/></svg>
                 </span>
                 <div class="setting-info">
-                  <span class="setting-title">Tu perfil</span>
-                  <span class="setting-desc">Edad y peso (kg)</span>
+                  <span class="setting-title">Edad / Peso</span>
                 </div>
               </div>
-              <div style="display:inline-flex; align-items:center; gap:6px;">
-                <input type="number" class="num-input" id="pref-age" min="12" max="100" value="22" aria-label="Edad">
-                <input type="number" class="num-input" id="pref-weight" min="30" max="250" value="76" aria-label="Peso en kilogramos">
+              <div style="display:inline-flex; align-items:center; gap:5px;">
+                <input type="number" class="num-input" id="pref-age" min="12" max="100" value="22" aria-label="Edad" style="width:58px;">
+                <span style="font-size:0.72rem; color:var(--text-muted);">a</span>
+                <input type="number" class="num-input" id="pref-weight" min="30" max="250" value="76" aria-label="Peso en kilogramos" style="width:58px;">
+                <span style="font-size:0.72rem; color:var(--text-muted);">kg</span>
               </div>
             </div>
 
@@ -2483,7 +2810,6 @@
                 </span>
                 <div class="setting-info">
                   <span class="setting-title">Meta de sueño</span>
-                  <span class="setting-desc">Objetivo nocturno</span>
                 </div>
               </div>
               <div style="display:inline-flex; align-items:center; gap:6px;">
@@ -2503,7 +2829,7 @@
                   <svg class="ico" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>
                 </span>
                 <div class="setting-info">
-                  <span class="setting-title">Horizonte meta</span>
+                  <span class="setting-title">Horizonte</span>
                 </div>
               </div>
               <div style="display:inline-flex; align-items:center; gap:6px;">
@@ -2523,7 +2849,7 @@
                   <svg class="ico" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
                 </span>
                 <div class="setting-info">
-                  <span class="setting-title">Recordatorio dormir</span>
+                  <span class="setting-title">Dormir</span>
                 </div>
               </div>
               <div style="display:inline-flex; align-items:center; gap:8px;">
@@ -2541,7 +2867,7 @@
                   <svg class="ico" viewBox="0 0 24 24"><path d="M17.7 7.7A7 7 0 1 0 19 13H5"/></svg>
                 </span>
                 <div class="setting-info">
-                  <span class="setting-title">Pausa Respirar 4-6</span>
+                  <span class="setting-title">Respirar 4-6</span>
                 </div>
               </div>
               <div style="display:inline-flex; align-items:center; gap:8px;">
@@ -2559,11 +2885,23 @@
                   <svg class="ico" viewBox="0 0 24 24"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
                 </span>
                 <div class="setting-info">
-                  <span class="setting-title">Avisos en el teléfono</span>
+                  <span class="setting-title">Notificaciones</span>
                   <span class="setting-desc" id="notif-perm-status">Sin solicitar</span>
                 </div>
               </div>
               <button type="button" class="micro-pill" style="min-height:36px; padding:0 12px;" id="btn-request-notif">Permitir</button>
+            </div>
+
+            <div class="setting-row">
+              <div class="setting-lead">
+                <span class="set-ico amber" aria-hidden="true">
+                  <svg class="ico" viewBox="0 0 24 24"><path d="M12 2l3 7h7l-5.5 4.2L18.5 21 12 16.8 5.5 21l2-7.8L2 9h7z"/></svg>
+                </span>
+                <div class="setting-info">
+                  <span class="setting-title">Bienvenida</span>
+                </div>
+              </div>
+              <button type="button" class="micro-pill" style="min-height:36px; padding:0 12px;" id="btn-open-welcome">Ver guía</button>
             </div>
           </article>
         </div>
@@ -2571,14 +2909,15 @@
         <!-- SLIDE 3: BÓVEDA DE DATOS -->
         <div class="deck-slide">
           <article class="card glass">
+            <div class="win-grab" title="Arrastra para mover · Doble toque para centrar"><span></span></div>
             <div class="card-header" style="margin-bottom:6px;">
               <div class="card-title-wrap">
                 <span class="card-icon">
                   <svg class="ico" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="12" cy="12" r="3"/><path d="M12 9v6"/></svg>
                 </span>
                 <div>
-                  <h2 class="card-title">Bóveda de Datos</h2>
-                  <p class="card-subtitle">Versión <span class="num" id="app-version-label">v2.3.2</span> · Respaldos y control</p>
+                  <h2 class="card-title">Bóveda</h2>
+                  <p class="card-subtitle"><span class="num" id="app-version-label">v2.4.0</span> · Respaldos</p>
                 </div>
               </div>
             </div>
@@ -2590,15 +2929,15 @@
               </button>
               <button type="button" class="btn" id="btn-share-backup">
                 <svg class="ico ico-sm" viewBox="0 0 24 24"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.6 13.5 6.8 4M15.4 6.5l-6.8 4"/></svg>
-                Respaldo
+                Compartir
               </button>
             </div>
 
             <div class="btn-row-2">
-              <button type="button" class="btn" id="btn-export-json">Exportar JSON</button>
-              <button type="button" class="btn" id="btn-export-csv">Exportar CSV</button>
+              <button type="button" class="btn" id="btn-export-json">JSON</button>
+              <button type="button" class="btn" id="btn-export-csv">CSV</button>
             </div>
-            <button type="button" class="btn btn-block" id="btn-import-json" style="margin-top:8px;">Importar respaldo JSON</button>
+            <button type="button" class="btn btn-block" id="btn-import-json" style="margin-top:8px;">Importar JSON</button>
             <input type="file" id="import-file-input" accept=".json,application/json" hidden>
 
             <div class="setting-row" style="margin-top:8px;">
@@ -2607,8 +2946,8 @@
                   <svg class="ico" viewBox="0 0 24 24"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><path d="M21 3v6h-6"/></svg>
                 </span>
                 <div class="setting-info">
-                  <span class="setting-title">Buscar actualización</span>
-                  <span class="setting-desc" id="update-status-desc">Caché PWA y Releases</span>
+                  <span class="setting-title">Actualizaciones</span>
+                  <span class="setting-desc" id="update-status-desc">Al día</span>
                 </div>
               </div>
               <button type="button" class="micro-pill" style="min-height:36px; padding:0 12px;" id="btn-check-update">Revisar</button>
@@ -2616,21 +2955,21 @@
 
             <details class="diag-details" id="diag-details" style="margin-top:6px;">
               <summary>
-                <span>Estado técnico y pruebas</span>
-                <span class="micro-pill num" id="diag-sw-pill">v2.3.2</span>
+                <span>Sistema y pruebas</span>
+                <span class="micro-pill num" id="diag-sw-pill">v2.4.0</span>
               </summary>
               <div class="diag-body">
                 <div class="diag-grid">
                   <div class="diag-kv"><span class="diag-k">Registros</span><span class="diag-v" id="diag-count">0</span></div>
                   <div class="diag-kv"><span class="diag-k">Entorno</span><span class="diag-v" id="diag-sw-state">Verificando</span></div>
-                  <div class="diag-kv"><span class="diag-k">Caché</span><span class="diag-v" id="diag-cache">live-action-v2.3.2</span></div>
-                  <div class="diag-kv"><span class="diag-k">Local</span><span class="diag-v" id="diag-storage">0 KB</span></div>
+                  <div class="diag-kv"><span class="diag-k">Caché</span><span class="diag-v" id="diag-cache">live-action-v2.4.0</span></div>
+                  <div class="diag-kv"><span class="diag-k">Espacio</span><span class="diag-v" id="diag-storage">0 KB</span></div>
                 </div>
                 <div class="btn-row-2" style="margin-top:2px;">
                   <button type="button" class="btn" id="btn-test-notif">Probar aviso</button>
                   <button type="button" class="btn" id="btn-load-demo">Cargar demo</button>
                 </div>
-                <button type="button" class="btn btn-danger btn-block" id="btn-wipe-data" style="margin-top:4px;">Borrar datos locales</button>
+                <button type="button" class="btn btn-danger btn-block" id="btn-wipe-data" style="margin-top:4px;">Borrar datos</button>
               </div>
             </details>
           </article>
@@ -2657,6 +2996,7 @@
 
   <!-- BREATH MINI-BAR -->
   <div class="breath-minibar glass-strong" id="breath-minibar" hidden role="region" aria-label="Respirar 4-6 activo">
+    <div class="win-grab" data-win-drag="breath-minibar" title="Arrastra para mover" style="position:absolute; top:2px; left:0; right:0; height:14px; margin:0;"><span></span></div>
     <div class="minibar-info" id="minibar-open">
       <span class="minibar-dot" aria-hidden="true"></span>
       <div class="minibar-copy">
@@ -2709,9 +3049,223 @@
     </button>
   </nav>
 
+  <!-- APPLE-STYLE WELCOME ONBOARDING (v2.4.0) -->
+  <div class="welcome-overlay" id="welcome-overlay" hidden role="dialog" aria-modal="true" aria-labelledby="ob-title-0">
+    <div class="welcome-card glass-strong" id="welcome-card">
+      <div class="win-grab" data-win-drag="welcome-card" title="Arrastra para mover"><span></span></div>
+      <div class="welcome-top">
+        <div class="ob-dots" id="ob-dots" aria-hidden="true">
+          <span class="ob-dot active"></span>
+          <span class="ob-dot"></span>
+          <span class="ob-dot"></span>
+          <span class="ob-dot"></span>
+        </div>
+        <button type="button" class="ob-skip" id="btn-ob-skip">Omitir</button>
+      </div>
+
+      <!-- PASO 0: BIENVENIDA -->
+      <div class="ob-step active" data-ob-step="0">
+        <div class="ob-hero-head">
+          <div class="ob-app-mark" aria-hidden="true">
+            <svg viewBox="0 0 24 24" width="32" height="32" fill="none">
+              <circle cx="12" cy="12" r="8.5" stroke="#FFFFFF" stroke-opacity="0.22" stroke-width="1.8"/>
+              <path d="M12 3.5 A8.5 8.5 0 1 1 4.1 15.2" stroke="#34D399" stroke-width="2" stroke-linecap="round"/>
+              <polyline points="6.2,12.3 9.0,12.3 10.6,8.8 12.6,15.5 14.3,10.8 15.7,12.3 18.0,12.3" stroke="#F8FAFC" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+              <circle cx="18.0" cy="12.3" r="1.3" fill="#38BDF8"/>
+            </svg>
+          </div>
+          <h2 class="ob-title" id="ob-title-0">Bienvenido a Live Action</h2>
+          <p class="ob-lead">Tu espacio diario para medir descanso, energía y cortisol sin cuentas ni conexión.</p>
+        </div>
+
+        <div class="ob-features">
+          <div class="ob-feature-row">
+            <span class="set-ico mint" aria-hidden="true"><svg class="ico" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></span>
+            <div class="ob-feature-copy">
+              <strong>Registro en segundos</strong>
+              <span>Sueño, energía, cortisol y 4 hábitos clave.</span>
+            </div>
+          </div>
+          <div class="ob-feature-row">
+            <span class="set-ico sky" aria-hidden="true"><svg class="ico" viewBox="0 0 24 24"><path d="M17.7 7.7A7 7 0 1 0 19 13H5"/></svg></span>
+            <div class="ob-feature-copy">
+              <strong>Respirar 4-6 y ventanas móviles</strong>
+              <span>Pausas guiadas y paneles Liquid Glass que mueves a tu gusto.</span>
+            </div>
+          </div>
+          <div class="ob-feature-row">
+            <span class="set-ico indigo" aria-hidden="true"><svg class="ico" viewBox="0 0 24 24"><path d="M3 3v18h18"/><path d="m7 14 4-4 3 3 5-6"/></svg></span>
+            <div class="ob-feature-copy">
+              <strong>Simulador 100% local</strong>
+              <span>Todo se guarda únicamente en tu dispositivo.</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- PASO 1: EDAD Y PESO -->
+      <div class="ob-step" data-ob-step="1">
+        <div class="ob-hero-head">
+          <h2 class="ob-title">Tu perfil</h2>
+          <p class="ob-lead">Calibra las proyecciones de energía y recuperación según tu edad y peso.</p>
+        </div>
+
+        <div class="ob-profile-box">
+          <div class="ob-profile-row">
+            <div class="setting-lead">
+              <span class="set-ico sky" aria-hidden="true"><svg class="ico" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 20a8 8 0 0 1 16 0"/></svg></span>
+              <div class="setting-info">
+                <span class="setting-title">Edad</span>
+                <span class="setting-desc">Años</span>
+              </div>
+            </div>
+            <div class="ob-stepper-group">
+              <button type="button" class="step-btn" id="ob-age-dec" aria-label="Restar edad"><svg class="ico ico-sm" viewBox="0 0 24 24"><path d="M5 12h14"/></svg></button>
+              <input type="number" class="num-input" id="ob-age" min="12" max="100" value="22" aria-label="Tu edad" style="width:62px;">
+              <button type="button" class="step-btn" id="ob-age-inc" aria-label="Sumar edad"><svg class="ico ico-sm" viewBox="0 0 24 24"><path d="M5 12h14M12 5v14"/></svg></button>
+            </div>
+          </div>
+
+          <div class="ob-profile-row">
+            <div class="setting-lead">
+              <span class="set-ico mint" aria-hidden="true"><svg class="ico" viewBox="0 0 24 24"><path d="M6 19h12l-1.5-10h-9L6 19Z"/><circle cx="12" cy="6" r="2.5"/></svg></span>
+              <div class="setting-info">
+                <span class="setting-title">Peso</span>
+                <span class="setting-desc">Kilogramos</span>
+              </div>
+            </div>
+            <div class="ob-stepper-group">
+              <button type="button" class="step-btn" id="ob-weight-dec" aria-label="Restar peso"><svg class="ico ico-sm" viewBox="0 0 24 24"><path d="M5 12h14"/></svg></button>
+              <input type="number" class="num-input" id="ob-weight" min="30" max="250" value="76" aria-label="Tu peso" style="width:62px;">
+              <button type="button" class="step-btn" id="ob-weight-inc" aria-label="Sumar peso"><svg class="ico ico-sm" viewBox="0 0 24 24"><path d="M5 12h14M12 5v14"/></svg></button>
+            </div>
+          </div>
+
+          <div class="ob-profile-row">
+            <div class="setting-lead">
+              <span class="set-ico indigo" aria-hidden="true"><svg class="ico" viewBox="0 0 24 24"><path d="M21 12.79A9 9 0 1 1 11.21 3a7 7 0 0 0 9.79 9.79z"/></svg></span>
+              <div class="setting-info">
+                <span class="setting-title">Meta de sueño</span>
+                <span class="setting-desc">Horas por noche</span>
+              </div>
+            </div>
+            <div class="ob-stepper-group">
+              <button type="button" class="step-btn" id="ob-sleep-dec" aria-label="Restar sueño"><svg class="ico ico-sm" viewBox="0 0 24 24"><path d="M5 12h14"/></svg></button>
+              <strong class="num" id="ob-sleep-val" style="min-width:46px; text-align:center;">9.0h</strong>
+              <button type="button" class="step-btn" id="ob-sleep-inc" aria-label="Sumar sueño"><svg class="ico ico-sm" viewBox="0 0 24 24"><path d="M5 12h14M12 5v14"/></svg></button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- PASO 2: EJEMPLO DE 3 PESTAÑAS -->
+      <div class="ob-step" data-ob-step="2">
+        <div class="ob-hero-head">
+          <h2 class="ob-title">Cómo funciona</h2>
+          <p class="ob-lead">Explora las tres pestañas principales tocando cada una.</p>
+        </div>
+
+        <div class="segmented" style="width:100%; justify-content:space-between;" role="tablist" aria-label="Ejemplo de tres pestañas">
+          <button type="button" class="seg-btn active" data-ob-tab="0" style="flex:1;">Hoy</button>
+          <button type="button" class="seg-btn" data-ob-tab="1" style="flex:1;">Gráficos</button>
+          <button type="button" class="seg-btn" data-ob-tab="2" style="flex:1;">Tabla</button>
+        </div>
+
+        <div class="ob-showcase">
+          <div class="ob-showcase-pane active" data-ob-pane="0">
+            <div class="ob-mini-hero">
+              <div>
+                <div style="font-size:0.72rem; color:var(--text-muted);">Disponibilidad</div>
+                <strong style="font-size:0.88rem;">Estado óptimo</strong>
+              </div>
+              <strong class="num" style="font-size:1.45rem; color:var(--accent-primary);">84%</strong>
+            </div>
+            <div class="ob-mini-kpis">
+              <div class="ob-mini-tile"><span>Energía</span><strong style="color:var(--accent-energy);">78%</strong></div>
+              <div class="ob-mini-tile"><span>Cortisol</span><strong style="color:var(--accent-cortisol);">28%</strong></div>
+              <div class="ob-mini-tile"><span>Sueño</span><strong style="color:var(--accent-sleep);">8.0h</strong></div>
+            </div>
+            <div style="font-size:0.75rem; color:var(--text-muted);">Registra tu día, respira 4-6 o marca tus 4 hábitos deslizando hacia los lados.</div>
+          </div>
+
+          <div class="ob-showcase-pane" data-ob-pane="1">
+            <div style="display:flex; justify-content:space-between; font-size:0.76rem;">
+              <strong>Energía vs. Cortisol</strong>
+              <span class="num" style="color:var(--accent-primary);">Equilibrio Sem. 4</span>
+            </div>
+            <svg viewBox="0 0 260 76" width="100%" height="76" fill="none" aria-hidden="true">
+              <path d="M8 58 Q 95 44, 150 32 T 252 14" stroke="#34D399" stroke-width="2.8" stroke-linecap="round"/>
+              <path d="M8 18 Q 95 34, 150 46 T 252 62" stroke="#F59E0B" stroke-width="2.4" stroke-dasharray="5 4" stroke-linecap="round"/>
+              <circle cx="136" cy="36" r="4" fill="#38BDF8"/>
+            </svg>
+            <div style="font-size:0.75rem; color:var(--text-muted);">Ajusta horas de sueño y constancia para simular tu recuperación.</div>
+          </div>
+
+          <div class="ob-showcase-pane" data-ob-pane="2">
+            <div class="ob-mini-list">
+              <div class="ob-mini-row">
+                <span><strong>Hoy</strong> · 8.0h · 4/4</span>
+                <span class="num" style="color:var(--accent-energy); font-weight:700;">84%</span>
+              </div>
+              <div class="ob-mini-row">
+                <span><strong>Ayer</strong> · 7.5h · 3/4</span>
+                <span class="num" style="color:var(--accent-sleep); font-weight:700;">68%</span>
+              </div>
+            </div>
+            <div style="font-size:0.75rem; color:var(--text-muted);">Busca por fecha o nota, edita cualquier día y filtra por fatiga u óptimos.</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- PASO 3: NOTIFICACIONES Y LISTO -->
+      <div class="ob-step" data-ob-step="3">
+        <div class="ob-hero-head">
+          <h2 class="ob-title">Notificaciones</h2>
+          <p class="ob-lead">Elige si quieres recordatorios diarios para dormir y respirar.</p>
+        </div>
+
+        <div class="ob-profile-box">
+          <div class="ob-profile-row">
+            <div class="setting-lead">
+              <span class="set-ico violet" aria-hidden="true"><svg class="ico" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></span>
+              <div class="setting-info">
+                <span class="setting-title">Dormir</span>
+              </div>
+            </div>
+            <div style="display:inline-flex; align-items:center; gap:8px;">
+              <input type="time" class="time-input" id="ob-sleep-time" value="22:30" aria-label="Hora dormir">
+              <label class="switch"><input type="checkbox" id="ob-sleep-remind" checked><span class="switch-track"></span></label>
+            </div>
+          </div>
+
+          <div class="ob-profile-row">
+            <div class="setting-lead">
+              <span class="set-ico mint" aria-hidden="true"><svg class="ico" viewBox="0 0 24 24"><path d="M17.7 7.7A7 7 0 1 0 19 13H5"/></svg></span>
+              <div class="setting-info">
+                <span class="setting-title">Respirar 4-6</span>
+              </div>
+            </div>
+            <div style="display:inline-flex; align-items:center; gap:8px;">
+              <input type="time" class="time-input" id="ob-breath-time" value="15:30" aria-label="Hora respirar">
+              <label class="switch"><input type="checkbox" id="ob-breath-remind"><span class="switch-track"></span></label>
+            </div>
+          </div>
+        </div>
+
+        <button type="button" class="btn btn-block" id="btn-ob-notif">Permitir avisos en el dispositivo</button>
+      </div>
+
+      <div class="welcome-actions">
+        <button type="button" class="btn btn-back" id="btn-ob-prev" hidden>Atrás</button>
+        <button type="button" class="btn btn-primary" id="btn-ob-next">Continuar</button>
+      </div>
+    </div>
+  </div>
+
   <!-- MODAL -->
   <div class="modal-backdrop" id="modal-backdrop" hidden role="dialog" aria-modal="true" aria-labelledby="modal-title">
-    <div class="modal-card glass-strong">
+    <div class="modal-card glass-strong" id="modal-card">
+      <div class="win-grab" data-win-drag="modal-card" title="Arrastra para mover"><span></span></div>
       <h3 class="modal-title" id="modal-title">Confirmar</h3>
       <p class="modal-msg" id="modal-msg"></p>
       <div class="modal-actions" id="modal-actions"></div>
@@ -2728,8 +3282,8 @@
     (function () {
       'use strict';
 
-      const APP_VERSION = '2.3.2';
-      const SW_CACHE_NAME = 'live-action-v2.3.2';
+      const APP_VERSION = '2.4.0';
+      const SW_CACHE_NAME = 'live-action-v2.4.0';
       const OPTIMAL_THRESHOLD = 70;
       const FATIGUE_THRESHOLD = 48;
       const STORAGE_KEY = 'liveActionV2Data';
@@ -2917,7 +3471,8 @@
           sleepRemind: false,
           sleepRemindTime: '22:30',
           breathRemind: false,
-          breathRemindTime: '15:30'
+          breathRemindTime: '15:30',
+          onboardingVersion: ''
         };
       }
 
@@ -2935,9 +3490,9 @@
       function defaultNotifications() {
         return [
           {
-            id: 'welcome-v232',
-            title: 'Live Action v2.3.2 listo',
-            sub: 'Estilo Apple pulido, barra inferior deslizable fluida y más personalización en Ajustes.',
+            id: 'welcome-v240',
+            title: 'Live Action v2.4.0',
+            sub: 'Ventanas Liquid Glass móviles, bienvenida inicial y sistema optimizado.',
             time: 'Hoy'
           }
         ];
@@ -2967,7 +3522,8 @@
           sleepRemind: Boolean(s.sleepRemind),
           sleepRemindTime: typeof s.sleepRemindTime === 'string' && /^\d{2}:\d{2}$/.test(s.sleepRemindTime) ? s.sleepRemindTime : '22:30',
           breathRemind: Boolean(s.breathRemind),
-          breathRemindTime: typeof s.breathRemindTime === 'string' && /^\d{2}:\d{2}$/.test(s.breathRemindTime) ? s.breathRemindTime : '15:30'
+          breathRemindTime: typeof s.breathRemindTime === 'string' && /^\d{2}:\d{2}$/.test(s.breathRemindTime) ? s.breathRemindTime : '15:30',
+          onboardingVersion: typeof s.onboardingVersion === 'string' ? s.onboardingVersion : ''
         };
       }
 
@@ -3155,10 +3711,304 @@
               if (deckIndices[deckId] !== idx) {
                 deckIndices[deckId] = idx;
                 syncDeckIndicators(deckId, idx);
+                dockAllFloatingCards();
               }
             });
           }, { passive: true });
         });
+      }
+
+      // ---------------------------------------------------------------------
+      // FREE-DRAGGABLE LIQUID GLASS WINDOWS & APPLE WELCOME ONBOARDING
+      // ---------------------------------------------------------------------
+      const floatingCards = new Map();
+      const dragOffsets = new WeakMap();
+      let welcomeStep = 0;
+
+      function redockCard(card) {
+        const meta = floatingCards.get(card);
+        if (!meta) return;
+        if (meta.slot && meta.slot.parentNode) {
+          meta.slot.parentNode.removeChild(meta.slot);
+        }
+        card.classList.remove('is-win-floating', 'is-win-dragging');
+        card.style.position = '';
+        card.style.left = '';
+        card.style.top = '';
+        card.style.width = '';
+        card.style.maxHeight = '';
+        card.style.overflowY = '';
+        card.style.transform = '';
+        card.style.removeProperty('--gx');
+        card.style.removeProperty('--gy');
+        floatingCards.delete(card);
+      }
+
+      function dockAllFloatingCards() {
+        Array.from(floatingCards.keys()).forEach((card) => redockCard(card));
+      }
+
+      function resetOverlayDrag(el) {
+        if (!el) return;
+        dragOffsets.delete(el);
+        el.classList.remove('is-win-dragging');
+        el.style.transform = '';
+        el.style.removeProperty('--gx');
+        el.style.removeProperty('--gy');
+      }
+
+      function bindLiquidWindows() {
+        // Free 2D dragging for all cards inside views
+        document.querySelectorAll('.card.glass > .win-grab').forEach((grab) => {
+          const card = grab.parentElement;
+          if (!card || grab.hasAttribute('data-win-drag')) return;
+
+          if (!card.querySelector('.win-redock')) {
+            const btn = document.createElement('button');
+            btn.type = 'button';
+            btn.className = 'win-redock';
+            btn.setAttribute('aria-label', 'Centrar ventana');
+            btn.setAttribute('title', 'Centrar ventana');
+            btn.innerHTML = '<svg class="ico ico-sm" viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg>';
+            btn.addEventListener('click', (ev) => {
+              ev.stopPropagation();
+              redockCard(card);
+              triggerHaptic('light');
+            });
+            card.appendChild(btn);
+          }
+
+          let activePid = null;
+          let startX = 0;
+          let startY = 0;
+          let moved = false;
+          let lastTap = 0;
+
+          grab.addEventListener('pointerdown', (ev) => {
+            if (ev.button && ev.button !== 0) return;
+            const now = Date.now();
+            if (now - lastTap < 280 && floatingCards.has(card)) {
+              lastTap = 0;
+              redockCard(card);
+              triggerHaptic('light');
+              return;
+            }
+            lastTap = now;
+            activePid = ev.pointerId;
+            startX = ev.clientX;
+            startY = ev.clientY;
+            moved = false;
+            if (grab.setPointerCapture) {
+              try { grab.setPointerCapture(activePid); } catch (err) {}
+            }
+          });
+
+          grab.addEventListener('pointermove', (ev) => {
+            if (activePid === null || ev.pointerId !== activePid) return;
+            const dx = ev.clientX - startX;
+            const dy = ev.clientY - startY;
+            if (!moved && Math.hypot(dx, dy) < 5) return;
+
+            if (!moved) {
+              moved = true;
+              if (!floatingCards.has(card)) {
+                const rect = card.getBoundingClientRect();
+                const slot = document.createElement('div');
+                slot.className = 'win-slot';
+                slot.style.height = Math.max(84, Math.round(rect.height)) + 'px';
+                if (card.parentNode) card.parentNode.insertBefore(slot, card);
+                card.style.position = 'fixed';
+                card.style.left = rect.left + 'px';
+                card.style.top = rect.top + 'px';
+                card.style.width = rect.width + 'px';
+                card.style.maxHeight = Math.max(240, window.innerHeight - 28) + 'px';
+                card.style.overflowY = 'auto';
+                card.classList.add('is-win-floating');
+                floatingCards.set(card, { slot, baseRect: rect, ox: 0, oy: 0, nx: 0, ny: 0 });
+              }
+              card.classList.add('is-win-dragging');
+              triggerHaptic('light');
+            }
+
+            const meta = floatingCards.get(card);
+            if (!meta) return;
+            const minNx = 8 - meta.baseRect.left - meta.baseRect.width + 76;
+            const maxNx = window.innerWidth - 76 - meta.baseRect.left;
+            const minNy = 10 - meta.baseRect.top;
+            const maxNy = window.innerHeight - 64 - meta.baseRect.top;
+            const nx = clamp(meta.ox + dx, minNx, maxNx);
+            const ny = clamp(meta.oy + dy, minNy, maxNy);
+            meta.nx = nx;
+            meta.ny = ny;
+            card.style.transform = `translate3d(${nx}px, ${ny}px, 0)`;
+            card.style.setProperty('--gx', `${Math.round(ev.clientX - (meta.baseRect.left + nx))}px`);
+            card.style.setProperty('--gy', `${Math.round(ev.clientY - (meta.baseRect.top + ny))}px`);
+          });
+
+          const endCardDrag = (ev) => {
+            if (activePid === null || (ev && ev.pointerId !== activePid)) return;
+            if (grab.releasePointerCapture) {
+              try { grab.releasePointerCapture(activePid); } catch (err) {}
+            }
+            activePid = null;
+            card.classList.remove('is-win-dragging');
+            const meta = floatingCards.get(card);
+            if (moved && meta) {
+              meta.ox = meta.nx;
+              meta.oy = meta.ny;
+            }
+            moved = false;
+          };
+
+          grab.addEventListener('pointerup', endCardDrag);
+          grab.addEventListener('pointercancel', endCardDrag);
+        });
+
+        // Free 2D dragging for floating popovers, minibar, modals, and welcome card
+        document.querySelectorAll('[data-win-drag]').forEach((grab) => {
+          const targetId = grab.getAttribute('data-win-drag');
+          const el = $(targetId);
+          if (!el) return;
+          const isCenteredX = el.classList.contains('breath-minibar');
+
+          let activePid = null;
+          let startX = 0;
+          let startY = 0;
+          let startRect = null;
+          let moved = false;
+          let lastTap = 0;
+
+          const applyPos = (tx, ty) => {
+            el.style.transform = isCenteredX
+              ? `translate3d(calc(-50% + ${tx}px), ${ty}px, 0)`
+              : `translate3d(${tx}px, ${ty}px, 0)`;
+          };
+
+          grab.addEventListener('pointerdown', (ev) => {
+            if (ev.button && ev.button !== 0) return;
+            const now = Date.now();
+            if (now - lastTap < 280) {
+              lastTap = 0;
+              resetOverlayDrag(el);
+              triggerHaptic('light');
+              return;
+            }
+            lastTap = now;
+            activePid = ev.pointerId;
+            startX = ev.clientX;
+            startY = ev.clientY;
+            startRect = el.getBoundingClientRect();
+            moved = false;
+            if (!dragOffsets.has(el)) dragOffsets.set(el, { ox: 0, oy: 0, nx: 0, ny: 0 });
+            if (grab.setPointerCapture) {
+              try { grab.setPointerCapture(activePid); } catch (err) {}
+            }
+          });
+
+          grab.addEventListener('pointermove', (ev) => {
+            if (activePid === null || ev.pointerId !== activePid) return;
+            const dx = ev.clientX - startX;
+            const dy = ev.clientY - startY;
+            if (!moved && Math.hypot(dx, dy) < 4) return;
+            if (!moved) {
+              moved = true;
+              el.classList.add('is-win-dragging');
+              triggerHaptic('light');
+            }
+            const off = dragOffsets.get(el) || { ox: 0, oy: 0, nx: 0, ny: 0 };
+            const curLeft = startRect ? startRect.left : 16;
+            const curTop = startRect ? startRect.top : 60;
+            const w = startRect ? startRect.width : 300;
+            const minDeltaX = (8 - w + 64) - curLeft;
+            const maxDeltaX = (window.innerWidth - 64) - curLeft;
+            const minDeltaY = 10 - curTop;
+            const maxDeltaY = (window.innerHeight - 56) - curTop;
+            const clampedDx = clamp(dx, minDeltaX, maxDeltaX);
+            const clampedDy = clamp(dy, minDeltaY, maxDeltaY);
+            const nx = off.ox + clampedDx;
+            const ny = off.oy + clampedDy;
+            off.nx = nx;
+            off.ny = ny;
+            dragOffsets.set(el, off);
+            applyPos(nx, ny);
+            if (startRect) {
+              el.style.setProperty('--gx', `${Math.round(ev.clientX - (startRect.left + clampedDx))}px`);
+              el.style.setProperty('--gy', `${Math.round(ev.clientY - (startRect.top + clampedDy))}px`);
+            }
+          });
+
+          const endOverlayDrag = (ev) => {
+            if (activePid === null || (ev && ev.pointerId !== activePid)) return;
+            if (grab.releasePointerCapture) {
+              try { grab.releasePointerCapture(activePid); } catch (err) {}
+            }
+            activePid = null;
+            el.classList.remove('is-win-dragging');
+            const off = dragOffsets.get(el);
+            if (moved && off) {
+              off.ox = off.nx;
+              off.oy = off.ny;
+            }
+            moved = false;
+          };
+
+          grab.addEventListener('pointerup', endOverlayDrag);
+          grab.addEventListener('pointercancel', endOverlayDrag);
+        });
+      }
+
+      function syncWelcomeFields() {
+        if (!state || !state.settings) return;
+        const s = state.settings;
+        if ($('ob-age')) $('ob-age').value = String(s.age);
+        if ($('ob-weight')) $('ob-weight').value = String(s.weight);
+        if ($('ob-sleep-val')) $('ob-sleep-val').textContent = `${s.sleepGoal.toFixed(1)}h`;
+        if ($('ob-sleep-time')) $('ob-sleep-time').value = s.sleepRemindTime || '22:30';
+        if ($('ob-sleep-remind')) $('ob-sleep-remind').checked = Boolean(s.sleepRemind);
+        if ($('ob-breath-time')) $('ob-breath-time').value = s.breathRemindTime || '15:30';
+        if ($('ob-breath-remind')) $('ob-breath-remind').checked = Boolean(s.breathRemind);
+      }
+
+      function renderWelcomeStep(idx) {
+        welcomeStep = clamp(idx, 0, 3);
+        document.querySelectorAll('#ob-dots .ob-dot').forEach((d, i) => d.classList.toggle('active', i === welcomeStep));
+        document.querySelectorAll('#welcome-card .ob-step').forEach((st) => {
+          st.classList.toggle('active', Number(st.getAttribute('data-ob-step')) === welcomeStep);
+        });
+        $('btn-ob-prev').hidden = welcomeStep === 0;
+        const nextBtn = $('btn-ob-next');
+        if (welcomeStep === 0) nextBtn.textContent = 'Continuar';
+        else if (welcomeStep < 3) nextBtn.textContent = 'Siguiente';
+        else nextBtn.textContent = 'Empezar a usar';
+
+        if (welcomeStep === 1 || welcomeStep === 3) syncWelcomeFields();
+        if (welcomeStep === 3) updateNotifPermLabel();
+      }
+
+      function openWelcome() {
+        const ov = $('welcome-overlay');
+        if (!ov) return;
+        resetOverlayDrag($('welcome-card'));
+        syncWelcomeFields();
+        renderWelcomeStep(0);
+        ov.hidden = false;
+      }
+
+      function closeWelcome() {
+        const ov = $('welcome-overlay');
+        if (!ov) return;
+        ov.hidden = true;
+        resetOverlayDrag($('welcome-card'));
+        if (state && state.settings) {
+          state.settings.onboardingVersion = APP_VERSION;
+          saveState();
+          syncSettingsUI();
+          syncNativeReminders();
+          renderKPIs();
+          chartsDirty = true;
+          if (activeTab === 'graficos' && typeof window.Chart === 'function') syncAllCharts();
+        }
+        triggerHaptic('success');
       }
 
       // ---------------------------------------------------------------------
@@ -3253,7 +4103,10 @@
         $('modal-backdrop').hidden = false;
       }
 
-      function closeModal() { $('modal-backdrop').hidden = true; }
+      function closeModal() {
+        $('modal-backdrop').hidden = true;
+        resetOverlayDrag($('modal-card'));
+      }
 
       // ---------------------------------------------------------------------
       // NATIVE ANDROID BRIDGE, HAPTICS & PHONE NOTIFICATIONS
@@ -3354,18 +4207,35 @@
       function updateNotifPermLabel() {
         const el = $('notif-perm-status');
         const btn = $('btn-request-notif');
+        const obBtn = $('btn-ob-notif');
         const perm = getNativePermState();
 
         if (isNativeAndroid()) {
-          if (perm === 'granted') { el.textContent = 'Activo en Android'; btn.textContent = 'Probar'; }
-          else if (perm === 'denied') { el.textContent = 'Bloqueado en Android'; btn.textContent = 'Ajustes'; }
-          else { el.textContent = 'Toca Permitir para avisos'; btn.textContent = 'Permitir'; }
+          if (perm === 'granted') {
+            el.textContent = 'Activo en Android'; btn.textContent = 'Probar';
+            if (obBtn) obBtn.textContent = 'Avisos activos en Android';
+          } else if (perm === 'denied') {
+            el.textContent = 'Bloqueado en Android'; btn.textContent = 'Ajustes';
+            if (obBtn) obBtn.textContent = 'Activar en Ajustes de Android';
+          } else {
+            el.textContent = 'Toca Permitir para avisos'; btn.textContent = 'Permitir';
+            if (obBtn) obBtn.textContent = 'Permitir avisos en el dispositivo';
+          }
           return;
         }
-        if (perm === 'unsupported') { el.textContent = 'Solo avisos dentro de la app'; btn.textContent = 'Probar'; }
-        else if (perm === 'granted') { el.textContent = 'Avisos del dispositivo activos'; btn.textContent = 'Probar'; }
-        else if (perm === 'denied') { el.textContent = 'Bloqueado en navegador'; btn.textContent = 'Reintentar'; }
-        else { el.textContent = 'Sin solicitar'; btn.textContent = 'Permitir'; }
+        if (perm === 'unsupported') {
+          el.textContent = 'Solo avisos dentro de la app'; btn.textContent = 'Probar';
+          if (obBtn) obBtn.textContent = 'Avisos dentro de la app activos';
+        } else if (perm === 'granted') {
+          el.textContent = 'Avisos del dispositivo activos'; btn.textContent = 'Probar';
+          if (obBtn) obBtn.textContent = 'Avisos del dispositivo activos';
+        } else if (perm === 'denied') {
+          el.textContent = 'Bloqueado en navegador'; btn.textContent = 'Reintentar';
+          if (obBtn) obBtn.textContent = 'Reintentar permiso de avisos';
+        } else {
+          el.textContent = 'Sin solicitar'; btn.textContent = 'Permitir';
+          if (obBtn) obBtn.textContent = 'Permitir avisos en el dispositivo';
+        }
       }
 
       function checkLocalScheduledReminders() {
@@ -3521,6 +4391,7 @@
       // NAVIGATION
       // ---------------------------------------------------------------------
       function switchTab(tab, slideOpt) {
+        dockAllFloatingCards();
         const allowed = ['hoy', 'graficos', 'tabla', 'ajustes'];
         activeTab = allowed.includes(tab) ? tab : 'hoy';
 
@@ -3539,6 +4410,7 @@
 
         $('btn-settings-top').classList.toggle('active', activeTab === 'ajustes');
         $('notif-panel').hidden = true;
+        resetOverlayDrag($('notif-panel'));
         $('btn-bell').setAttribute('aria-expanded', 'false');
 
         updateBreathMiniBar();
@@ -3563,8 +4435,6 @@
       // KPIs & HERO STATUS
       // ---------------------------------------------------------------------
       function updateClock() {
-        const now = new Date();
-        $('hero-clock').textContent = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
         checkLocalScheduledReminders();
       }
 
@@ -3654,7 +4524,6 @@
         $('val-energy').textContent = `${Math.round(energy)}%`;
         $('val-cortisol').textContent = `${Math.round(cortisol)}%`;
         $('live-readiness-badge').textContent = `${r}%`;
-        $('preview-readiness-text').textContent = `${r}%`;
       }
 
       function loadDateIntoForm(iso) {
@@ -3999,11 +4868,10 @@
         $('sim-final-energy').textContent = `${lastE}%`;
         $('sim-final-cortisol').textContent = `${lastC}%`;
         $('sim-crossover').textContent = crossTxt;
-        $('crossover-badge').textContent = crossTxt;
 
         $('charts-verdict').textContent = data.crossover !== null
-          ? `Tu energía supera al cortisol en la semana ${data.crossover}`
-          : `Ajusta sueño o constancia abajo para acelerar tu equilibrio`;
+          ? `Equilibrio en la semana ${data.crossover}`
+          : `Ajusta sueño o constancia para equilibrar`;
       }
 
       function syncAllCharts() {
@@ -4135,7 +5003,7 @@
                 <span class="r-badge sleep">${e.sleep.toFixed(1)}h</span>
                 <span class="r-badge energy">${e.energy}% E</span>
                 <span class="r-badge cortisol">${e.cortisol}% C</span>
-                <span class="r-badge habits">${hc}/4 hábitos</span>
+                <span class="r-badge habits">${hc}/4</span>
               </div>
               ${noteHtml}
               <div class="record-actions">
@@ -4240,7 +5108,7 @@
         const fileName = `live-action-backup-${getLocalDateISO()}.json`;
         if (isNativeAndroid() && typeof window.AndroidBridge.shareText === 'function') {
           try {
-            window.AndroidBridge.shareText('Respaldo Live Action v2.3.2', fileName, jsonStr);
+            window.AndroidBridge.shareText(`Respaldo Live Action v${APP_VERSION}`, fileName, jsonStr);
             return;
           } catch (err) {}
         }
@@ -4348,17 +5216,13 @@
         $('diag-count').textContent = String(state.entries.length);
         $('diag-cache').textContent = SW_CACHE_NAME;
         if (isNativeAndroid()) {
-          $('diag-sw-pill').textContent = 'APK v2.3.2';
+          $('diag-sw-pill').textContent = `APK v${APP_VERSION}`;
           $('diag-sw-state').textContent = 'Android Nativo';
         }
         try {
           const bytes = (localStorage.getItem(STORAGE_KEY) || '').length + (localStorage.getItem(DRAFTS_KEY) || '').length;
           $('diag-storage').textContent = `${(bytes / 1024).toFixed(1)} KB`;
         } catch (err) { $('diag-storage').textContent = 'ND'; }
-      }
-
-      function updateNetworkBadge() {
-        $('hero-net-badge').textContent = navigator.onLine ? 'Online' : 'Offline';
       }
 
       // ---------------------------------------------------------------------
@@ -4381,7 +5245,7 @@
 
       function registerServiceWorker() {
         if (isNativeAndroid()) {
-          $('diag-sw-pill').textContent = 'APK v2.3.2';
+          $('diag-sw-pill').textContent = `APK v${APP_VERSION}`;
           $('diag-sw-state').textContent = 'Android Nativo';
           return;
         }
@@ -4399,7 +5263,7 @@
         navigator.serviceWorker.register('./sw.js')
           .then((reg) => {
             swRegistration = reg;
-            $('diag-sw-pill').textContent = 'PWA v2.3.2';
+            $('diag-sw-pill').textContent = `PWA v${APP_VERSION}`;
             $('diag-sw-state').textContent = reg.active ? 'Instalada' : 'Activa';
             if (reg.waiting && navigator.serviceWorker.controller) {
               pendingSWWorker = reg.waiting;
@@ -4467,13 +5331,14 @@
         saveDraft(currentFormDate, $('input-note').value);
         $('draft-status').textContent = $('input-note').value.trim() ? 'Borrador guardado' : 'Sin borrador pendiente';
       }, 200);
-      const debouncedResize = createDebounced(() => { resizeVisibleCharts(); positionDockIndicator(activeTab, true); }, 180);
+      const debouncedResize = createDebounced(() => { dockAllFloatingCards(); resizeVisibleCharts(); positionDockIndicator(activeTab, true); }, 180);
 
       const onResize = () => debouncedResize.call();
       const onKeyDown = (ev) => {
         if (ev.key === 'Escape') {
           if (!$('modal-backdrop').hidden) closeModal();
-          if (!$('notif-panel').hidden) { $('notif-panel').hidden = true; $('btn-bell').setAttribute('aria-expanded', 'false'); }
+          if (!$('notif-panel').hidden) { $('notif-panel').hidden = true; resetOverlayDrag($('notif-panel')); $('btn-bell').setAttribute('aria-expanded', 'false'); }
+          if ($('welcome-overlay') && !$('welcome-overlay').hidden) closeWelcome();
         }
       };
       const onVisibilityChange = () => {
@@ -4491,8 +5356,6 @@
 
       function cleanupAll() {
         cleanupTimersAndAudio();
-        window.removeEventListener('online', updateNetworkBadge);
-        window.removeEventListener('offline', updateNetworkBadge);
         window.removeEventListener('resize', onResize);
         document.removeEventListener('keydown', onKeyDown);
         document.removeEventListener('visibilitychange', onVisibilityChange);
@@ -4508,6 +5371,7 @@
       function bindEvents() {
         bindSwipeDecks();
         bindDockSlider();
+        bindLiquidWindows();
 
         // Bottom Dock + Header
         document.querySelectorAll('.dock-tab').forEach((btn) => {
@@ -4540,6 +5404,7 @@
           ev.stopPropagation();
           const panel = $('notif-panel');
           const willOpen = panel.hidden;
+          if (willOpen) resetOverlayDrag(panel);
           panel.hidden = !willOpen;
           $('btn-bell').setAttribute('aria-expanded', willOpen ? 'true' : 'false');
           if (willOpen && state.unreadNotifs) {
@@ -4552,7 +5417,7 @@
         document.addEventListener('click', (ev) => {
           const panel = $('notif-panel');
           if (!panel.hidden && !panel.contains(ev.target) && !$('btn-bell').contains(ev.target)) {
-            panel.hidden = true; $('btn-bell').setAttribute('aria-expanded', 'false');
+            panel.hidden = true; resetOverlayDrag(panel); $('btn-bell').setAttribute('aria-expanded', 'false');
           }
         });
         $('btn-theme-toggle').addEventListener('click', () => {
@@ -4721,7 +5586,7 @@
           if (isNativeAndroid()) {
             const perm = getNativePermState();
             if (perm === 'granted') {
-              pushNotification('Live Action v2.3.2', 'Notificaciones en tu teléfono activas.', true, { channelId: 'liveaction_updates', targetTab: 'hoy' });
+              pushNotification(`Live Action v${APP_VERSION}`, 'Notificaciones en tu teléfono activas.', true, { channelId: 'liveaction_updates', targetTab: 'hoy' });
               triggerHaptic('success');
               showToast('Notificación enviada al teléfono');
             } else if (perm === 'denied') window.AndroidBridge.openNotificationSettings();
@@ -4729,17 +5594,87 @@
             return;
           }
           if (!('Notification' in window)) {
-            pushNotification('Live Action v2.3.2', 'Aviso local en la app.', false);
+            pushNotification(`Live Action v${APP_VERSION}`, 'Aviso local en la app.', false);
             showToast('Avisos activos dentro de la app');
             return;
           }
           if (Notification.permission === 'granted') {
-            pushNotification('Live Action v2.3.2', 'Notificaciones activas.', true, { channelId: 'liveaction_updates', targetTab: 'hoy' });
+            pushNotification(`Live Action v${APP_VERSION}`, 'Notificaciones activas.', true, { channelId: 'liveaction_updates', targetTab: 'hoy' });
             showToast('Notificación enviada');
             return;
           }
           Notification.requestPermission().then(() => updateNotifPermLabel()).catch(() => updateNotifPermLabel());
         });
+
+        // Apple-style Welcome Onboarding events
+        if ($('btn-open-welcome')) $('btn-open-welcome').addEventListener('click', openWelcome);
+        $('btn-ob-skip').addEventListener('click', closeWelcome);
+        $('btn-ob-prev').addEventListener('click', () => {
+          if (welcomeStep > 0) { renderWelcomeStep(welcomeStep - 1); triggerHaptic('light'); }
+        });
+        $('btn-ob-next').addEventListener('click', () => {
+          if (welcomeStep < 3) { renderWelcomeStep(welcomeStep + 1); triggerHaptic('light'); }
+          else closeWelcome();
+        });
+        $('ob-age').addEventListener('change', (ev) => {
+          state.settings.age = Math.round(clamp(ev.target.value, 12, 100));
+          ev.target.value = String(state.settings.age);
+          saveState(); syncSettingsUI(); chartsDirty = true;
+        });
+        $('ob-age-dec').addEventListener('click', () => {
+          state.settings.age = Math.round(clamp(state.settings.age - 1, 12, 100));
+          saveState(); syncWelcomeFields(); syncSettingsUI(); chartsDirty = true; triggerHaptic('light');
+        });
+        $('ob-age-inc').addEventListener('click', () => {
+          state.settings.age = Math.round(clamp(state.settings.age + 1, 12, 100));
+          saveState(); syncWelcomeFields(); syncSettingsUI(); chartsDirty = true; triggerHaptic('light');
+        });
+        $('ob-weight').addEventListener('change', (ev) => {
+          state.settings.weight = Math.round(clamp(ev.target.value, 30, 250));
+          ev.target.value = String(state.settings.weight);
+          saveState(); syncSettingsUI(); chartsDirty = true;
+        });
+        $('ob-weight-dec').addEventListener('click', () => {
+          state.settings.weight = Math.round(clamp(state.settings.weight - 1, 30, 250));
+          saveState(); syncWelcomeFields(); syncSettingsUI(); chartsDirty = true; triggerHaptic('light');
+        });
+        $('ob-weight-inc').addEventListener('click', () => {
+          state.settings.weight = Math.round(clamp(state.settings.weight + 1, 30, 250));
+          saveState(); syncWelcomeFields(); syncSettingsUI(); chartsDirty = true; triggerHaptic('light');
+        });
+        $('ob-sleep-dec').addEventListener('click', () => {
+          state.settings.sleepGoal = Math.round(clamp(state.settings.sleepGoal - 0.5, 5, 10) * 2) / 2;
+          saveState(); syncWelcomeFields(); syncSettingsUI(); renderKPIs(); chartsDirty = true; triggerHaptic('light');
+        });
+        $('ob-sleep-inc').addEventListener('click', () => {
+          state.settings.sleepGoal = Math.round(clamp(state.settings.sleepGoal + 0.5, 5, 10) * 2) / 2;
+          saveState(); syncWelcomeFields(); syncSettingsUI(); renderKPIs(); chartsDirty = true; triggerHaptic('light');
+        });
+        document.querySelectorAll('[data-ob-tab]').forEach((tabBtn) => {
+          tabBtn.addEventListener('click', () => {
+            const idx = tabBtn.getAttribute('data-ob-tab');
+            document.querySelectorAll('[data-ob-tab]').forEach((b) => b.classList.toggle('active', b === tabBtn));
+            document.querySelectorAll('[data-ob-pane]').forEach((p) => p.classList.toggle('active', p.getAttribute('data-ob-pane') === idx));
+            triggerHaptic('light');
+          });
+        });
+        $('ob-sleep-remind').addEventListener('change', (ev) => {
+          state.settings.sleepRemind = ev.target.checked;
+          saveState(); syncSettingsUI(); syncNativeReminders();
+        });
+        $('ob-sleep-time').addEventListener('change', (ev) => {
+          state.settings.sleepRemindTime = ev.target.value || '22:30';
+          saveState(); syncSettingsUI(); syncNativeReminders();
+        });
+        $('ob-breath-remind').addEventListener('change', (ev) => {
+          state.settings.breathRemind = ev.target.checked;
+          saveState(); syncSettingsUI(); syncNativeReminders();
+        });
+        $('ob-breath-time').addEventListener('change', (ev) => {
+          state.settings.breathRemindTime = ev.target.value || '15:30';
+          saveState(); syncSettingsUI(); syncNativeReminders();
+        });
+        $('btn-ob-notif').addEventListener('click', () => $('btn-request-notif').click());
 
         // Visual customization
         document.querySelectorAll('[data-set-theme]').forEach((btn) => {
@@ -4855,8 +5790,6 @@
         });
 
         $('modal-backdrop').addEventListener('click', (ev) => { if (ev.target === $('modal-backdrop')) closeModal(); });
-        window.addEventListener('online', updateNetworkBadge);
-        window.addEventListener('offline', updateNetworkBadge);
         window.addEventListener('resize', onResize, { passive: true });
         document.addEventListener('keydown', onKeyDown);
         document.addEventListener('visibilitychange', onVisibilityChange);
@@ -4884,7 +5817,6 @@
         applyVisualPreferences();
         updateClock();
         clockTimerId = setInterval(updateClock, 30000);
-        updateNetworkBadge();
         renderNotifications();
         syncSettingsUI();
         syncNativeReminders();
@@ -4901,12 +5833,20 @@
           if (activeTab === 'graficos' && typeof window.Chart === 'function' && !chartInstances.main) syncAllCharts();
         }, { once: true });
 
+        let deepLinked = false;
         try {
           const params = new URLSearchParams(window.location.search);
           const tab = params.get('tab');
           const slide = params.get('slide');
-          if (tab) switchTab(tab, slide != null ? Number(slide) : undefined);
+          if (tab) {
+            deepLinked = true;
+            switchTab(tab, slide != null ? Number(slide) : undefined);
+          }
         } catch (err) {}
+
+        if (!deepLinked && state.settings.onboardingVersion !== APP_VERSION) {
+          openWelcome();
+        }
       }
 
       if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init, { once: true });

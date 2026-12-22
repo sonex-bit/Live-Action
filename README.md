@@ -2,7 +2,7 @@
   <img src="icon-192.png" width="104" alt="Live Action logo" />
 </p>
 
-<h1 align="center">Live Action v2.3.2</h1>
+<h1 align="center">Live Action v2.4.0</h1>
 
 <p align="center">
   <strong>Recuperación mental · Liquid Glass vivo · Android APK + Apple PWA (100% local)</strong><br />
@@ -28,7 +28,7 @@
 
 ### Android (APK nativo)
 1. Abre **[Releases → Última versión](https://github.com/sonex-bit/Live-Action/releases/latest)**.
-2. En **Assets**, toca **`Live-Action-v2.3.2.apk`** para instalar directo (sin ZIP).
+2. En **Assets**, toca **`Live-Action-v2.4.0.apk`** para instalar directo (sin ZIP).
 3. Abre el archivo descargado y pulsa **Instalar**.
 
 ### Apple iPhone / iPad (PWA instalable)
@@ -40,15 +40,17 @@
 <summary><strong>Verificar integridad (SHA-256)</strong></summary>
 
 ```bash
-sha256sum -c Live-Action-v2.3.2.apk.sha256
+sha256sum -c Live-Action-v2.4.0.apk.sha256
 ```
 
 </details>
 
 ---
 
-## Características principales (v2.3.2)
+## Características principales (v2.4.0)
 
+* **Ventanas móviles Liquid Glass:** Arrastra libremente cualquier tarjeta o panel por su barra superior con brillo especular vivo y reubicación rápida con un toque.
+* **Bienvenida inicial estilo Apple:** Guía de inicio con perfil (edad, peso y meta de sueño), ejemplo interactivo de 3 pestañas (`Hoy`, `Gráficos`, `Tabla`), avisos y botón **Omitir**.
 * **Filosofía Apple Liquid Glass:** superficies esmeriladas con bordes finos, curvas *spring* y dock inferior con cápsula deslizante fluida (al tocar o arrastrar con el dedo).
 * **Navegación lateral sólida (swipe-first):** desliza horizontalmente en **Hoy**, **Gráficos** y **Bóveda de Ajustes** sin scroll vertical largo.
 * **Personalización completa con vista previa en vivo:** 3 temas (`Black OLED`, `Noche`, `Claro`), 5 acentos, `Glass` / `OLED`, desenfoque, **Tipografía** (`Sistema` / `Editorial` / `Mono`), **Espaciado** (`Amplio` / `Compacto`), bordes, tamaño de texto y **Movimiento** (`Fluido` / `Reducido`).
@@ -65,10 +67,10 @@ sha256sum -c Live-Action-v2.3.2.apk.sha256
 
 | Campo | Detalle |
 | :--- | :--- |
-| **Versión actual** | `v2.3.2` (`versionCode 7`) |
+| **Versión actual** | `v2.4.0` (`versionCode 9`) |
 | **Sistema operativo** | Android 7.0+ (API `24`–`34`) · iOS/iPadOS Safari PWA |
 | **Package ID** | `com.liveaction.tracker` |
-| **Caché PWA** | `live-action-v2.3.2` (incluye `chart.umd.min.js`) |
+| **Caché PWA** | `live-action-v2.4.0` (incluye `chart.umd.min.js`) |
 | **Privacidad** | 100% local (`localStorage`), sin cuentas ni telemetría |
 | **Publicación** | GitHub Actions → Releases (`.apk`, `.sha256`, `update.json`) |
 

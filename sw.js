@@ -1,5 +1,5 @@
-/* Live Action v2.3.2 — Service Worker (100% Offline-First) */
-const CACHE_NAME = 'live-action-v2.3.2';
+/* Live Action v2.4.0 — Service Worker (100% Offline-First) */
+const CACHE_NAME = 'live-action-v2.4.0';
 const CORE_ASSETS = [
   './',
   './index.html',
@@ -49,7 +49,7 @@ self.addEventListener('message', (event) => {
   if (event.data.type === 'SKIP_WAITING') {
     self.skipWaiting();
   } else if (event.data.type === 'GET_VERSION' && event.ports && event.ports[0]) {
-    event.ports[0].postMessage({ cacheName: CACHE_NAME, version: '2.3.2' });
+    event.ports[0].postMessage({ cacheName: CACHE_NAME, version: '2.4.0' });
   }
 });
 

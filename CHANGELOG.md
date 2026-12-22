@@ -2,6 +2,12 @@
 
 Seguimos [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y [Semantic Versioning](https://semver.org/lang/es/).
 
+## [2.4.0] — Ventanas móviles Liquid Glass, Bienvenida Apple y UI limpia
+- **Ventanas móviles Liquid Glass:** Todas las tarjetas, paneles de avisos, modales, bienvenida y la mini-barra de respiración se pueden agarrar por su asa superior y mover libremente por cualquier zona de la pantalla con brillo especular dinámico, botón `Centrar` o doble toque para volver a su sitio.
+- **Bienvenida inicial estilo Apple:** Flujo guiado al iniciar v2.4.0 (con opción **Omitir**, **Atrás** / **Siguiente** / **Empezar a usar**) que explica la app, solicita **edad**, **peso** y **meta de sueño**, muestra una vista previa interactiva de las **3 pestañas** (`Hoy`, `Gráficos`, `Tabla`) y configura **notificaciones**. Reabrible desde **Ajustes → Perfil y Avisos → Ver guía**.
+- **Limpieza de redundancias:** Eliminados textos repetidos, indicadores innecesarios y ruido visual para una experiencia más clara, directa y consistente.
+- **Android APK (`versionCode 9`):** Puente nativo y activos sincronizados a `2.4.0` (`live-action-v2.4.0`).
+
 ## [2.3.2] — Filosofía Apple, Dock deslizable fluido y Firma Alfa
 - **Toque Apple HIG:** Superficies Liquid Glass con mayor saturación/esmerilado, bordes finos (`0.5px`), curvas elásticas tipo spring, tipografía del sistema más nítida y espaciado respirable.
 - **Barra inferior con cápsula deslizante fluida:** Nueva cápsula de cristal (`dock-indicator`) que se desliza suavemente al tocar **Hoy**, **Gráficos** o **Tabla** y también sigue el dedo al arrastrar horizontalmente con respuesta háptica sutil.
