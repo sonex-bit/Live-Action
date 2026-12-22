@@ -1,5 +1,5 @@
-/* Live Action v2.4.0 — Service Worker (100% Offline-First) */
-const CACHE_NAME = 'live-action-v2.4.0';
+/* Live Action v2.4.1 — Service Worker (100% Offline-First + Parches OTA) */
+const CACHE_NAME = 'live-action-v2.4.1';
 const CORE_ASSETS = [
   './',
   './index.html',
@@ -11,7 +11,6 @@ const CORE_ASSETS = [
   './icon-maskable-512.png',
   './apple-touch-icon.png'
 ];
-const OPTIONAL_CDN_ASSETS = [];
 
 self.addEventListener('install', (event) => {
   event.waitUntil(
@@ -21,13 +20,7 @@ self.addEventListener('install', (event) => {
           cache.add(new Request(url, { cache: 'reload' })).catch(() => null)
         )
       );
-      await Promise.allSettled(
-        OPTIONAL_CDN_ASSETS.map((url) =>
-          fetch(url, { mode: 'cors' })
-            .then((res) => (res && res.ok ? cache.put(url, res) : null))
-            .catch(() => null)
-        )
-      );
+      self.skipWaiting();
     })
   );
 });
@@ -49,7 +42,7 @@ self.addEventListener('message', (event) => {
   if (event.data.type === 'SKIP_WAITING') {
     self.skipWaiting();
   } else if (event.data.type === 'GET_VERSION' && event.ports && event.ports[0]) {
-    event.ports[0].postMessage({ cacheName: CACHE_NAME, version: '2.4.0' });
+    event.ports[0].postMessage({ cacheName: CACHE_NAME, version: '2.4.1' });
   }
 });
 
@@ -77,7 +70,7 @@ self.addEventListener('fetch', (event) => {
   if (req.method !== 'GET') return;
 
   const url = new URL(req.url);
-  if (url.pathname.endsWith('update.json')) {
+  if (url.pathname.endsWith('update.json') || url.pathname.endsWith('patch.json')) {
     event.respondWith(fetch(req, { cache: 'no-store' }).catch(() => caches.match(req)));
     return;
   }

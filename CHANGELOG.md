@@ -2,6 +2,12 @@
 
 Seguimos [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y [Semantic Versioning](https://semver.org/lang/es/).
 
+## [2.4.1] — Fluidez total, iconos sin parpadeo y Parches OTA directos
+- **Cero parpadeo en iconos (`flick` resuelto):** Eliminadas las capas con composición `xor` sobre `backdrop-filter`, animaciones de opacidad/escala en pestañas activas y filtros de desenfoque infinitos que forzaban repintado de SVG en WebView; todos los iconos permanecen estables en capa GPU dedicada.
+- **Arrastre y desplazamiento más fluidos:** Movimiento de ventanas Liquid Glass agrupado por `requestAnimationFrame`, aislamiento de cálculo de layout por tarjeta (`contain: layout style`) y limpieza de bucles repetidos en preferencias visuales.
+- **Parches directos sin recompilar APK (OTA):** Nuevo `patch.json`, activación automática en `sw.js` (`skipWaiting`) y descargador nativo en `MainActivity.java` (`ota_www/`) que actualiza la app directo cuando publicas mejoras web sin pasar por GitHub Releases.
+- **Android APK (`versionCode 10`):** Puente nativo OTA y activos sincronizados a `2.4.1` (`live-action-v2.4.1`).
+
 ## [2.4.0] — Ventanas móviles Liquid Glass, Bienvenida Apple y UI limpia
 - **Ventanas móviles Liquid Glass:** Todas las tarjetas, paneles de avisos, modales, bienvenida y la mini-barra de respiración se pueden agarrar por su asa superior y mover libremente por cualquier zona de la pantalla con brillo especular dinámico, botón `Centrar` o doble toque para volver a su sitio.
 - **Bienvenida inicial estilo Apple:** Flujo guiado al iniciar v2.4.0 (con opción **Omitir**, **Atrás** / **Siguiente** / **Empezar a usar**) que explica la app, solicita **edad**, **peso** y **meta de sueño**, muestra una vista previa interactiva de las **3 pestañas** (`Hoy`, `Gráficos`, `Tabla`) y configura **notificaciones**. Reabrible desde **Ajustes → Perfil y Avisos → Ver guía**.

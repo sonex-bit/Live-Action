@@ -5,13 +5,13 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <meta name="color-scheme" content="dark light">
   <meta name="theme-color" id="meta-theme-color" content="#000000">
-  <meta name="description" content="Live Action v2.4.0 — Recuperación mental, sueño, energía y cortisol con ventanas Liquid Glass móviles, bienvenida guiada estilo Apple y operación 100% local.">
+  <meta name="description" content="Live Action v2.4.1 — Recuperación mental, sueño, energía y cortisol con ventanas Liquid Glass fluidas, iconos estables y parches OTA directos.">
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="apple-mobile-web-app-title" content="Live Action">
   <meta name="format-detection" content="telephone=no">
-  <title>Live Action · v2.4.0</title>
+  <title>Live Action · v2.4.1</title>
 
   <link rel="manifest" href="./manifest.json">
   <link rel="icon" type="image/svg+xml" href="./icon.svg">
@@ -29,8 +29,7 @@
 
   <style>
     /* =====================================================================
-       LIVE ACTION v2.4.0 — VENTANAS LIQUID GLASS LIBRES & BIENVENIDA APPLE
-       Android APK Nativa + Apple iOS PWA + 100% Offline-First Local
+       LIVE ACTION v2.4.1 — FLUIDEZ 120Hz, ICONOS SIN FLICK & OTA DIRECTO
        ===================================================================== */
     :root,
     html[data-theme="black"] {
@@ -349,11 +348,13 @@
       stroke-linecap: round;
       stroke-linejoin: round;
       flex-shrink: 0;
+      transform: translateZ(0);
+      backface-visibility: hidden;
     }
     .ico-sm { width: 15px; height: 15px; }
     .ico-lg { width: 21px; height: 21px; }
 
-    /* Ambient Living Orbs */
+    /* Ambient Living Orbs (GPU radial gradients — zero expensive continuous blur shader) */
     .ambient-bg {
       position: fixed;
       inset: 0;
@@ -365,34 +366,24 @@
     .orb {
       position: absolute;
       border-radius: 50%;
-      filter: blur(80px);
-      -webkit-filter: blur(80px);
       opacity: 0.9;
-      will-change: transform;
+      pointer-events: none;
     }
 
     .orb-1 {
-      width: 260px; height: 260px;
-      top: -60px; left: -80px;
-      background: var(--glow-1);
-      animation: orbDrift 18s ease-in-out infinite alternate;
+      width: 380px; height: 380px;
+      top: -120px; left: -120px;
+      background: radial-gradient(circle, var(--glow-1) 0%, transparent 68%);
     }
     .orb-2 {
-      width: 240px; height: 240px;
-      top: 34%; right: -95px;
-      background: var(--glow-2);
-      animation: orbDrift 22s ease-in-out infinite alternate-reverse;
+      width: 360px; height: 360px;
+      top: 28%; right: -140px;
+      background: radial-gradient(circle, var(--glow-2) 0%, transparent 68%);
     }
     .orb-3 {
-      width: 290px; height: 290px;
-      bottom: -80px; left: 8%;
-      background: var(--accent-primary-soft);
-      animation: orbDrift 20s ease-in-out infinite alternate;
-    }
-
-    @keyframes orbDrift {
-      0%   { transform: translate3d(0, 0, 0) scale(1); }
-      100% { transform: translate3d(16px, -14px, 0) scale(1.06); }
+      width: 420px; height: 420px;
+      bottom: -140px; left: 0%;
+      background: radial-gradient(circle, var(--accent-primary-soft) 0%, transparent 68%);
     }
 
     /* Liquid Glass Surfaces (Apple HIG Vibrancy) */
@@ -627,11 +618,6 @@
     }
     .view-section.active {
       display: flex;
-      animation: viewFade 0.2s cubic-bezier(0.22, 1, 0.36, 1);
-    }
-    @keyframes viewFade {
-      from { opacity: 0; transform: translateY(4px); }
-      to   { opacity: 1; transform: translateY(0); }
     }
 
     .deck-tabs {
@@ -722,7 +708,8 @@
       padding: var(--card-pad);
       width: 100%;
       min-width: 0;
-      transition: transform 0.24s var(--spring), border-color 0.2s ease, padding 0.24s var(--spring);
+      contain: layout style;
+      transition: border-color 0.18s ease;
     }
 
     .card-header {
@@ -959,7 +946,6 @@
       stroke: var(--accent-primary);
       stroke-width: 8;
       stroke-linecap: round;
-      filter: drop-shadow(0 0 8px var(--dock-aura));
       transition: stroke-dashoffset 0.35s linear, stroke 0.25s ease;
     }
     .breath-center {
@@ -1367,6 +1353,8 @@
       width: 28px; height: 28px; border-radius: 8px;
       display: grid; place-items: center; flex-shrink: 0;
       color: #FFFFFF;
+      transform: translateZ(0);
+      backface-visibility: hidden;
       box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.25);
     }
     .set-ico .ico { width: 15px; height: 15px; stroke-width: 2; }
@@ -1532,19 +1520,14 @@
 
     .dock-living-aura {
       position: absolute;
-      left: 14%;
-      right: 22%;
-      bottom: -8px;
-      height: 26px;
+      left: 12%;
+      right: 20%;
+      bottom: -10px;
+      height: 34px;
       border-radius: 50%;
       background: radial-gradient(ellipse at center, var(--dock-aura) 0%, transparent 72%);
-      filter: blur(14px);
+      opacity: 0.72;
       pointer-events: none;
-      animation: dockBreathe 5.5s ease-in-out infinite alternate;
-    }
-    @keyframes dockBreathe {
-      0%   { opacity: 0.55; transform: scaleX(0.95); }
-      100% { opacity: 0.95; transform: scaleX(1.06); }
     }
 
     .dock-pill {
@@ -1563,25 +1546,14 @@
       user-select: none;
       -webkit-user-select: none;
       cursor: grab;
+      border: 0.5px solid var(--glass-border);
+      border-top-color: var(--glass-specular);
     }
     .dock-pill.is-dragging {
       cursor: grabbing;
     }
-    .dock-pill::after {
-      content: "";
-      position: absolute;
-      inset: 0;
-      border-radius: inherit;
-      padding: 1px;
-      background: linear-gradient(125deg, rgba(255,255,255,0.44), rgba(255,255,255,0.05) 45%, var(--dock-aura));
-      -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
-      -webkit-mask-composite: xor;
-      mask-composite: exclude;
-      pointer-events: none;
-      z-index: 3;
-    }
 
-    /* Fluid Sliding Liquid Glass Capsule (Apple iOS 26 / Tab Bar feel) */
+    /* Fluid Sliding Liquid Glass Capsule */
     .dock-indicator {
       position: absolute;
       top: 5px;
@@ -1597,7 +1569,7 @@
         inset 0 1px 0 rgba(255, 255, 255, 0.42);
       transform: translate3d(0, 0, 0) scale(1);
       transform-origin: center center;
-      transition: transform 0.42s var(--spring), width 0.36s var(--spring), opacity 0.22s ease, box-shadow 0.24s ease;
+      transition: transform 0.36s var(--spring), width 0.3s var(--spring), opacity 0.18s ease;
       pointer-events: none;
       z-index: 0;
       will-change: transform;
@@ -1611,10 +1583,10 @@
         inset 0 1px 0 rgba(255, 255, 255, 1);
     }
     .dock-indicator.is-dragging {
-      transition: opacity 0.18s ease, box-shadow 0.18s ease;
+      transition: opacity 0.14s ease;
       box-shadow:
         0 10px 24px rgba(0, 0, 0, 0.30),
-        0 0 26px var(--dock-aura),
+        0 0 24px var(--dock-aura),
         inset 0 1px 0 rgba(255, 255, 255, 0.60);
     }
     .dock-indicator.is-hidden {
@@ -1636,20 +1608,13 @@
       font-size: 0.69rem;
       font-weight: 600;
       letter-spacing: -0.01em;
-      transition: transform 0.22s var(--spring), color 0.22s ease;
+      transform: translateZ(0);
+      backface-visibility: hidden;
+      transition: color 0.16s ease;
     }
-    .dock-tab:active { transform: scale(0.93); }
     .dock-tab.active,
     .dock-tab.is-hover {
       color: var(--accent-primary);
-    }
-    .dock-tab.active svg,
-    .dock-tab.is-hover svg {
-      transform: translateY(-1px) scale(1.06);
-      transition: transform 0.28s var(--spring);
-    }
-    .dock-tab svg {
-      transition: transform 0.24s var(--spring);
     }
 
     .dock-fab {
@@ -1797,7 +1762,6 @@
       flex-direction: column;
       gap: 14px;
       margin: auto;
-      animation: viewFade 0.26s var(--spring);
     }
 
     .welcome-top {
@@ -1816,7 +1780,7 @@
       height: 7px;
       border-radius: 999px;
       background: var(--track-bg);
-      transition: width 0.25s var(--spring), background-color 0.2s ease;
+      transition: width 0.22s var(--spring), background-color 0.16s ease;
     }
     .ob-dot.active {
       width: 22px;
@@ -1842,7 +1806,6 @@
     }
     .ob-step.active {
       display: flex;
-      animation: viewFade 0.22s var(--spring);
     }
 
     .ob-hero-head {
@@ -1944,7 +1907,6 @@
     }
     .ob-showcase-pane.active {
       display: flex;
-      animation: viewFade 0.2s var(--spring);
     }
     .ob-mini-hero {
       display: flex;
@@ -2050,7 +2012,7 @@
       </span>
       <div class="brand-copy">
         <span class="brand-title">Live Action</span>
-        <span class="brand-sub">v2.4.0</span>
+        <span class="brand-sub">v2.4.1</span>
       </div>
     </div>
 
@@ -2917,7 +2879,7 @@
                 </span>
                 <div>
                   <h2 class="card-title">Bóveda</h2>
-                  <p class="card-subtitle"><span class="num" id="app-version-label">v2.4.0</span> · Respaldos</p>
+                  <p class="card-subtitle"><span class="num" id="app-version-label">v2.4.1</span> · Respaldos</p>
                 </div>
               </div>
             </div>
@@ -2946,7 +2908,7 @@
                   <svg class="ico" viewBox="0 0 24 24"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><path d="M21 3v6h-6"/></svg>
                 </span>
                 <div class="setting-info">
-                  <span class="setting-title">Actualizaciones</span>
+                  <span class="setting-title">Parches directos</span>
                   <span class="setting-desc" id="update-status-desc">Al día</span>
                 </div>
               </div>
@@ -2956,13 +2918,13 @@
             <details class="diag-details" id="diag-details" style="margin-top:6px;">
               <summary>
                 <span>Sistema y pruebas</span>
-                <span class="micro-pill num" id="diag-sw-pill">v2.4.0</span>
+                <span class="micro-pill num" id="diag-sw-pill">v2.4.1</span>
               </summary>
               <div class="diag-body">
                 <div class="diag-grid">
                   <div class="diag-kv"><span class="diag-k">Registros</span><span class="diag-v" id="diag-count">0</span></div>
                   <div class="diag-kv"><span class="diag-k">Entorno</span><span class="diag-v" id="diag-sw-state">Verificando</span></div>
-                  <div class="diag-kv"><span class="diag-k">Caché</span><span class="diag-v" id="diag-cache">live-action-v2.4.0</span></div>
+                  <div class="diag-kv"><span class="diag-k">Caché</span><span class="diag-v" id="diag-cache">live-action-v2.4.1</span></div>
                   <div class="diag-kv"><span class="diag-k">Espacio</span><span class="diag-v" id="diag-storage">0 KB</span></div>
                 </div>
                 <div class="btn-row-2" style="margin-top:2px;">
@@ -3282,14 +3244,19 @@
     (function () {
       'use strict';
 
-      const APP_VERSION = '2.4.0';
-      const SW_CACHE_NAME = 'live-action-v2.4.0';
+      const APP_VERSION = '2.4.1';
+      const ONBOARDING_SERIES = '2.4';
+      const SW_CACHE_NAME = 'live-action-v2.4.1';
       const OPTIMAL_THRESHOLD = 70;
       const FATIGUE_THRESHOLD = 48;
       const STORAGE_KEY = 'liveActionV2Data';
       const LEGACY_KEYS = ['liveActionData'];
       const DRAFTS_KEY = 'liveActionDrafts';
       const REMINDER_LOG_KEY = 'liveActionReminderLog';
+      const PATCH_URLS = [
+        './patch.json',
+        'https://ais-pre-huzdzoebq6rjvhqgk2ibi3-299837820284.us-east1.run.app/patch.json'
+      ];
       const UPDATE_JSON_URL = 'https://github.com/sonex-bit/Live-Action/releases/latest/download/update.json';
       const BREATH_CYCLES = 10;
       const INHALE_SEC = 4;
@@ -3490,9 +3457,9 @@
       function defaultNotifications() {
         return [
           {
-            id: 'welcome-v240',
-            title: 'Live Action v2.4.0',
-            sub: 'Ventanas Liquid Glass móviles, bienvenida inicial y sistema optimizado.',
+            id: 'welcome-v241',
+            title: 'Live Action v2.4.1',
+            sub: 'Iconos sin parpadeo, fluidez optimizada y parches OTA directos.',
             time: 'Hoy'
           }
         ];
@@ -3757,8 +3724,74 @@
         el.style.removeProperty('--gy');
       }
 
+      function makeGrabDraggable(grab, opts) {
+        let activePid = null;
+        let startX = 0;
+        let startY = 0;
+        let lastX = 0;
+        let lastY = 0;
+        let moved = false;
+        let lastTap = 0;
+        let rafId = null;
+
+        const flushFrame = () => {
+          rafId = null;
+          if (activePid === null) return;
+          opts.onFrame(lastX - startX, lastY - startY, lastX, lastY);
+        };
+
+        grab.addEventListener('pointerdown', (ev) => {
+          if (ev.button && ev.button !== 0) return;
+          const now = Date.now();
+          if (now - lastTap < 280 && opts.onDoubleTap && opts.onDoubleTap()) {
+            lastTap = 0;
+            triggerHaptic('light');
+            return;
+          }
+          lastTap = now;
+          activePid = ev.pointerId;
+          startX = lastX = ev.clientX;
+          startY = lastY = ev.clientY;
+          moved = false;
+          if (opts.onStart) opts.onStart();
+          if (grab.setPointerCapture) {
+            try { grab.setPointerCapture(activePid); } catch (err) {}
+          }
+        });
+
+        grab.addEventListener('pointermove', (ev) => {
+          if (activePid === null || ev.pointerId !== activePid) return;
+          lastX = ev.clientX;
+          lastY = ev.clientY;
+          if (!moved) {
+            if (Math.hypot(lastX - startX, lastY - startY) < 5) return;
+            moved = true;
+            if (opts.onFirstMove) opts.onFirstMove();
+            triggerHaptic('light');
+          }
+          if (rafId === null) {
+            rafId = requestAnimationFrame(flushFrame);
+          }
+        });
+
+        const endDrag = (ev) => {
+          if (activePid === null || (ev && ev.pointerId !== activePid)) return;
+          if (rafId !== null) { cancelAnimationFrame(rafId); flushFrame(); }
+          if (grab.releasePointerCapture) {
+            try { grab.releasePointerCapture(activePid); } catch (err) {}
+          }
+          activePid = null;
+          if (opts.onEnd) opts.onEnd(moved);
+          moved = false;
+        };
+
+        grab.addEventListener('pointerup', endDrag);
+        grab.addEventListener('pointercancel', endDrag);
+      }
+
       function bindLiquidWindows() {
-        // Free 2D dragging for all cards inside views
+        const redockHtml = '<svg class="ico ico-sm" viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg>';
+
         document.querySelectorAll('.card.glass > .win-grab').forEach((grab) => {
           const card = grab.parentElement;
           if (!card || grab.hasAttribute('data-win-drag')) return;
@@ -3768,8 +3801,7 @@
             btn.type = 'button';
             btn.className = 'win-redock';
             btn.setAttribute('aria-label', 'Centrar ventana');
-            btn.setAttribute('title', 'Centrar ventana');
-            btn.innerHTML = '<svg class="ico ico-sm" viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg>';
+            btn.innerHTML = redockHtml;
             btn.addEventListener('click', (ev) => {
               ev.stopPropagation();
               redockCard(card);
@@ -3778,39 +3810,9 @@
             card.appendChild(btn);
           }
 
-          let activePid = null;
-          let startX = 0;
-          let startY = 0;
-          let moved = false;
-          let lastTap = 0;
-
-          grab.addEventListener('pointerdown', (ev) => {
-            if (ev.button && ev.button !== 0) return;
-            const now = Date.now();
-            if (now - lastTap < 280 && floatingCards.has(card)) {
-              lastTap = 0;
-              redockCard(card);
-              triggerHaptic('light');
-              return;
-            }
-            lastTap = now;
-            activePid = ev.pointerId;
-            startX = ev.clientX;
-            startY = ev.clientY;
-            moved = false;
-            if (grab.setPointerCapture) {
-              try { grab.setPointerCapture(activePid); } catch (err) {}
-            }
-          });
-
-          grab.addEventListener('pointermove', (ev) => {
-            if (activePid === null || ev.pointerId !== activePid) return;
-            const dx = ev.clientX - startX;
-            const dy = ev.clientY - startY;
-            if (!moved && Math.hypot(dx, dy) < 5) return;
-
-            if (!moved) {
-              moved = true;
+          makeGrabDraggable(grab, {
+            onDoubleTap: () => (floatingCards.has(card) ? (redockCard(card), true) : false),
+            onFirstMove: () => {
               if (!floatingCards.has(card)) {
                 const rect = card.getBoundingClientRect();
                 const slot = document.createElement('div');
@@ -3827,133 +3829,63 @@
                 floatingCards.set(card, { slot, baseRect: rect, ox: 0, oy: 0, nx: 0, ny: 0 });
               }
               card.classList.add('is-win-dragging');
-              triggerHaptic('light');
+            },
+            onFrame: (dx, dy, cx, cy) => {
+              const meta = floatingCards.get(card);
+              if (!meta) return;
+              const nx = clamp(meta.ox + dx, 8 - meta.baseRect.left - meta.baseRect.width + 76, window.innerWidth - 76 - meta.baseRect.left);
+              const ny = clamp(meta.oy + dy, 10 - meta.baseRect.top, window.innerHeight - 64 - meta.baseRect.top);
+              meta.nx = nx;
+              meta.ny = ny;
+              card.style.transform = `translate3d(${nx}px, ${ny}px, 0)`;
+              card.style.setProperty('--gx', `${Math.round(cx - (meta.baseRect.left + nx))}px`);
+              card.style.setProperty('--gy', `${Math.round(cy - (meta.baseRect.top + ny))}px`);
+            },
+            onEnd: (didMove) => {
+              card.classList.remove('is-win-dragging');
+              const meta = floatingCards.get(card);
+              if (didMove && meta) { meta.ox = meta.nx; meta.oy = meta.ny; }
             }
-
-            const meta = floatingCards.get(card);
-            if (!meta) return;
-            const minNx = 8 - meta.baseRect.left - meta.baseRect.width + 76;
-            const maxNx = window.innerWidth - 76 - meta.baseRect.left;
-            const minNy = 10 - meta.baseRect.top;
-            const maxNy = window.innerHeight - 64 - meta.baseRect.top;
-            const nx = clamp(meta.ox + dx, minNx, maxNx);
-            const ny = clamp(meta.oy + dy, minNy, maxNy);
-            meta.nx = nx;
-            meta.ny = ny;
-            card.style.transform = `translate3d(${nx}px, ${ny}px, 0)`;
-            card.style.setProperty('--gx', `${Math.round(ev.clientX - (meta.baseRect.left + nx))}px`);
-            card.style.setProperty('--gy', `${Math.round(ev.clientY - (meta.baseRect.top + ny))}px`);
           });
-
-          const endCardDrag = (ev) => {
-            if (activePid === null || (ev && ev.pointerId !== activePid)) return;
-            if (grab.releasePointerCapture) {
-              try { grab.releasePointerCapture(activePid); } catch (err) {}
-            }
-            activePid = null;
-            card.classList.remove('is-win-dragging');
-            const meta = floatingCards.get(card);
-            if (moved && meta) {
-              meta.ox = meta.nx;
-              meta.oy = meta.ny;
-            }
-            moved = false;
-          };
-
-          grab.addEventListener('pointerup', endCardDrag);
-          grab.addEventListener('pointercancel', endCardDrag);
         });
 
-        // Free 2D dragging for floating popovers, minibar, modals, and welcome card
         document.querySelectorAll('[data-win-drag]').forEach((grab) => {
-          const targetId = grab.getAttribute('data-win-drag');
-          const el = $(targetId);
+          const el = $(grab.getAttribute('data-win-drag'));
           if (!el) return;
           const isCenteredX = el.classList.contains('breath-minibar');
-
-          let activePid = null;
-          let startX = 0;
-          let startY = 0;
           let startRect = null;
-          let moved = false;
-          let lastTap = 0;
 
-          const applyPos = (tx, ty) => {
-            el.style.transform = isCenteredX
-              ? `translate3d(calc(-50% + ${tx}px), ${ty}px, 0)`
-              : `translate3d(${tx}px, ${ty}px, 0)`;
-          };
-
-          grab.addEventListener('pointerdown', (ev) => {
-            if (ev.button && ev.button !== 0) return;
-            const now = Date.now();
-            if (now - lastTap < 280) {
-              lastTap = 0;
-              resetOverlayDrag(el);
-              triggerHaptic('light');
-              return;
-            }
-            lastTap = now;
-            activePid = ev.pointerId;
-            startX = ev.clientX;
-            startY = ev.clientY;
-            startRect = el.getBoundingClientRect();
-            moved = false;
-            if (!dragOffsets.has(el)) dragOffsets.set(el, { ox: 0, oy: 0, nx: 0, ny: 0 });
-            if (grab.setPointerCapture) {
-              try { grab.setPointerCapture(activePid); } catch (err) {}
+          makeGrabDraggable(grab, {
+            onDoubleTap: () => { resetOverlayDrag(el); return true; },
+            onStart: () => {
+              startRect = el.getBoundingClientRect();
+              if (!dragOffsets.has(el)) dragOffsets.set(el, { ox: 0, oy: 0, nx: 0, ny: 0 });
+            },
+            onFirstMove: () => { el.classList.add('is-win-dragging'); },
+            onFrame: (dx, dy, cx, cy) => {
+              const off = dragOffsets.get(el) || { ox: 0, oy: 0, nx: 0, ny: 0 };
+              const curLeft = startRect ? startRect.left : 16;
+              const curTop = startRect ? startRect.top : 60;
+              const w = startRect ? startRect.width : 300;
+              const clampedDx = clamp(dx, (8 - w + 64) - curLeft, (window.innerWidth - 64) - curLeft);
+              const clampedDy = clamp(dy, 10 - curTop, (window.innerHeight - 56) - curTop);
+              off.nx = off.ox + clampedDx;
+              off.ny = off.oy + clampedDy;
+              dragOffsets.set(el, off);
+              el.style.transform = isCenteredX
+                ? `translate3d(calc(-50% + ${off.nx}px), ${off.ny}px, 0)`
+                : `translate3d(${off.nx}px, ${off.ny}px, 0)`;
+              if (startRect) {
+                el.style.setProperty('--gx', `${Math.round(cx - (startRect.left + clampedDx))}px`);
+                el.style.setProperty('--gy', `${Math.round(cy - (startRect.top + clampedDy))}px`);
+              }
+            },
+            onEnd: (didMove) => {
+              el.classList.remove('is-win-dragging');
+              const off = dragOffsets.get(el);
+              if (didMove && off) { off.ox = off.nx; off.oy = off.ny; }
             }
           });
-
-          grab.addEventListener('pointermove', (ev) => {
-            if (activePid === null || ev.pointerId !== activePid) return;
-            const dx = ev.clientX - startX;
-            const dy = ev.clientY - startY;
-            if (!moved && Math.hypot(dx, dy) < 4) return;
-            if (!moved) {
-              moved = true;
-              el.classList.add('is-win-dragging');
-              triggerHaptic('light');
-            }
-            const off = dragOffsets.get(el) || { ox: 0, oy: 0, nx: 0, ny: 0 };
-            const curLeft = startRect ? startRect.left : 16;
-            const curTop = startRect ? startRect.top : 60;
-            const w = startRect ? startRect.width : 300;
-            const minDeltaX = (8 - w + 64) - curLeft;
-            const maxDeltaX = (window.innerWidth - 64) - curLeft;
-            const minDeltaY = 10 - curTop;
-            const maxDeltaY = (window.innerHeight - 56) - curTop;
-            const clampedDx = clamp(dx, minDeltaX, maxDeltaX);
-            const clampedDy = clamp(dy, minDeltaY, maxDeltaY);
-            const nx = off.ox + clampedDx;
-            const ny = off.oy + clampedDy;
-            off.nx = nx;
-            off.ny = ny;
-            dragOffsets.set(el, off);
-            applyPos(nx, ny);
-            if (startRect) {
-              el.style.setProperty('--gx', `${Math.round(ev.clientX - (startRect.left + clampedDx))}px`);
-              el.style.setProperty('--gy', `${Math.round(ev.clientY - (startRect.top + clampedDy))}px`);
-            }
-          });
-
-          const endOverlayDrag = (ev) => {
-            if (activePid === null || (ev && ev.pointerId !== activePid)) return;
-            if (grab.releasePointerCapture) {
-              try { grab.releasePointerCapture(activePid); } catch (err) {}
-            }
-            activePid = null;
-            el.classList.remove('is-win-dragging');
-            const off = dragOffsets.get(el);
-            if (moved && off) {
-              off.ox = off.nx;
-              off.oy = off.ny;
-            }
-            moved = false;
-          };
-
-          grab.addEventListener('pointerup', endOverlayDrag);
-          grab.addEventListener('pointercancel', endOverlayDrag);
         });
       }
 
@@ -4000,7 +3932,7 @@
         ov.hidden = true;
         resetOverlayDrag($('welcome-card'));
         if (state && state.settings) {
-          state.settings.onboardingVersion = APP_VERSION;
+          state.settings.onboardingVersion = ONBOARDING_SERIES;
           saveState();
           syncSettingsUI();
           syncNativeReminders();
@@ -4014,41 +3946,34 @@
       // ---------------------------------------------------------------------
       // THEME, ACCENT, GLASS & ANDROID SYSTEM BARS BRIDGE
       // ---------------------------------------------------------------------
+      const VISUAL_PREF_MAP = [
+        ['theme', 'theme'], ['accent', 'accent'], ['glass', 'glass'], ['radius', 'radius'],
+        ['text', 'textSize'], ['font', 'font'], ['density', 'density'], ['motion', 'motion']
+      ];
+
       function applyVisualPreferences() {
         const s = state.settings;
         const root = document.documentElement;
-        root.setAttribute('data-theme', s.theme);
-        root.setAttribute('data-accent', s.accent);
-        root.setAttribute('data-glass', s.glass);
-        root.setAttribute('data-radius', s.radius);
-        root.setAttribute('data-text', s.textSize);
-        root.setAttribute('data-font', s.font);
-        root.setAttribute('data-density', s.density);
-        root.setAttribute('data-motion', s.motion);
+        for (const [attr, key] of VISUAL_PREF_MAP) {
+          root.setAttribute('data-' + attr, s[key]);
+          document.querySelectorAll(`[data-set-${attr}]`).forEach((b) => {
+            b.classList.toggle('active', b.getAttribute(`data-set-${attr}`) === s[key]);
+          });
+        }
         root.style.setProperty('--glass-blur', (s.glass === 'off' ? 0 : s.blur) + 'px');
 
         const metaColor = s.theme === 'normal' ? '#ECF2F6' : (s.theme === 'dusk' ? '#080D17' : '#000000');
-        const isLight = s.theme === 'normal';
         const metaEl = $('meta-theme-color');
         if (metaEl) metaEl.setAttribute('content', metaColor);
 
         try {
           if (window.AndroidBridge && typeof window.AndroidBridge.setSystemBars === 'function') {
-            window.AndroidBridge.setSystemBars(metaColor, isLight);
+            window.AndroidBridge.setSystemBars(metaColor, s.theme === 'normal');
           }
         } catch (err) {}
 
         $('icon-moon').hidden = s.theme === 'normal';
         $('icon-sun').hidden = s.theme !== 'normal';
-
-        document.querySelectorAll('[data-set-theme]').forEach((b) => b.classList.toggle('active', b.getAttribute('data-set-theme') === s.theme));
-        document.querySelectorAll('[data-set-accent]').forEach((b) => b.classList.toggle('active', b.getAttribute('data-set-accent') === s.accent));
-        document.querySelectorAll('[data-set-glass]').forEach((b) => b.classList.toggle('active', b.getAttribute('data-set-glass') === s.glass));
-        document.querySelectorAll('[data-set-radius]').forEach((b) => b.classList.toggle('active', b.getAttribute('data-set-radius') === s.radius));
-        document.querySelectorAll('[data-set-text]').forEach((b) => b.classList.toggle('active', b.getAttribute('data-set-text') === s.textSize));
-        document.querySelectorAll('[data-set-font]').forEach((b) => b.classList.toggle('active', b.getAttribute('data-set-font') === s.font));
-        document.querySelectorAll('[data-set-density]').forEach((b) => b.classList.toggle('active', b.getAttribute('data-set-density') === s.density));
-        document.querySelectorAll('[data-set-motion]').forEach((b) => b.classList.toggle('active', b.getAttribute('data-set-motion') === s.motion));
 
         const themeLbl = s.theme === 'normal' ? 'Claro' : (s.theme === 'dusk' ? 'Noche' : 'Black');
         const fontLbl = s.font === 'editorial' ? 'Editorial' : (s.font === 'mono' ? 'Mono' : 'Sistema');
@@ -4148,8 +4073,8 @@
             return String(window.AndroidBridge.getNotificationPermissionState() || 'prompt');
           }
         } catch (err) {}
-        if (!('Notification' in window)) return 'unsupported';
-        return Notification.permission;
+        if (typeof window.Notification === 'undefined') return 'unsupported';
+        return window.Notification.permission;
       }
 
       function pushNotification(title, sub, trySystem, opts) {
@@ -5246,7 +5171,7 @@
       function registerServiceWorker() {
         if (isNativeAndroid()) {
           $('diag-sw-pill').textContent = `APK v${APP_VERSION}`;
-          $('diag-sw-state').textContent = 'Android Nativo';
+          $('diag-sw-state').textContent = 'Android OTA';
           return;
         }
         if (!('serviceWorker' in navigator)) {
@@ -5265,9 +5190,10 @@
             swRegistration = reg;
             $('diag-sw-pill').textContent = `PWA v${APP_VERSION}`;
             $('diag-sw-state').textContent = reg.active ? 'Instalada' : 'Activa';
+            reg.update().catch(() => null);
             if (reg.waiting && navigator.serviceWorker.controller) {
               pendingSWWorker = reg.waiting;
-              showUpdateBanner('Nueva versión lista · Actualizar');
+              showUpdateBanner('Parche listo · Toca Actualizar');
             }
             reg.addEventListener('updatefound', () => {
               const nw = reg.installing;
@@ -5275,7 +5201,7 @@
               nw.addEventListener('statechange', () => {
                 if (nw.state === 'installed' && navigator.serviceWorker.controller) {
                   pendingSWWorker = nw;
-                  showUpdateBanner('Nueva versión disponible');
+                  showUpdateBanner('Parche listo · Toca Actualizar');
                 }
               });
             });
@@ -5290,29 +5216,55 @@
         });
       }
 
-      async function checkForUpdatesManually() {
-        $('update-status-desc').textContent = 'Revisando...';
+      async function checkForUpdatesManually(silent) {
+        if (!silent) $('update-status-desc').textContent = 'Buscando parches...';
         let found = false;
+
+        if (isNativeAndroid() && window.AndroidBridge && typeof window.AndroidBridge.checkAndApplyOtaPatch === 'function') {
+          try {
+            window.AndroidBridge.checkAndApplyOtaPatch(Boolean(silent));
+            return;
+          } catch (err) {}
+        }
+
         if (swRegistration) {
           try {
             await swRegistration.update();
-            if (swRegistration.waiting) { pendingSWWorker = swRegistration.waiting; showUpdateBanner('Nueva versión lista en caché'); found = true; }
-          } catch (err) {}
-        }
-        if (navigator.onLine) {
-          try {
-            const res = await fetch(UPDATE_JSON_URL, { cache: 'no-store' });
-            if (res.ok) {
-              const info = await res.json();
-              if (info && !info.prerelease && compareSemver(info.version, APP_VERSION) > 0) {
-                showUpdateBanner(`Live Action v${info.version} disponible`, info.apkUrl || '');
-                found = true;
-              }
+            if (swRegistration.waiting) {
+              pendingSWWorker = swRegistration.waiting;
+              showUpdateBanner('Parche web listo · Actualizar');
+              found = true;
             }
           } catch (err) {}
         }
-        $('update-status-desc').textContent = found ? 'Actualización lista' : `Al día (v${APP_VERSION})`;
-        if (!found) showToast(`Ya tienes la versión v${APP_VERSION}`);
+        if (navigator.onLine) {
+          for (const url of PATCH_URLS) {
+            try {
+              const res = await fetch(url, { cache: 'no-store' });
+              if (!res.ok) continue;
+              const info = await res.json();
+              if (info && compareSemver(info.version, APP_VERSION) > 0) {
+                showUpdateBanner(`Parche v${info.version} disponible`, '__RELOAD__');
+                found = true;
+                break;
+              }
+            } catch (err) {}
+          }
+          if (!found) {
+            try {
+              const res = await fetch(UPDATE_JSON_URL, { cache: 'no-store' });
+              if (res.ok) {
+                const info = await res.json();
+                if (info && !info.prerelease && compareSemver(info.version, APP_VERSION) > 0) {
+                  showUpdateBanner(`Live Action v${info.version} disponible`, info.apkUrl || '');
+                  found = true;
+                }
+              }
+            } catch (err) {}
+          }
+        }
+        $('update-status-desc').textContent = found ? 'Parche listo' : `Al día (v${APP_VERSION})`;
+        if (!found && !silent) showToast(`Al día (v${APP_VERSION})`);
       }
 
       // ---------------------------------------------------------------------
@@ -5676,70 +5628,34 @@
         });
         $('btn-ob-notif').addEventListener('click', () => $('btn-request-notif').click());
 
-        // Visual customization
-        document.querySelectorAll('[data-set-theme]').forEach((btn) => {
-          btn.addEventListener('click', () => {
-            state.settings.theme = btn.getAttribute('data-set-theme');
-            saveState(); applyVisualPreferences(); triggerHaptic('light');
+        // Visual customization (single unified loop)
+        for (const [attr, key] of VISUAL_PREF_MAP) {
+          document.querySelectorAll(`[data-set-${attr}]`).forEach((btn) => {
+            btn.addEventListener('click', () => {
+              state.settings[key] = btn.getAttribute(`data-set-${attr}`);
+              saveState(); applyVisualPreferences(); triggerHaptic('light');
+            });
           });
-        });
-        document.querySelectorAll('[data-set-accent]').forEach((btn) => {
-          btn.addEventListener('click', () => {
-            state.settings.accent = btn.getAttribute('data-set-accent');
-            saveState(); applyVisualPreferences(); triggerHaptic('light');
-          });
-        });
-        document.querySelectorAll('[data-set-glass]').forEach((btn) => {
-          btn.addEventListener('click', () => {
-            state.settings.glass = btn.getAttribute('data-set-glass');
-            saveState(); applyVisualPreferences(); triggerHaptic('light');
-          });
-        });
+        }
         $('pref-blur').addEventListener('input', (ev) => {
           state.settings.blur = Math.round(clamp(ev.target.value, 0, 32));
           $('pref-blur-val').textContent = state.settings.blur + 'px';
           if (state.settings.glass === 'on') document.documentElement.style.setProperty('--glass-blur', state.settings.blur + 'px');
           saveState();
         });
-        document.querySelectorAll('[data-set-radius]').forEach((btn) => {
-          btn.addEventListener('click', () => {
-            state.settings.radius = btn.getAttribute('data-set-radius');
-            saveState(); applyVisualPreferences(); triggerHaptic('light');
-          });
-        });
-        document.querySelectorAll('[data-set-text]').forEach((btn) => {
-          btn.addEventListener('click', () => {
-            state.settings.textSize = btn.getAttribute('data-set-text');
-            saveState(); applyVisualPreferences(); triggerHaptic('light');
-          });
-        });
-        document.querySelectorAll('[data-set-font]').forEach((btn) => {
-          btn.addEventListener('click', () => {
-            state.settings.font = btn.getAttribute('data-set-font');
-            saveState(); applyVisualPreferences(); triggerHaptic('light');
-          });
-        });
-        document.querySelectorAll('[data-set-density]').forEach((btn) => {
-          btn.addEventListener('click', () => {
-            state.settings.density = btn.getAttribute('data-set-density');
-            saveState(); applyVisualPreferences(); triggerHaptic('light');
-          });
-        });
-        document.querySelectorAll('[data-set-motion]').forEach((btn) => {
-          btn.addEventListener('click', () => {
-            state.settings.motion = btn.getAttribute('data-set-motion');
-            saveState(); applyVisualPreferences(); triggerHaptic('light');
-          });
-        });
 
-        // Vault data actions
-        $('btn-check-update').addEventListener('click', checkForUpdatesManually);
+        // Vault data actions & OTA Live Patches
+        $('btn-check-update').addEventListener('click', () => checkForUpdatesManually(false));
         $('btn-apply-update').addEventListener('click', () => {
           if (pendingSWWorker) {
             pendingSWWorker.postMessage({ type: 'SKIP_WAITING' });
             navigator.serviceWorker.addEventListener('controllerchange', () => location.reload(), { once: true });
+          } else if (pendingUpdateUrl === '__OTA_NATIVE__' && isNativeAndroid() && window.AndroidBridge && typeof window.AndroidBridge.reloadOtaBundle === 'function') {
+            window.AndroidBridge.reloadOtaBundle();
+          } else if (pendingUpdateUrl === '__RELOAD__') {
+            location.reload();
           } else if (pendingUpdateUrl) {
-            window.open(pendingUpdateUrl, '_blank', 'noopener');
+            window.location.href = pendingUpdateUrl;
           } else {
             $('update-banner').hidden = true;
             showToast(`Actualización aplicada (v${APP_VERSION})`);
@@ -5812,6 +5728,20 @@
         window.__onAppLifecycle = (phase) => {
           if (phase === 'pause' && breath.running) pauseBreathing(false);
         };
+        window.__onOtaStatus = (status, version, silent) => {
+          const desc = $('update-status-desc');
+          if (status === 'ready' && version) {
+            if (desc) desc.textContent = `Parche v${version} listo`;
+            showUpdateBanner(`Parche v${version} descargado · Aplicar`, '__OTA_NATIVE__');
+            if (!silent) showToast(`Parche v${version} listo para aplicar`);
+          } else if (status === 'uptodate') {
+            if (desc) desc.textContent = `Al día (v${APP_VERSION})`;
+            if (!silent) showToast(`Al día (v${APP_VERSION})`);
+          } else if (status === 'error') {
+            if (desc) desc.textContent = `Al día (v${APP_VERSION})`;
+            if (!silent) showToast('Sin conexión para buscar parches');
+          }
+        };
 
         state = loadState();
         applyVisualPreferences();
@@ -5831,6 +5761,7 @@
         window.addEventListener('load', () => {
           positionDockIndicator(activeTab, true);
           if (activeTab === 'graficos' && typeof window.Chart === 'function' && !chartInstances.main) syncAllCharts();
+          setTimeout(() => checkForUpdatesManually(true), 1800);
         }, { once: true });
 
         let deepLinked = false;
@@ -5844,7 +5775,7 @@
           }
         } catch (err) {}
 
-        if (!deepLinked && state.settings.onboardingVersion !== APP_VERSION) {
+        if (!deepLinked && !String(state.settings.onboardingVersion || '').startsWith(ONBOARDING_SERIES)) {
           openWelcome();
         }
       }

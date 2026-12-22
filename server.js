@@ -34,8 +34,11 @@ app.use(
       if (filePath.endsWith(`${path.sep}sw.js`)) {
         res.setHeader('Cache-Control', 'no-cache');
         res.setHeader('Service-Worker-Allowed', '/');
+      } else if (filePath.endsWith(`${path.sep}index.html`) || filePath.endsWith(`${path.sep}patch.json`)) {
+        res.setHeader('Cache-Control', 'no-cache');
       } else if (filePath.endsWith(`${path.sep}manifest.json`)) {
         res.setHeader('Content-Type', 'application/manifest+json; charset=utf-8');
+        res.setHeader('Cache-Control', 'no-cache');
       }
     },
   })
@@ -43,6 +46,7 @@ app.use(
 
 // SPA / navigation fallback for query/path deep links
 app.get('*', (req, res) => {
+  res.setHeader('Cache-Control', 'no-cache');
   res.sendFile(path.join(__dirname, 'index.html'));
 });
 
