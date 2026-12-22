@@ -285,12 +285,14 @@ public class MainActivity extends Activity {
         if (!otaChecking.compareAndSet(false, true)) return;
         new Thread(() -> {
             boolean networkWorked = false;
+            boolean serverResponded = false;
             String activeVer = getActiveVersion();
             try {
                 String cacheBust = "?t=" + System.currentTimeMillis();
                 for (String origin : DEFAULT_OTA_ORIGINS) {
                     try {
                         byte[] patchBytes = fetchHttpsBytes(origin + "/patch.json" + cacheBust);
+                        serverResponded = true;
                         networkWorked = true;
                         JSONObject patch = new JSONObject(new String(patchBytes, StandardCharsets.UTF_8));
                         String remoteVer = patch.optString("version", "").trim();
@@ -345,10 +347,16 @@ public class MainActivity extends Activity {
 
                         notifyOtaStatus("ready", remoteVer, silent);
                         return;
-                    } catch (Throwable ignored) {}
+                    } catch (Throwable err) {
+                        String msg = err.getMessage();
+                        if (msg != null && msg.startsWith("HTTP ")) {
+                            serverResponded = true;
+                        }
+                    }
                 }
 
-                notifyOtaStatus(networkWorked ? "uptodate" : "error", activeVer, silent);
+                String finalStatus = networkWorked ? "uptodate" : (serverResponded ? "no_channel" : "error");
+                notifyOtaStatus(finalStatus, activeVer, silent);
             } finally {
                 otaChecking.set(false);
             }

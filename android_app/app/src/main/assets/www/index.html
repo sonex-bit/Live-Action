@@ -5982,6 +5982,9 @@
           } else if (status === 'uptodate') {
             if (desc) desc.textContent = `Al día (v${APP_VERSION})`;
             if (!silent) showToast(`Al día (v${APP_VERSION})`);
+          } else if (status === 'no_channel') {
+            if (desc) desc.textContent = 'Canal aún no publicado';
+            if (!silent) showToast('Canal de parches aún no publicado (404)');
           } else if (status === 'error') {
             if (desc) desc.textContent = `Al día (v${APP_VERSION})`;
             if (!silent) showToast('Sin conexión para buscar parches');
