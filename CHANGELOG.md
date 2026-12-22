@@ -2,13 +2,37 @@
 
 Seguimos [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y [Semantic Versioning](https://semver.org/lang/es/).
 
-## [Unreleased] — v2.0
-- Verificador in-app conectado a `update.json` con permiso del usuario.
-- Firma Release persistente (keystore en GitHub Secrets).
-- Capturas oficiales en `docs/screenshots/`.
+## [2.3.2] — Filosofía Apple, Dock deslizable fluido y Firma Alfa
+- **Toque Apple HIG:** Superficies Liquid Glass con mayor saturación/esmerilado, bordes finos (`0.5px`), curvas elásticas tipo spring, tipografía del sistema más nítida y espaciado respirable.
+- **Barra inferior con cápsula deslizante fluida:** Nueva cápsula de cristal (`dock-indicator`) que se desliza suavemente al tocar **Hoy**, **Gráficos** o **Tabla** y también sigue el dedo al arrastrar horizontalmente con respuesta háptica sutil.
+- **Personalización ampliada en Ajustes:** Vista previa en vivo arriba del panel **Visual**, iconos agrupados tipo iOS en cada fila y nuevos controles de **Tipografía** (`Sistema` / `Editorial` / `Mono`), **Espaciado** (`Amplio` / `Compacto`) y **Movimiento** (`Fluido` / `Reducido`).
+- **Firma de autor:** Pie minimalista en **Ajustes** con **`Hecho por Alfa`** y el emblema del infinito en negro mate.
+- **Android APK (`versionCode 7`):** Activos web sincronizados y puente nativo actualizado a `2.3.2`.
+
+## [2.3.1] — Pulido total, Offline real y Simulador en vivo
+- **Simulador en vivo:** La curva *Energía vs. Cortisol* y los controles del simulador ahora viven juntos en el mismo panel para ver cada cambio al instante.
+- **Gráficas 100% offline desde el primer arranque:** `Chart.js v4.4.7` (`chart.umd.min.js`) incluido localmente en el proyecto y en el APK.
+- **Primera experiencia guiada y lectura diaria:** Botones rápidos (`Primer registro` / `Ver ejemplo (5d)`) cuando no hay datos, estados vacíos claros en gráficas/tabla y consejo contextual bajo el porcentaje diario.
+- **Respiración 4-6 mejorada:** Pantalla siempre encendida durante la sesión (`Wake Lock` + `setKeepScreenOn` nativo Android) y vibración diferenciada en cada cambio de *Inhala* a *Exhala*.
+- **Notificaciones Android precisas:** `ReminderReceiver` abre directamente el slide de **Respirar 4-6** o **Registro diario** según el aviso.
+- **Consistencia y compartible:** Umbral de fatiga unificado (`< 48%`), calibración real con edad y peso, resumen semanal compartible (`Resumen 7d`), corrección de referencia residual al abrir Ajustes y `README.md` actualizado.
+
+## [2.3.0] — 100% Local y Privado (Sin cuentas)
+- **Sin cuentas ni nube obligatoria:** Se eliminó el registro e inicio de sesión con Google/Firebase para simplificar el uso inmediato y garantizar privacidad 100% local offline-first.
+- **Bóveda directa en 3 paneles:** Ajustes reorganizados en `Visual`, `Sueño y Avisos` y `Bóveda` con respaldo rápido en JSON/CSV y compartir nativo (`Android Share Sheet` / `Web Share`).
+- **Android APK (`versionCode 5`):** Atajo `Bóveda` actualizado al nuevo índice y puente nativo optimizado sin configuraciones externas.
+
+## [2.2.0] — Swipe-First, Liquid Glass Vivo y Apple PWA
+- **Navegación horizontal sólida (sin scroll largo):** En **Hoy**, **Gráficos** y **Bóveda de Ajustes**, desliza lateralmente entre tarjetas/paneles (`Resumen`, `Registro`, `Respirar 4-6`, `Hábitos`, `Gráficos`, `Simulador`) con transiciones fluidas y sincronización automática con los chips superiores.
+- **Liquid Glass vivo y personalización completa:** Nuevo dock inferior con brillo especular animado y halo adaptable al acento elegido; **3 temas** (`Black OLED`, `Crepuscular`, `Normal`) y **5 colores de acento** (`Esmeralda`, `Cian`, `Ámbar`, `Violeta`, `Mono`), además de modo `OLED Plano` de ultra bajo consumo.
+- **Iconografía minimalista renovada:** Iconos vectoriales uniformes en toda la interfaz, barra inferior y launcher adaptativo + `apple-touch-icon.png` (180x180) para iPhone/iPad.
+- **Bóveda de Ajustes simplificada y perfil calibrable:** Edad, peso y metas editables de forma intuitiva, compartir respaldos con el menú nativo (`Android Share Sheet` / `Web Share`), atajos del ícono en Android (`shortcuts.xml`) y pausa automática en segundo plano para máxima duración de batería.
+
+## [2.1.0] — APK Premium y Notificaciones Nativas
+- Permiso `POST_NOTIFICATIONS` (Android 13+), canales dedicados, programación persistente con `AlarmManager`/`BootReceiver`, Adaptive Icons y puente háptico.
+
+## [2.0.0] — Liquid Glass OLED
+- Rediseño Liquid Glass OLED (`Black` / `Normal`), dock flotante, mini-barra continua de respiración y verificador in-app con `update.json`.
 
 ## [1.0.0] — Portada y Releases directos
-- CI/CD `.github/workflows/build_apk.yml` con QA, firma opcional, `.sha256` y `update.json`.
-- Publicación directa del APK en **GitHub Releases** (sin ZIP).
-- Portada `README.md`, `docs/ACTUALIZACIONES.md` y plantillas de Issues/PR.
-- Base Fases 1–6: B&N OLED, Chart.js v4.4.7 mono, optimización de batería y PWA (`live-action-v1.0.0`).
+- CI/CD `.github/workflows/build_apk.yml`, B&N OLED y PWA (`live-action-v1.0.0`).

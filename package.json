@@ -1,0 +1,16 @@
+{
+  "name": "live-action",
+  "version": "2.3.2",
+  "private": true,
+  "type": "module",
+  "description": "Live Action v2.3.2 — Recuperación mental, sueño, energía y cortisol (Apple Liquid Glass · Android APK + Apple PWA · 100% local offline-first).",
+  "scripts": {
+    "dev": "node server.js",
+    "start": "node server.js",
+    "build": "node --check server.js",
+    "lint": "node --check server.js"
+  },
+  "dependencies": {
+    "express": "^4.21.2"
+  }
+}

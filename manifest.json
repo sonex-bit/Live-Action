@@ -1,7 +1,7 @@
 {
   "name": "Live Action",
   "short_name": "Live Action",
-  "description": "Recuperación mental, sueño, energía y cortisol con estética Liquid Glass OLED y operación offline-first.",
+  "description": "Recuperación mental, sueño, energía y cortisol con Liquid Glass vivo y operación 100% local offline-first.",
   "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",
@@ -34,6 +34,12 @@
       "purpose": "maskable"
     },
     {
+      "src": "./apple-touch-icon.png",
+      "sizes": "180x180",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
       "src": "./icon.svg",
       "sizes": "any",
       "type": "image/svg+xml",
@@ -53,6 +59,17 @@
       ]
     },
     {
+      "name": "Registro rápido",
+      "short_name": "Registrar",
+      "url": "./index.html?tab=hoy&slide=1",
+      "icons": [
+        {
+          "src": "./icon-192.png",
+          "sizes": "192x192"
+        }
+      ]
+    },
+    {
       "name": "Gráficos",
       "short_name": "Gráficos",
       "url": "./index.html?tab=graficos",
@@ -64,19 +81,8 @@
       ]
     },
     {
-      "name": "Tabla",
-      "short_name": "Tabla",
-      "url": "./index.html?tab=tabla",
-      "icons": [
-        {
-          "src": "./icon-192.png",
-          "sizes": "192x192"
-        }
-      ]
-    },
-    {
-      "name": "Ajustes",
-      "short_name": "Ajustes",
+      "name": "Bóveda y Ajustes",
+      "short_name": "Bóveda",
       "url": "./index.html?tab=ajustes",
       "icons": [
         {

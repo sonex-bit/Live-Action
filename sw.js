@@ -1,17 +1,17 @@
-/* Live Action v2.0 — Service Worker (Offline-First + Controlled Updates) */
-const CACHE_NAME = 'live-action-v2.0.0';
+/* Live Action v2.3.2 — Service Worker (100% Offline-First) */
+const CACHE_NAME = 'live-action-v2.3.2';
 const CORE_ASSETS = [
   './',
   './index.html',
+  './chart.umd.min.js',
   './manifest.json',
   './icon.svg',
   './icon-192.png',
   './icon-512.png',
-  './icon-maskable-512.png'
+  './icon-maskable-512.png',
+  './apple-touch-icon.png'
 ];
-const OPTIONAL_CDN_ASSETS = [
-  'https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js'
-];
+const OPTIONAL_CDN_ASSETS = [];
 
 self.addEventListener('install', (event) => {
   event.waitUntil(
@@ -49,8 +49,27 @@ self.addEventListener('message', (event) => {
   if (event.data.type === 'SKIP_WAITING') {
     self.skipWaiting();
   } else if (event.data.type === 'GET_VERSION' && event.ports && event.ports[0]) {
-    event.ports[0].postMessage({ cacheName: CACHE_NAME, version: '2.0.0' });
+    event.ports[0].postMessage({ cacheName: CACHE_NAME, version: '2.3.2' });
   }
+});
+
+self.addEventListener('notificationclick', (event) => {
+  event.notification.close();
+  const targetTab = (event.notification.data && event.notification.data.tab) || 'hoy';
+  event.waitUntil(
+    self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then((clients) => {
+      for (const client of clients) {
+        if ('focus' in client) {
+          client.postMessage({ type: 'OPEN_TAB', tab: targetTab });
+          return client.focus();
+        }
+      }
+      if (self.clients.openWindow) {
+        return self.clients.openWindow(`./index.html?tab=${encodeURIComponent(targetTab)}`);
+      }
+      return null;
+    })
+  );
 });
 
 self.addEventListener('fetch', (event) => {

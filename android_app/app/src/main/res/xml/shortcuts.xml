@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="utf-8"?>
+<shortcuts xmlns:android="http://schemas.android.com/apk/res/android">
+    <shortcut
+        android:shortcutId="shortcut_registrar"
+        android:enabled="true"
+        android:icon="@drawable/ic_stat_liveaction"
+        android:shortcutShortLabel="@string/shortcut_registrar_short"
+        android:shortcutLongLabel="@string/shortcut_registrar_long">
+        <intent
+            android:action="android.intent.action.VIEW"
+            android:targetPackage="com.liveaction.tracker"
+            android:targetClass="com.liveaction.tracker.MainActivity">
+            <extra android:name="target_tab" android:value="hoy" />
+            <extra android:name="target_slide" android:value="1" />
+        </intent>
+    </shortcut>
+
+    <shortcut
+        android:shortcutId="shortcut_graficos"
+        android:enabled="true"
+        android:icon="@drawable/ic_stat_liveaction"
+        android:shortcutShortLabel="@string/shortcut_graficos_short"
+        android:shortcutLongLabel="@string/shortcut_graficos_long">
+        <intent
+            android:action="android.intent.action.VIEW"
+            android:targetPackage="com.liveaction.tracker"
+            android:targetClass="com.liveaction.tracker.MainActivity">
+            <extra android:name="target_tab" android:value="graficos" />
+            <extra android:name="target_slide" android:value="0" />
+        </intent>
+    </shortcut>
+
+    <shortcut
+        android:shortcutId="shortcut_boveda"
+        android:enabled="true"
+        android:icon="@drawable/ic_stat_liveaction"
+        android:shortcutShortLabel="@string/shortcut_boveda_short"
+        android:shortcutLongLabel="@string/shortcut_boveda_long">
+        <intent
+            android:action="android.intent.action.VIEW"
+            android:targetPackage="com.liveaction.tracker"
+            android:targetClass="com.liveaction.tracker.MainActivity">
+            <extra android:name="target_tab" android:value="ajustes" />
+            <extra android:name="target_slide" android:value="2" />
+        </intent>
+    </shortcut>
+</shortcuts>

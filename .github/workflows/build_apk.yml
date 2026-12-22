@@ -57,7 +57,7 @@ jobs:
               SHOULD_BUILD="false"
             elif [ -n "$BEFORE_SHA" ] && [ "$BEFORE_SHA" != "0000000000000000000000000000000000000000" ] && git cat-file -e "${BEFORE_SHA}^{commit}" 2>/dev/null; then
               CHANGED=$(git diff --name-only "$BEFORE_SHA" "$HEAD_SHA" || true)
-              if [ -n "$CHANGED" ] && ! printf '%s\n' "$CHANGED" | grep -qE '^(index\.html|Live-Action-1\.0\.html|manifest\.json|sw\.js|icon.*\.png|icon\.svg|android_app/|\.github/workflows/build_apk\.yml$)'; then
+              if [ -n "$CHANGED" ] && ! printf '%s\n' "$CHANGED" | grep -qE '^(index\.html|chart\.umd\.min\.js|Live-Action-1\.0\.html|manifest\.json|sw\.js|icon.*\.png|apple-touch-icon\.png|icon\.svg|android_app/|\.github/workflows/build_apk\.yml$)'; then
                 SHOULD_BUILD="false"
               fi
             fi
@@ -162,7 +162,7 @@ jobs:
         run: |
           DEST="android_app/app/src/main/assets/www"
           mkdir -p "$DEST"
-          for f in index.html manifest.json sw.js icon.svg icon-192.png icon-512.png icon-maskable-512.png icon-512-maskable.png; do
+          for f in index.html chart.umd.min.js manifest.json sw.js icon.svg icon-192.png icon-512.png icon-maskable-512.png icon-512-maskable.png apple-touch-icon.png; do
             if [ -f "$f" ]; then cp -f "$f" "$DEST/$f"; fi
           done
 

@@ -1,12 +1,31 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
-  <rect width="512" height="512" rx="116" fill="#000000"/>
-  <rect x="20" y="20" width="472" height="472" rx="100" fill="none" stroke="#FFFFFF" stroke-opacity="0.16" stroke-width="4"/>
+  <defs>
+    <radialGradient id="laBgGlow" cx="28%" cy="22%" r="78%">
+      <stop offset="0%" stop-color="#10B981" stop-opacity="0.28"/>
+      <stop offset="50%" stop-color="#38BDF8" stop-opacity="0.10"/>
+      <stop offset="100%" stop-color="#000000" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="laGlassRim" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.34"/>
+      <stop offset="50%" stop-color="#FFFFFF" stop-opacity="0.06"/>
+      <stop offset="100%" stop-color="#38BDF8" stop-opacity="0.18"/>
+    </linearGradient>
+    <linearGradient id="laArc" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#6EE7B7"/>
+      <stop offset="55%" stop-color="#34D399"/>
+      <stop offset="100%" stop-color="#38BDF8"/>
+    </linearGradient>
+  </defs>
+  <rect width="512" height="512" rx="118" fill="#020304"/>
+  <rect width="512" height="512" rx="118" fill="url(#laBgGlow)"/>
+  <rect x="18" y="18" width="476" height="476" rx="102" fill="none" stroke="url(#laGlassRim)" stroke-width="4"/>
   <!-- Outer calm breath ring -->
-  <circle cx="256" cy="256" r="146" fill="none" stroke="#FFFFFF" stroke-opacity="0.16" stroke-width="14"/>
-  <!-- Active energy/breath arc -->
-  <path d="M 256 110 A 146 146 0 1 1 124 318" fill="none" stroke="#34D399" stroke-width="14" stroke-linecap="round"/>
-  <!-- Minimalist pulse / recovery wave -->
-  <polyline points="154,264 202,264 226,204 260,316 290,234 314,264 358,264" fill="none" stroke="#F5F7FA" stroke-width="16" stroke-linecap="round" stroke-linejoin="round"/>
-  <!-- Subtle cortisol equilibrium dot -->
-  <circle cx="358" cy="264" r="9" fill="#38BDF8"/>
+  <circle cx="256" cy="256" r="144" fill="none" stroke="#FFFFFF" stroke-opacity="0.12" stroke-width="14"/>
+  <!-- Active energy/breath gradient arc -->
+  <path d="M 256 112 A 144 144 0 1 1 124 314" fill="none" stroke="url(#laArc)" stroke-width="16" stroke-linecap="round"/>
+  <!-- Sleek minimalist pulse wave -->
+  <polyline points="154,262 198,262 224,200 256,314 288,232 312,262 356,262" fill="none" stroke="#F8FAFC" stroke-width="18" stroke-linecap="round" stroke-linejoin="round"/>
+  <!-- Equilibrium cyan node -->
+  <circle cx="356" cy="262" r="13" fill="#38BDF8"/>
+  <circle cx="356" cy="262" r="5" fill="#F0F9FF"/>
 </svg>

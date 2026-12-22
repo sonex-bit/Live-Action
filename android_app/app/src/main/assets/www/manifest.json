@@ -1,14 +1,19 @@
 {
   "name": "Live Action",
   "short_name": "Live Action",
-  "description": "Tracker minimalista B&N OLED de recuperación mental, sueño y cortisol.",
-  "lang": "es",
+  "description": "Recuperación mental, sueño, energía y cortisol con Liquid Glass vivo y operación 100% local offline-first.",
   "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",
   "orientation": "portrait-primary",
   "background_color": "#000000",
   "theme_color": "#000000",
+  "lang": "es",
+  "categories": [
+    "health",
+    "lifestyle",
+    "productivity"
+  ],
   "icons": [
     {
       "src": "./icon-192.png",
@@ -27,28 +32,64 @@
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "maskable"
+    },
+    {
+      "src": "./apple-touch-icon.png",
+      "sizes": "180x180",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
     }
   ],
   "shortcuts": [
     {
       "name": "Hoy",
       "short_name": "Hoy",
-      "url": "./index.html?tab=hoy"
+      "url": "./index.html?tab=hoy",
+      "icons": [
+        {
+          "src": "./icon-192.png",
+          "sizes": "192x192"
+        }
+      ]
+    },
+    {
+      "name": "Registro rápido",
+      "short_name": "Registrar",
+      "url": "./index.html?tab=hoy&slide=1",
+      "icons": [
+        {
+          "src": "./icon-192.png",
+          "sizes": "192x192"
+        }
+      ]
     },
     {
       "name": "Gráficos",
       "short_name": "Gráficos",
-      "url": "./index.html?tab=graficos"
+      "url": "./index.html?tab=graficos",
+      "icons": [
+        {
+          "src": "./icon-192.png",
+          "sizes": "192x192"
+        }
+      ]
     },
     {
-      "name": "Tabla",
-      "short_name": "Tabla",
-      "url": "./index.html?tab=tabla"
-    },
-    {
-      "name": "Metas",
-      "short_name": "Metas",
-      "url": "./index.html?tab=metas"
+      "name": "Bóveda y Ajustes",
+      "short_name": "Bóveda",
+      "url": "./index.html?tab=ajustes",
+      "icons": [
+        {
+          "src": "./icon-192.png",
+          "sizes": "192x192"
+        }
+      ]
     }
   ]
 }
