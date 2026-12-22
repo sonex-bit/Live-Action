@@ -4897,6 +4897,7 @@
         registerServiceWorker();
 
         window.addEventListener('load', () => {
+          positionDockIndicator(activeTab, true);
           if (activeTab === 'graficos' && typeof window.Chart === 'function' && !chartInstances.main) syncAllCharts();
         }, { once: true });
 

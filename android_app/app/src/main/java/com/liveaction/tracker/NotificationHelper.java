@@ -179,8 +179,10 @@ public final class NotificationHelper {
             } else {
                 am.set(AlarmManager.RTC_WAKEUP, triggerAtMillis, pi);
             }
-        } catch (SecurityException ignored) {
-            am.set(AlarmManager.RTC_WAKEUP, triggerAtMillis, pi);
+        } catch (Throwable ignored) {
+            try {
+                am.set(AlarmManager.RTC_WAKEUP, triggerAtMillis, pi);
+            } catch (Throwable ignoredInner) {}
         }
     }
 

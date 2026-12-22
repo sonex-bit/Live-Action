@@ -17,7 +17,9 @@ import android.view.View;
 import android.view.Window;
 import android.view.WindowInsetsController;
 import android.webkit.JavascriptInterface;
+import android.webkit.RenderProcessGoneDetail;
 import android.webkit.WebChromeClient;
+import android.webkit.WebResourceError;
 import android.webkit.WebResourceRequest;
 import android.webkit.WebSettings;
 import android.webkit.WebView;
@@ -31,16 +33,17 @@ public class MainActivity extends Activity {
     private WebView webView;
     private String pendingTabFromIntent = null;
     private Integer pendingSlideFromIntent = null;
+    private boolean loadFallbackTried = false;
 
     @SuppressLint("SetJavaScriptEnabled")
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
 
-        NotificationHelper.ensureChannels(this);
-        NotificationHelper.rescheduleAllFromPrefs(this);
-
-        applySystemBars("#000000", false);
+        try {
+            NotificationHelper.ensureChannels(this);
+            NotificationHelper.rescheduleAllFromPrefs(this);
+        } catch (Throwable ignored) {}
 
         webView = new WebView(this);
         webView.setBackgroundColor(Color.BLACK);
@@ -86,10 +89,30 @@ public class MainActivity extends Activity {
                     pendingSlideFromIntent = null;
                 }
             }
+
+            @Override
+            public void onReceivedError(WebView view, WebResourceRequest request, WebResourceError error) {
+                super.onReceivedError(view, request, error);
+                if (request != null && request.isForMainFrame() && !loadFallbackTried) {
+                    loadFallbackTried = true;
+                    view.post(() -> view.loadUrl(BASE_URL));
+                }
+            }
+
+            @Override
+            public boolean onRenderProcessGone(WebView view, RenderProcessGoneDetail detail) {
+                if (view != null) {
+                    try { view.destroy(); } catch (Throwable ignored) {}
+                }
+                webView = null;
+                recreate();
+                return true;
+            }
         });
         webView.setWebChromeClient(new WebChromeClient());
 
         setContentView(webView);
+        applySystemBars("#000000", false);
 
         String startUrl = BASE_URL;
         String tabExtra = extractTabExtra(getIntent());
@@ -158,30 +181,34 @@ public class MainActivity extends Activity {
             color = Color.parseColor(hexColor);
         } catch (Exception ignored) {}
 
-        Window window = getWindow();
-        window.setStatusBarColor(color);
-        window.setNavigationBarColor(color);
+        try {
+            Window window = getWindow();
+            if (window == null) return;
+            window.setStatusBarColor(color);
+            window.setNavigationBarColor(color);
 
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
-            WindowInsetsController controller = window.getInsetsController();
-            if (controller != null) {
-                int mask = WindowInsetsController.APPEARANCE_LIGHT_STATUS_BARS
-                        | WindowInsetsController.APPEARANCE_LIGHT_NAVIGATION_BARS;
-                controller.setSystemBarsAppearance(isLight ? mask : 0, mask);
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+                WindowInsetsController controller = window.getInsetsController();
+                if (controller != null) {
+                    int mask = WindowInsetsController.APPEARANCE_LIGHT_STATUS_BARS
+                            | WindowInsetsController.APPEARANCE_LIGHT_NAVIGATION_BARS;
+                    controller.setSystemBarsAppearance(isLight ? mask : 0, mask);
+                }
+            } else {
+                View decor = window.getDecorView();
+                if (decor == null) return;
+                int flags = decor.getSystemUiVisibility();
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
+                    if (isLight) flags |= View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR;
+                    else flags &= ~View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR;
+                }
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+                    if (isLight) flags |= View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR;
+                    else flags &= ~View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR;
+                }
+                decor.setSystemUiVisibility(flags);
             }
-        } else {
-            View decor = window.getDecorView();
-            int flags = decor.getSystemUiVisibility();
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
-                if (isLight) flags |= View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR;
-                else flags &= ~View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR;
-            }
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-                if (isLight) flags |= View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR;
-                else flags &= ~View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR;
-            }
-            decor.setSystemUiVisibility(flags);
-        }
+        } catch (Throwable ignored) {}
     }
 
     private String resolvePermissionState() {
@@ -232,8 +259,10 @@ public class MainActivity extends Activity {
     @Override
     protected void onPause() {
         if (webView != null) {
-            webView.evaluateJavascript("if (typeof window.__onAppLifecycle === 'function') { window.__onAppLifecycle('pause'); }", null);
-            webView.onPause();
+            try {
+                webView.evaluateJavascript("if (typeof window.__onAppLifecycle === 'function') { window.__onAppLifecycle('pause'); }", null);
+                webView.onPause();
+            } catch (Throwable ignored) {}
         }
         super.onPause();
     }
@@ -242,8 +271,10 @@ public class MainActivity extends Activity {
     protected void onResume() {
         super.onResume();
         if (webView != null) {
-            webView.onResume();
-            webView.evaluateJavascript("if (typeof window.__onAppLifecycle === 'function') { window.__onAppLifecycle('resume'); }", null);
+            try {
+                webView.onResume();
+                webView.evaluateJavascript("if (typeof window.__onAppLifecycle === 'function') { window.__onAppLifecycle('resume'); }", null);
+            } catch (Throwable ignored) {}
         }
     }
 
