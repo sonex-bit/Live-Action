@@ -2,6 +2,13 @@
 
 Seguimos [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y [Semantic Versioning](https://semver.org/lang/es/).
 
+## [2.4.2] — Carpetas magnéticas, Bienvenida personalizable y Flash sutil
+- **Bienvenida tipo iPhone con personalización:** Nuevo paso **Tu estilo** dentro de la guía inicial para elegir tema, acento y cristal con vista previa en vivo, conservando perfil, demo de 3 pestañas y avisos, con entrada más fluida.
+- **Lógica magnética en carpetas y tarjetas:** Cuando hay tarjetas apiladas arriba o abajo (como *Hábitos* y *Nota mental*), al arrastrar se atraen, se redistribuyen con animación FLIP a 60 fps y guardan su orden; si no hay elementos arriba ni abajo, regresan suavemente a su lugar con rebote elástico.
+- **Flash sutil en el logotipo:** Destello especular breve en el emblema al cambiar entre temas *Black*, *Noche* y *Claro*.
+- **Detalle navideño temporal:** Pequeño pompón rojo y verde sobre la cabecera hasta el 23 de diciembre a las 13:00 (hora local), ocultándose automáticamente después.
+- **Optimización extrema a 60 fps:** Arrastre de la barra inferior en `requestAnimationFrame` sin recalcular geometría por evento, cacheo de indicadores de deslizamiento, `content-visibility: auto` en el historial y limpieza de estilos sin uso.
+
 ## [2.4.1] — Fluidez total, iconos sin parpadeo y Parches OTA directos
 - **Cero parpadeo en iconos (`flick` resuelto):** Eliminadas las capas con composición `xor` sobre `backdrop-filter`, animaciones de opacidad/escala en pestañas activas y filtros de desenfoque infinitos que forzaban repintado de SVG en WebView; todos los iconos permanecen estables en capa GPU dedicada.
 - **Arrastre y desplazamiento más fluidos:** Movimiento de ventanas Liquid Glass agrupado por `requestAnimationFrame`, aislamiento de cálculo de layout por tarjeta (`contain: layout style`) y limpieza de bucles repetidos en preferencias visuales.

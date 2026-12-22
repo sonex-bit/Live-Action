@@ -5,13 +5,13 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <meta name="color-scheme" content="dark light">
   <meta name="theme-color" id="meta-theme-color" content="#000000">
-  <meta name="description" content="Live Action v2.4.1 — Recuperación mental, sueño, energía y cortisol con ventanas Liquid Glass fluidas, iconos estables y parches OTA directos.">
+  <meta name="description" content="Live Action v2.4.2 — Recuperación mental, sueño, energía y cortisol con carpetas magnéticas Liquid Glass, bienvenida personalizable y parches OTA directos.">
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="apple-mobile-web-app-title" content="Live Action">
   <meta name="format-detection" content="telephone=no">
-  <title>Live Action · v2.4.1</title>
+  <title>Live Action · v2.4.2</title>
 
   <link rel="manifest" href="./manifest.json">
   <link rel="icon" type="image/svg+xml" href="./icon.svg">
@@ -29,7 +29,7 @@
 
   <style>
     /* =====================================================================
-       LIVE ACTION v2.4.1 — FLUIDEZ 120Hz, ICONOS SIN FLICK & OTA DIRECTO
+       LIVE ACTION v2.4.2 — FLUIDEZ 60FPS, CARPETAS MAGNÉTICAS & OTA DIRECTO
        ===================================================================== */
     :root,
     html[data-theme="black"] {
@@ -465,6 +465,8 @@
     }
 
     .brand-dot {
+      position: relative;
+      overflow: hidden;
       width: 30px;
       height: 30px;
       border-radius: 50%;
@@ -474,6 +476,46 @@
       place-items: center;
       flex-shrink: 0;
       box-shadow: 0 0 12px var(--accent-primary-soft);
+      transform: translateZ(0);
+    }
+    .brand-dot::after,
+    .ob-app-mark::after {
+      content: "";
+      position: absolute;
+      inset: -25%;
+      pointer-events: none;
+      opacity: 0;
+      background: linear-gradient(105deg, transparent 28%, rgba(255, 255, 255, 0.62) 50%, transparent 72%);
+      transform: translate3d(-140%, 0, 0) skewX(-20deg);
+    }
+    .brand-dot.is-theme-flash::after,
+    .ob-app-mark.is-theme-flash::after {
+      animation: logoFlashSweep 0.54s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+    .brand-dot.is-theme-flash,
+    .ob-app-mark.is-theme-flash {
+      box-shadow: 0 0 18px rgba(255, 255, 255, 0.34), 0 0 14px var(--accent-primary-soft);
+    }
+    @keyframes logoFlashSweep {
+      0%   { opacity: 0; transform: translate3d(-135%, 0, 0) skewX(-20deg); }
+      28%  { opacity: 0.92; }
+      100% { opacity: 0; transform: translate3d(145%, 0, 0) skewX(-20deg); }
+    }
+
+    .brand-pill {
+      position: relative;
+      overflow: visible;
+    }
+    .xmas-pompom {
+      position: absolute;
+      top: -6px;
+      left: -5px;
+      width: 22px;
+      height: 22px;
+      pointer-events: none;
+      z-index: 5;
+      filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.35));
+      transform: translateZ(0) rotate(-8deg);
     }
 
     .brand-copy {
@@ -813,12 +855,6 @@
       font-weight: 700;
       line-height: 1;
       letter-spacing: -0.04em;
-    }
-    .hero-meta-pills {
-      display: flex;
-      flex-wrap: wrap;
-      justify-content: flex-end;
-      gap: 6px;
     }
     .progress-track {
       width: 100%;
@@ -1241,6 +1277,8 @@
       display: flex;
       flex-direction: column;
       gap: 8px;
+      content-visibility: auto;
+      contain-intrinsic-size: auto 134px;
     }
     .record-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
     .record-date-wrap { display: flex; align-items: center; gap: 8px; min-width: 0; }
@@ -1677,25 +1715,6 @@
     }
     .is-win-dragging .win-grab { cursor: grabbing; }
 
-    .win-redock {
-      position: absolute;
-      top: 10px;
-      right: 12px;
-      width: 28px;
-      height: 28px;
-      border-radius: 50%;
-      background: var(--glass-bg-active);
-      border: 0.5px solid var(--glass-border);
-      color: var(--text);
-      display: none;
-      align-items: center;
-      justify-content: center;
-      z-index: 6;
-      transition: transform 0.14s var(--spring), background-color 0.16s ease;
-    }
-    .win-redock:active { transform: scale(0.9); }
-    .is-win-floating > .win-redock { display: inline-flex; }
-
     .win-slot {
       width: 100%;
       border-radius: var(--radius-card);
@@ -1703,12 +1722,21 @@
       background: rgba(255, 255, 255, 0.015);
       pointer-events: none;
       flex-shrink: 0;
+      transition: border-color 0.18s ease, background-color 0.18s ease;
+    }
+    .win-slot.is-attracted {
+      border-color: var(--accent-primary);
+      background: var(--accent-primary-soft);
+    }
+    .card.glass.is-flip-anim {
+      transition: transform 0.26s var(--spring);
+      will-change: transform;
     }
 
     .is-win-floating {
       z-index: 62 !important;
       margin: 0 !important;
-      transition: transform 0.34s var(--spring), box-shadow 0.24s ease, border-color 0.22s ease;
+      transition: transform 0.28s var(--spring), box-shadow 0.22s ease, border-color 0.2s ease;
     }
     .is-win-dragging {
       z-index: 68 !important;
@@ -1756,12 +1784,20 @@
     .welcome-card {
       width: 100%;
       max-width: 430px;
-      border-radius: 30px;
+      border-radius: 32px;
       padding: 18px 18px 16px;
       display: flex;
       flex-direction: column;
       gap: 14px;
       margin: auto;
+      box-shadow: 0 28px 64px rgba(0, 0, 0, 0.56), inset 0 1px 0 rgba(255, 255, 255, 0.24);
+    }
+    .welcome-overlay:not([hidden]) .welcome-card {
+      animation: iosSheetEnter 0.32s var(--spring);
+    }
+    @keyframes iosSheetEnter {
+      from { transform: translate3d(0, 18px, 0) scale(0.96); }
+      to   { transform: translate3d(0, 0, 0) scale(1); }
     }
 
     .welcome-top {
@@ -1780,7 +1816,7 @@
       height: 7px;
       border-radius: 999px;
       background: var(--track-bg);
-      transition: width 0.22s var(--spring), background-color 0.16s ease;
+      transition: width 0.24s var(--spring), background-color 0.16s ease;
     }
     .ob-dot.active {
       width: 22px;
@@ -1806,6 +1842,11 @@
     }
     .ob-step.active {
       display: flex;
+      animation: obStepSlide 0.24s var(--spring);
+    }
+    @keyframes obStepSlide {
+      from { transform: translate3d(0, 8px, 0); }
+      to   { transform: translate3d(0, 0, 0); }
     }
 
     .ob-hero-head {
@@ -1817,14 +1858,17 @@
       padding: 4px 4px 2px;
     }
     .ob-app-mark {
-      width: 58px;
-      height: 58px;
-      border-radius: 18px;
+      position: relative;
+      overflow: hidden;
+      width: 62px;
+      height: 62px;
+      border-radius: 19px;
       background: #040608;
-      border: 1px solid rgba(255, 255, 255, 0.18);
+      border: 1px solid rgba(255, 255, 255, 0.20);
       display: grid;
       place-items: center;
-      box-shadow: 0 10px 26px var(--dock-aura);
+      box-shadow: 0 12px 30px var(--dock-aura), inset 0 1px 0 rgba(255, 255, 255, 0.22);
+      transform: translateZ(0);
     }
     .ob-title {
       font-size: 1.48rem;
@@ -2002,7 +2046,17 @@
   <!-- SPLIT FLOATING HEADER -->
   <header class="floating-header">
     <div class="header-pill brand-pill glass-strong">
-      <span class="brand-dot" aria-hidden="true">
+      <span class="xmas-pompom" id="xmas-pompom" hidden aria-hidden="true">
+        <svg viewBox="0 0 24 24" width="22" height="22" fill="none">
+          <path d="M12 12 C8 8, 5 10, 6.5 14 C8 12.8, 10 12.8, 12 12 Z" fill="#15803D"/>
+          <path d="M12 12 C16 7.5, 19.5 9.5, 18 13.5 C16.2 12.5, 14 12.5, 12 12 Z" fill="#16A34A"/>
+          <circle cx="9.2" cy="11.2" r="4.8" fill="#DC2626"/>
+          <circle cx="14.5" cy="11.8" r="4.2" fill="#22C55E"/>
+          <circle cx="11.8" cy="8.2" r="3.8" fill="#EF4444"/>
+          <circle cx="10.4" cy="7.2" r="1.2" fill="#FCA5A5" fill-opacity="0.85"/>
+        </svg>
+      </span>
+      <span class="brand-dot" id="brand-dot" aria-hidden="true">
         <svg viewBox="0 0 24 24" width="17" height="17" fill="none">
           <circle cx="12" cy="12" r="8.5" stroke="#FFFFFF" stroke-opacity="0.2" stroke-width="1.8"/>
           <path d="M12 3.5 A8.5 8.5 0 1 1 4.1 15.2" stroke="#34D399" stroke-width="2" stroke-linecap="round"/>
@@ -2012,7 +2066,7 @@
       </span>
       <div class="brand-copy">
         <span class="brand-title">Live Action</span>
-        <span class="brand-sub">v2.4.1</span>
+        <span class="brand-sub">v2.4.2</span>
       </div>
     </div>
 
@@ -2281,7 +2335,7 @@
         </div>
 
         <!-- SLIDE 3: HÁBITOS & DESCARGA MENTAL -->
-        <div class="deck-slide">
+        <div class="deck-slide" data-win-stack="hoy-habits">
           <article class="card glass" id="habits-card">
             <div class="win-grab" title="Arrastra para mover · Doble toque para centrar"><span></span></div>
             <div class="card-header">
@@ -2879,7 +2933,7 @@
                 </span>
                 <div>
                   <h2 class="card-title">Bóveda</h2>
-                  <p class="card-subtitle"><span class="num" id="app-version-label">v2.4.1</span> · Respaldos</p>
+                  <p class="card-subtitle"><span class="num" id="app-version-label">v2.4.2</span> · Respaldos</p>
                 </div>
               </div>
             </div>
@@ -2918,13 +2972,13 @@
             <details class="diag-details" id="diag-details" style="margin-top:6px;">
               <summary>
                 <span>Sistema y pruebas</span>
-                <span class="micro-pill num" id="diag-sw-pill">v2.4.1</span>
+                <span class="micro-pill num" id="diag-sw-pill">v2.4.2</span>
               </summary>
               <div class="diag-body">
                 <div class="diag-grid">
                   <div class="diag-kv"><span class="diag-k">Registros</span><span class="diag-v" id="diag-count">0</span></div>
                   <div class="diag-kv"><span class="diag-k">Entorno</span><span class="diag-v" id="diag-sw-state">Verificando</span></div>
-                  <div class="diag-kv"><span class="diag-k">Caché</span><span class="diag-v" id="diag-cache">live-action-v2.4.1</span></div>
+                  <div class="diag-kv"><span class="diag-k">Caché</span><span class="diag-v" id="diag-cache">live-action-v2.4.2</span></div>
                   <div class="diag-kv"><span class="diag-k">Espacio</span><span class="diag-v" id="diag-storage">0 KB</span></div>
                 </div>
                 <div class="btn-row-2" style="margin-top:2px;">
@@ -3011,13 +3065,14 @@
     </button>
   </nav>
 
-  <!-- APPLE-STYLE WELCOME ONBOARDING (v2.4.0) -->
+  <!-- APPLE-STYLE WELCOME ONBOARDING (v2.4.2) -->
   <div class="welcome-overlay" id="welcome-overlay" hidden role="dialog" aria-modal="true" aria-labelledby="ob-title-0">
     <div class="welcome-card glass-strong" id="welcome-card">
       <div class="win-grab" data-win-drag="welcome-card" title="Arrastra para mover"><span></span></div>
       <div class="welcome-top">
         <div class="ob-dots" id="ob-dots" aria-hidden="true">
           <span class="ob-dot active"></span>
+          <span class="ob-dot"></span>
           <span class="ob-dot"></span>
           <span class="ob-dot"></span>
           <span class="ob-dot"></span>
@@ -3028,7 +3083,7 @@
       <!-- PASO 0: BIENVENIDA -->
       <div class="ob-step active" data-ob-step="0">
         <div class="ob-hero-head">
-          <div class="ob-app-mark" aria-hidden="true">
+          <div class="ob-app-mark" id="ob-app-mark" aria-hidden="true">
             <svg viewBox="0 0 24 24" width="32" height="32" fill="none">
               <circle cx="12" cy="12" r="8.5" stroke="#FFFFFF" stroke-opacity="0.22" stroke-width="1.8"/>
               <path d="M12 3.5 A8.5 8.5 0 1 1 4.1 15.2" stroke="#34D399" stroke-width="2" stroke-linecap="round"/>
@@ -3120,8 +3175,58 @@
         </div>
       </div>
 
-      <!-- PASO 2: EJEMPLO DE 3 PESTAÑAS -->
+      <!-- PASO 2: PERSONALIZACIÓN INICIAL -->
       <div class="ob-step" data-ob-step="2">
+        <div class="ob-hero-head">
+          <h2 class="ob-title">Tu estilo</h2>
+          <p class="ob-lead">Elige tema, acento y cristal con vista previa al instante.</p>
+        </div>
+
+        <div class="visual-preview" aria-hidden="true">
+          <div class="vp-top">
+            <span class="vp-brand"><span class="vp-dot"></span>Live Action</span>
+            <span class="vp-badge" id="ob-style-summary">Black · Esmeralda</span>
+          </div>
+          <div class="vp-bar"><span></span></div>
+          <div class="vp-caption">
+            <span>Liquid Glass</span>
+            <span class="num">60 fps</span>
+          </div>
+        </div>
+
+        <div class="ob-profile-box">
+          <div class="ob-profile-row">
+            <span class="setting-title">Tema</span>
+            <div class="segmented" role="group" aria-label="Tema inicial">
+              <button type="button" class="seg-btn active" data-set-theme="black">Black</button>
+              <button type="button" class="seg-btn" data-set-theme="dusk">Noche</button>
+              <button type="button" class="seg-btn" data-set-theme="normal">Claro</button>
+            </div>
+          </div>
+
+          <div class="ob-profile-row">
+            <span class="setting-title">Acento</span>
+            <div class="accent-swatches" role="group" aria-label="Color inicial">
+              <button type="button" class="swatch-btn active" data-set-accent="emerald" style="background:#34D399;" aria-label="Esmeralda"></button>
+              <button type="button" class="swatch-btn" data-set-accent="cyan" style="background:#38BDF8;" aria-label="Cian"></button>
+              <button type="button" class="swatch-btn" data-set-accent="amber" style="background:#F59E0B;" aria-label="Ámbar"></button>
+              <button type="button" class="swatch-btn" data-set-accent="violet" style="background:#A78BFA;" aria-label="Violeta"></button>
+              <button type="button" class="swatch-btn" data-set-accent="mono" style="background:linear-gradient(135deg,#F8FAFC,#475569);" aria-label="Monocromo"></button>
+            </div>
+          </div>
+
+          <div class="ob-profile-row">
+            <span class="setting-title">Material</span>
+            <div class="segmented" role="group" aria-label="Material inicial">
+              <button type="button" class="seg-btn active" data-set-glass="on">Glass</button>
+              <button type="button" class="seg-btn" data-set-glass="off">OLED</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- PASO 3: EJEMPLO DE 3 PESTAÑAS -->
+      <div class="ob-step" data-ob-step="3">
         <div class="ob-hero-head">
           <h2 class="ob-title">Cómo funciona</h2>
           <p class="ob-lead">Explora las tres pestañas principales tocando cada una.</p>
@@ -3179,8 +3284,8 @@
         </div>
       </div>
 
-      <!-- PASO 3: NOTIFICACIONES Y LISTO -->
-      <div class="ob-step" data-ob-step="3">
+      <!-- PASO 4: NOTIFICACIONES Y LISTO -->
+      <div class="ob-step" data-ob-step="4">
         <div class="ob-hero-head">
           <h2 class="ob-title">Notificaciones</h2>
           <p class="ob-lead">Elige si quieres recordatorios diarios para dormir y respirar.</p>
@@ -3244,9 +3349,10 @@
     (function () {
       'use strict';
 
-      const APP_VERSION = '2.4.1';
-      const ONBOARDING_SERIES = '2.4';
-      const SW_CACHE_NAME = 'live-action-v2.4.1';
+      const APP_VERSION = '2.4.2';
+      const ONBOARDING_SERIES = '2.4.2';
+      const SW_CACHE_NAME = 'live-action-v2.4.2';
+      const XMAS_END_MS = new Date(2026, 11, 23, 13, 0, 0).getTime();
       const OPTIMAL_THRESHOLD = 70;
       const FATIGUE_THRESHOLD = 48;
       const STORAGE_KEY = 'liveActionV2Data';
@@ -3439,7 +3545,8 @@
           sleepRemindTime: '22:30',
           breathRemind: false,
           breathRemindTime: '15:30',
-          onboardingVersion: ''
+          onboardingVersion: '',
+          cardOrders: {}
         };
       }
 
@@ -3457,12 +3564,23 @@
       function defaultNotifications() {
         return [
           {
-            id: 'welcome-v241',
-            title: 'Live Action v2.4.1',
-            sub: 'Iconos sin parpadeo, fluidez optimizada y parches OTA directos.',
+            id: 'welcome-v242',
+            title: 'Live Action v2.4.2',
+            sub: 'Carpetas magnéticas, inicio personalizable y fluidez optimizada.',
             time: 'Hoy'
           }
         ];
+      }
+
+      function sanitizeCardOrders(raw) {
+        const out = {};
+        if (!raw || typeof raw !== 'object') return out;
+        for (const [k, list] of Object.entries(raw)) {
+          if (typeof k === 'string' && Array.isArray(list)) {
+            out[k] = list.filter((x) => typeof x === 'string' && x.length <= 40).slice(0, 12);
+          }
+        }
+        return out;
       }
 
       function sanitizeSettings(raw) {
@@ -3490,7 +3608,8 @@
           sleepRemindTime: typeof s.sleepRemindTime === 'string' && /^\d{2}:\d{2}$/.test(s.sleepRemindTime) ? s.sleepRemindTime : '22:30',
           breathRemind: Boolean(s.breathRemind),
           breathRemindTime: typeof s.breathRemindTime === 'string' && /^\d{2}:\d{2}$/.test(s.breathRemindTime) ? s.breathRemindTime : '15:30',
-          onboardingVersion: typeof s.onboardingVersion === 'string' ? s.onboardingVersion : ''
+          onboardingVersion: typeof s.onboardingVersion === 'string' ? s.onboardingVersion : '',
+          cardOrders: sanitizeCardOrders(s.cardOrders)
         };
       }
 
@@ -3638,18 +3757,24 @@
         syncDeckIndicators(deckId, idx);
       }
 
+      const deckChromeCache = new Map();
+
       function syncDeckIndicators(deckId, idx) {
-        const tabs = document.querySelector(`[data-deck-tabs="${deckId}"]`);
-        if (tabs) {
-          tabs.querySelectorAll('.deck-chip').forEach((btn, i) => {
-            btn.classList.toggle('active', i === idx);
-          });
+        let cached = deckChromeCache.get(deckId);
+        if (!cached) {
+          const tabs = document.querySelector(`[data-deck-tabs="${deckId}"]`);
+          const dots = document.querySelector(`[data-deck-dots="${deckId}"]`);
+          cached = {
+            chips: tabs ? Array.from(tabs.querySelectorAll('.deck-chip')) : [],
+            dots: dots ? Array.from(dots.querySelectorAll('.swipe-dot')) : []
+          };
+          deckChromeCache.set(deckId, cached);
         }
-        const dots = document.querySelector(`[data-deck-dots="${deckId}"]`);
-        if (dots) {
-          dots.querySelectorAll('.swipe-dot').forEach((dot, i) => {
-            dot.classList.toggle('active', i === idx);
-          });
+        for (let i = 0; i < cached.chips.length; i++) {
+          cached.chips[i].classList.toggle('active', i === idx);
+        }
+        for (let i = 0; i < cached.dots.length; i++) {
+          cached.dots[i].classList.toggle('active', i === idx);
         }
       }
 
@@ -3686,18 +3811,15 @@
       }
 
       // ---------------------------------------------------------------------
-      // FREE-DRAGGABLE LIQUID GLASS WINDOWS & APPLE WELCOME ONBOARDING
+      // MAGNETIC LIQUID GLASS WINDOWS, FLIP REORDER & ONBOARDING
       // ---------------------------------------------------------------------
       const floatingCards = new Map();
       const dragOffsets = new WeakMap();
       let welcomeStep = 0;
+      let lastAppliedTheme = null;
+      let flashTimerId = null;
 
-      function redockCard(card) {
-        const meta = floatingCards.get(card);
-        if (!meta) return;
-        if (meta.slot && meta.slot.parentNode) {
-          meta.slot.parentNode.removeChild(meta.slot);
-        }
+      function clearCardFloatingStyles(card) {
         card.classList.remove('is-win-floating', 'is-win-dragging');
         card.style.position = '';
         card.style.left = '';
@@ -3708,6 +3830,16 @@
         card.style.transform = '';
         card.style.removeProperty('--gx');
         card.style.removeProperty('--gy');
+      }
+
+      function redockCard(card) {
+        const meta = floatingCards.get(card);
+        if (!meta) return;
+        if (meta.snapTimer) { clearTimeout(meta.snapTimer); meta.snapTimer = null; }
+        if (meta.slot && meta.slot.parentNode) {
+          meta.slot.parentNode.replaceChild(card, meta.slot);
+        }
+        clearCardFloatingStyles(card);
         floatingCards.delete(card);
       }
 
@@ -3722,6 +3854,51 @@
         el.style.transform = '';
         el.style.removeProperty('--gx');
         el.style.removeProperty('--gy');
+      }
+
+      function applySavedCardOrders() {
+        if (!state || !state.settings || !state.settings.cardOrders) return;
+        document.querySelectorAll('[data-win-stack]').forEach((stack) => {
+          const stackKey = stack.getAttribute('data-win-stack');
+          const order = state.settings.cardOrders[stackKey];
+          if (!Array.isArray(order) || order.length < 2) return;
+          order.forEach((id) => {
+            const el = $(id);
+            if (el && el.parentElement === stack) stack.appendChild(el);
+          });
+        });
+      }
+
+      function persistStackOrder(stack) {
+        if (!stack || !state || !state.settings) return;
+        const key = stack.getAttribute('data-win-stack');
+        if (!key) return;
+        const ids = Array.from(stack.children)
+          .filter((el) => el.classList && el.classList.contains('card') && el.id)
+          .map((el) => el.id);
+        if (ids.length >= 2) {
+          state.settings.cardOrders = state.settings.cardOrders || {};
+          state.settings.cardOrders[key] = ids;
+          saveState();
+        }
+      }
+
+      function flipAnimateNodes(nodes, mutateDom) {
+        const firstRects = new Map();
+        nodes.forEach((n) => firstRects.set(n, n.getBoundingClientRect()));
+        mutateDom();
+        nodes.forEach((n) => {
+          const first = firstRects.get(n);
+          const last = n.getBoundingClientRect();
+          const dy = first ? (first.top - last.top) : 0;
+          if (Math.abs(dy) < 1) return;
+          n.classList.remove('is-flip-anim');
+          n.style.transform = `translate3d(0, ${dy}px, 0)`;
+          void n.offsetHeight;
+          n.classList.add('is-flip-anim');
+          n.style.transform = '';
+          setTimeout(() => n.classList.remove('is-flip-anim'), 280);
+        });
       }
 
       function makeGrabDraggable(grab, opts) {
@@ -3790,61 +3967,83 @@
       }
 
       function bindLiquidWindows() {
-        const redockHtml = '<svg class="ico ico-sm" viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg>';
+        applySavedCardOrders();
 
         document.querySelectorAll('.card.glass > .win-grab').forEach((grab) => {
           const card = grab.parentElement;
           if (!card || grab.hasAttribute('data-win-drag')) return;
 
-          if (!card.querySelector('.win-redock')) {
-            const btn = document.createElement('button');
-            btn.type = 'button';
-            btn.className = 'win-redock';
-            btn.setAttribute('aria-label', 'Centrar ventana');
-            btn.innerHTML = redockHtml;
-            btn.addEventListener('click', (ev) => {
-              ev.stopPropagation();
-              redockCard(card);
-              triggerHaptic('light');
-            });
-            card.appendChild(btn);
-          }
-
           makeGrabDraggable(grab, {
             onDoubleTap: () => (floatingCards.has(card) ? (redockCard(card), true) : false),
             onFirstMove: () => {
-              if (!floatingCards.has(card)) {
-                const rect = card.getBoundingClientRect();
-                const slot = document.createElement('div');
-                slot.className = 'win-slot';
-                slot.style.height = Math.max(84, Math.round(rect.height)) + 'px';
-                if (card.parentNode) card.parentNode.insertBefore(slot, card);
-                card.style.position = 'fixed';
-                card.style.left = rect.left + 'px';
-                card.style.top = rect.top + 'px';
-                card.style.width = rect.width + 'px';
-                card.style.maxHeight = Math.max(240, window.innerHeight - 28) + 'px';
-                card.style.overflowY = 'auto';
-                card.classList.add('is-win-floating');
-                floatingCards.set(card, { slot, baseRect: rect, ox: 0, oy: 0, nx: 0, ny: 0 });
-              }
-              card.classList.add('is-win-dragging');
+              const stack = card.parentElement;
+              const siblingCards = stack
+                ? Array.from(stack.children).filter((el) => el !== card && el.classList && el.classList.contains('card') && el.classList.contains('glass'))
+                : [];
+              const hasSiblings = siblingCards.length > 0;
+              const rect = card.getBoundingClientRect();
+              const slot = document.createElement('div');
+              slot.className = 'win-slot';
+              slot.style.height = Math.max(84, Math.round(rect.height)) + 'px';
+              if (stack) stack.insertBefore(slot, card);
+
+              card.style.position = 'fixed';
+              card.style.left = rect.left + 'px';
+              card.style.top = rect.top + 'px';
+              card.style.width = rect.width + 'px';
+              card.style.maxHeight = Math.max(240, window.innerHeight - 28) + 'px';
+              card.style.overflowY = 'auto';
+              card.classList.add('is-win-floating', 'is-win-dragging');
+              floatingCards.set(card, { slot, stack, siblingCards, hasSiblings, baseRect: rect, ox: 0, oy: 0, nx: 0, ny: 0 });
             },
             onFrame: (dx, dy, cx, cy) => {
               const meta = floatingCards.get(card);
               if (!meta) return;
-              const nx = clamp(meta.ox + dx, 8 - meta.baseRect.left - meta.baseRect.width + 76, window.innerWidth - 76 - meta.baseRect.left);
-              const ny = clamp(meta.oy + dy, 10 - meta.baseRect.top, window.innerHeight - 64 - meta.baseRect.top);
+              // Si no hay carpetas arriba/abajo, permite micro-estiramiento elástico y regresa a su sitio al soltar.
+              const nx = meta.hasSiblings ? clamp(dx * 0.45, -36, 36) : clamp(dx * 0.25, -24, 24);
+              const ny = meta.hasSiblings
+                ? clamp(dy, 12 - meta.baseRect.top, window.innerHeight - 64 - meta.baseRect.top)
+                : clamp(dy * 0.35, -38, 38);
               meta.nx = nx;
               meta.ny = ny;
               card.style.transform = `translate3d(${nx}px, ${ny}px, 0)`;
               card.style.setProperty('--gx', `${Math.round(cx - (meta.baseRect.left + nx))}px`);
               card.style.setProperty('--gy', `${Math.round(cy - (meta.baseRect.top + ny))}px`);
+
+              if (!meta.hasSiblings || !meta.stack) return;
+              const dragCenterY = meta.baseRect.top + ny + meta.baseRect.height * 0.5;
+              for (const sib of meta.siblingCards) {
+                const sr = sib.getBoundingClientRect();
+                const sibCenterY = sr.top + sr.height * 0.5;
+                const slotBeforeSib = Boolean(meta.slot.compareDocumentPosition(sib) & 4);
+                const threshold = sr.height * 0.24;
+                if (slotBeforeSib && dragCenterY > sibCenterY - threshold) {
+                  flipAnimateNodes([sib], () => meta.stack.insertBefore(meta.slot, sib.nextSibling));
+                  meta.slot.classList.add('is-attracted');
+                  triggerHaptic('light');
+                  break;
+                } else if (!slotBeforeSib && dragCenterY < sibCenterY + threshold) {
+                  flipAnimateNodes([sib], () => meta.stack.insertBefore(meta.slot, sib));
+                  meta.slot.classList.add('is-attracted');
+                  triggerHaptic('light');
+                  break;
+                }
+              }
             },
             onEnd: (didMove) => {
-              card.classList.remove('is-win-dragging');
               const meta = floatingCards.get(card);
-              if (didMove && meta) { meta.ox = meta.nx; meta.oy = meta.ny; }
+              if (!meta) return;
+              card.classList.remove('is-win-dragging');
+              const targetRect = meta.slot.getBoundingClientRect();
+              const snapX = Math.round(targetRect.left - meta.baseRect.left);
+              const snapY = Math.round(targetRect.top - meta.baseRect.top);
+              card.style.transform = `translate3d(${snapX}px, ${snapY}px, 0)`;
+              const finish = () => {
+                if (!floatingCards.has(card)) return;
+                redockCard(card);
+                if (didMove && meta.hasSiblings) persistStackOrder(meta.stack);
+              };
+              meta.snapTimer = setTimeout(finish, didMove ? 220 : 16);
             }
           });
         });
@@ -3883,7 +4082,16 @@
             onEnd: (didMove) => {
               el.classList.remove('is-win-dragging');
               const off = dragOffsets.get(el);
-              if (didMove && off) { off.ox = off.nx; off.oy = off.ny; }
+              if (didMove && off) {
+                if (Math.abs(off.nx) < 18) {
+                  off.nx = 0;
+                  el.style.transform = isCenteredX
+                    ? `translate3d(-50%, ${off.ny}px, 0)`
+                    : `translate3d(0px, ${off.ny}px, 0)`;
+                }
+                off.ox = off.nx;
+                off.oy = off.ny;
+              }
             }
           });
         });
@@ -3902,7 +4110,7 @@
       }
 
       function renderWelcomeStep(idx) {
-        welcomeStep = clamp(idx, 0, 3);
+        welcomeStep = clamp(idx, 0, 4);
         document.querySelectorAll('#ob-dots .ob-dot').forEach((d, i) => d.classList.toggle('active', i === welcomeStep));
         document.querySelectorAll('#welcome-card .ob-step').forEach((st) => {
           st.classList.toggle('active', Number(st.getAttribute('data-ob-step')) === welcomeStep);
@@ -3910,11 +4118,11 @@
         $('btn-ob-prev').hidden = welcomeStep === 0;
         const nextBtn = $('btn-ob-next');
         if (welcomeStep === 0) nextBtn.textContent = 'Continuar';
-        else if (welcomeStep < 3) nextBtn.textContent = 'Siguiente';
+        else if (welcomeStep < 4) nextBtn.textContent = 'Siguiente';
         else nextBtn.textContent = 'Empezar a usar';
 
-        if (welcomeStep === 1 || welcomeStep === 3) syncWelcomeFields();
-        if (welcomeStep === 3) updateNotifPermLabel();
+        if (welcomeStep === 1 || welcomeStep === 4) syncWelcomeFields();
+        if (welcomeStep === 4) updateNotifPermLabel();
       }
 
       function openWelcome() {
@@ -3951,8 +4159,30 @@
         ['text', 'textSize'], ['font', 'font'], ['density', 'density'], ['motion', 'motion']
       ];
 
+      function triggerLogoFlash() {
+        const targets = [$('brand-dot'), $('ob-app-mark')];
+        targets.forEach((el) => {
+          if (!el) return;
+          el.classList.remove('is-theme-flash');
+          void el.offsetWidth;
+          el.classList.add('is-theme-flash');
+        });
+        if (flashTimerId !== null) clearTimeout(flashTimerId);
+        flashTimerId = setTimeout(() => {
+          targets.forEach((el) => { if (el) el.classList.remove('is-theme-flash'); });
+          flashTimerId = null;
+        }, 580);
+      }
+
+      function syncSeasonalDecor() {
+        const pom = $('xmas-pompom');
+        if (pom) pom.hidden = Date.now() >= XMAS_END_MS;
+      }
+
       function applyVisualPreferences() {
         const s = state.settings;
+        const themeChanged = lastAppliedTheme !== null && lastAppliedTheme !== s.theme;
+        lastAppliedTheme = s.theme;
         const root = document.documentElement;
         for (const [attr, key] of VISUAL_PREF_MAP) {
           root.setAttribute('data-' + attr, s[key]);
@@ -3977,8 +4207,13 @@
 
         const themeLbl = s.theme === 'normal' ? 'Claro' : (s.theme === 'dusk' ? 'Noche' : 'Black');
         const fontLbl = s.font === 'editorial' ? 'Editorial' : (s.font === 'mono' ? 'Mono' : 'Sistema');
+        const accentNames = { emerald: 'Esmeralda', cyan: 'Cian', amber: 'Ámbar', violet: 'Violeta', mono: 'Mono' };
         const vpLbl = $('vp-summary-label');
         if (vpLbl) vpLbl.textContent = `${themeLbl} · ${fontLbl}`;
+        const obLbl = $('ob-style-summary');
+        if (obLbl) obLbl.textContent = `${themeLbl} · ${accentNames[s.accent] || 'Esmeralda'}`;
+
+        if (themeChanged && s.motion !== 'reduced') triggerLogoFlash();
 
         $('pref-blur').value = String(s.blur);
         $('pref-blur-val').textContent = s.blur + 'px';
@@ -4231,11 +4466,35 @@
         let dragging = false;
         let pointerId = null;
         let startX = 0;
+        let lastClientX = 0;
         let moved = false;
         let hoverIdx = DOCK_TABS.indexOf(activeTab);
         let suppressClickUntil = 0;
+        let cachedRect = null;
+        let cachedBtnW = 0;
+        let rafId = null;
 
         const clearHover = () => buttons.forEach((b) => b.classList.remove('is-hover'));
+
+        const renderDragFrame = () => {
+          rafId = null;
+          if (!dragging || !cachedRect) return;
+          const maxOffset = Math.max(0, cachedRect.width - 10 - cachedBtnW);
+          const relX = lastClientX - cachedRect.left - 5 - cachedBtnW / 2;
+          const clampedX = clamp(relX, 0, maxOffset);
+
+          ind.style.width = cachedBtnW + 'px';
+          ind.style.transform = `translate3d(${clampedX}px, 0, 0) scale(1.04, 1.08)`;
+
+          const centerRel = clampedX + cachedBtnW / 2;
+          const nearest = clamp(Math.floor((centerRel / Math.max(1, cachedRect.width - 10)) * buttons.length), 0, buttons.length - 1);
+          if (nearest !== hoverIdx) {
+            hoverIdx = nearest;
+            clearHover();
+            buttons[hoverIdx].classList.add('is-hover');
+            triggerHaptic('light');
+          }
+        };
 
         pill.addEventListener('click', (ev) => {
           if (Date.now() < suppressClickUntil) {
@@ -4249,51 +4508,37 @@
           dragging = true;
           moved = false;
           pointerId = ev.pointerId;
-          startX = ev.clientX;
+          startX = lastClientX = ev.clientX;
           hoverIdx = Math.max(0, DOCK_TABS.indexOf(activeTab));
+          cachedRect = pill.getBoundingClientRect();
+          cachedBtnW = buttons[0].offsetWidth;
         });
 
         pill.addEventListener('pointermove', (ev) => {
           if (!dragging || ev.pointerId !== pointerId) return;
-          const dx = ev.clientX - startX;
-          if (!moved && Math.abs(dx) < 6) return;
-
+          lastClientX = ev.clientX;
           if (!moved) {
+            if (Math.abs(lastClientX - startX) < 6) return;
             moved = true;
             pill.classList.add('is-dragging');
             ind.classList.add('is-dragging');
             ind.classList.remove('is-hidden');
-            ind.style.width = buttons[0].offsetWidth + 'px';
+            ind.style.width = cachedBtnW + 'px';
             if (pill.setPointerCapture) {
               try { pill.setPointerCapture(pointerId); } catch (err) {}
             }
           }
-
-          const pillRect = pill.getBoundingClientRect();
-          const btnW = buttons[0].offsetWidth;
-          const maxOffset = Math.max(0, pillRect.width - 10 - btnW);
-          const relX = ev.clientX - pillRect.left - 5 - btnW / 2;
-          const clampedX = clamp(relX, 0, maxOffset);
-
-          ind.style.width = btnW + 'px';
-          ind.style.transform = `translate3d(${clampedX}px, 0, 0) scale(1.04, 1.08)`;
-
-          const centerRel = clampedX + btnW / 2;
-          const nearest = clamp(Math.floor((centerRel / Math.max(1, pillRect.width - 10)) * buttons.length), 0, buttons.length - 1);
-          if (nearest !== hoverIdx) {
-            hoverIdx = nearest;
-            clearHover();
-            buttons[hoverIdx].classList.add('is-hover');
-            triggerHaptic('light');
-          }
+          if (rafId === null) rafId = requestAnimationFrame(renderDragFrame);
         });
 
         const endDrag = (ev) => {
           if (!dragging || (ev && ev.pointerId !== pointerId)) return;
+          if (rafId !== null) { cancelAnimationFrame(rafId); renderDragFrame(); }
           const wasMoved = moved;
           const finalIdx = hoverIdx;
           dragging = false;
           moved = false;
+          cachedRect = null;
           if (wasMoved && pill.releasePointerCapture && pointerId !== null) {
             try { pill.releasePointerCapture(pointerId); } catch (err) {}
           }
@@ -5565,7 +5810,7 @@
           if (welcomeStep > 0) { renderWelcomeStep(welcomeStep - 1); triggerHaptic('light'); }
         });
         $('btn-ob-next').addEventListener('click', () => {
-          if (welcomeStep < 3) { renderWelcomeStep(welcomeStep + 1); triggerHaptic('light'); }
+          if (welcomeStep < 4) { renderWelcomeStep(welcomeStep + 1); triggerHaptic('light'); }
           else closeWelcome();
         });
         $('ob-age').addEventListener('change', (ev) => {
@@ -5745,8 +5990,9 @@
 
         state = loadState();
         applyVisualPreferences();
+        syncSeasonalDecor();
         updateClock();
-        clockTimerId = setInterval(updateClock, 30000);
+        clockTimerId = setInterval(() => { updateClock(); syncSeasonalDecor(); }, 30000);
         renderNotifications();
         syncSettingsUI();
         syncNativeReminders();

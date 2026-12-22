@@ -42,8 +42,8 @@ public class MainActivity extends Activity {
 
     private static final int REQ_POST_NOTIFICATIONS = 401;
     private static final String BUNDLED_URL = "file:///android_asset/www/index.html";
-    private static final String BUNDLED_VERSION = "2.4.1";
-    private static final int NATIVE_VERSION_CODE = 10;
+    private static final String BUNDLED_VERSION = "2.4.2";
+    private static final int NATIVE_VERSION_CODE = 11;
     private static final String PREFS_NAME = "liveaction_native_prefs";
     private static final String KEY_OTA_VERSION = "ota_version";
     private static final String KEY_OTA_NATIVE_CODE = "ota_native_code";
