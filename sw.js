@@ -1,4 +1,5 @@
-const CACHE_NAME = 'live-action-v1.0.0';
+/* Live Action v2.0 — Service Worker (Offline-First + Controlled Updates) */
+const CACHE_NAME = 'live-action-v2.0.0';
 const CORE_ASSETS = [
   './',
   './index.html',
@@ -8,15 +9,26 @@ const CORE_ASSETS = [
   './icon-512.png',
   './icon-maskable-512.png'
 ];
-const CHART_CDN = 'https://cdn.jsdelivr.net/npm/chart.js';
+const OPTIONAL_CDN_ASSETS = [
+  'https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js'
+];
 
 self.addEventListener('install', (event) => {
   event.waitUntil(
-    caches.open(CACHE_NAME).then((cache) =>
-      Promise.allSettled(
-        CORE_ASSETS.concat([CHART_CDN]).map((url) => cache.add(url))
-      )
-    ).then(() => self.skipWaiting())
+    caches.open(CACHE_NAME).then(async (cache) => {
+      await Promise.allSettled(
+        CORE_ASSETS.map((url) =>
+          cache.add(new Request(url, { cache: 'reload' })).catch(() => null)
+        )
+      );
+      await Promise.allSettled(
+        OPTIONAL_CDN_ASSETS.map((url) =>
+          fetch(url, { mode: 'cors' })
+            .then((res) => (res && res.ok ? cache.put(url, res) : null))
+            .catch(() => null)
+        )
+      );
+    })
   );
 });
 
@@ -24,41 +36,80 @@ self.addEventListener('activate', (event) => {
   event.waitUntil(
     caches.keys().then((keys) =>
       Promise.all(
-        keys.filter((k) => k !== CACHE_NAME).map((k) => caches.delete(k))
+        keys
+          .filter((key) => key.startsWith('live-action-') && key !== CACHE_NAME)
+          .map((key) => caches.delete(key))
       )
     ).then(() => self.clients.claim())
   );
+});
+
+self.addEventListener('message', (event) => {
+  if (!event.data || typeof event.data !== 'object') return;
+  if (event.data.type === 'SKIP_WAITING') {
+    self.skipWaiting();
+  } else if (event.data.type === 'GET_VERSION' && event.ports && event.ports[0]) {
+    event.ports[0].postMessage({ cacheName: CACHE_NAME, version: '2.0.0' });
+  }
 });
 
 self.addEventListener('fetch', (event) => {
   const req = event.request;
   if (req.method !== 'GET') return;
 
-  if (req.mode === 'navigate') {
+  const url = new URL(req.url);
+  if (url.pathname.endsWith('update.json')) {
+    event.respondWith(fetch(req, { cache: 'no-store' }).catch(() => caches.match(req)));
+    return;
+  }
+
+  // HTML navigations: stale-while-revalidate for fast startup + fresh updates
+  if (req.mode === 'navigate' || (req.headers.get('accept') || '').includes('text/html')) {
     event.respondWith(
-      caches.open(CACHE_NAME).then((cache) =>
-        cache.match('./index.html').then((cached) => {
-          const network = fetch(req).then((res) => {
-            if (res && res.ok) cache.put('./index.html', res.clone());
+      caches.open(CACHE_NAME).then(async (cache) => {
+        const cached = await cache.match('./index.html') || await cache.match(req);
+        const networkPromise = fetch(req)
+          .then((res) => {
+            if (res && res.ok && url.origin === self.location.origin) {
+              cache.put('./index.html', res.clone()).catch(() => null);
+            }
             return res;
-          }).catch(() => cached);
-          return cached || network;
-        })
-      )
+          })
+          .catch(() => null);
+        if (cached) {
+          event.waitUntil(networkPromise);
+          return cached;
+        }
+        const net = await networkPromise;
+        return net || new Response('Sin conexión. Abre Live Action una vez con internet.', {
+          status: 503,
+          headers: { 'Content-Type': 'text/plain; charset=utf-8' }
+        });
+      })
     );
     return;
   }
 
-  event.respondWith(
-    caches.match(req).then((cached) => {
-      if (cached) return cached;
-      return fetch(req).then((res) => {
-        if (res && (res.ok || res.type === 'opaque')) {
-          const copy = res.clone();
-          caches.open(CACHE_NAME).then((cache) => cache.put(req, copy));
+  // Static local files & Chart.js CDN: cache-first with background fill
+  const isLocal = url.origin === self.location.origin;
+  const isChartCdn = url.hostname === 'cdn.jsdelivr.net' && url.pathname.includes('chart');
+  const isFont = url.hostname === 'fonts.googleapis.com' || url.hostname === 'fonts.gstatic.com';
+
+  if (isLocal || isChartCdn || isFont) {
+    event.respondWith(
+      caches.open(CACHE_NAME).then(async (cache) => {
+        const cached = await cache.match(req);
+        if (cached) return cached;
+        try {
+          const res = await fetch(req);
+          if (res && (res.ok || res.type === 'opaque')) {
+            cache.put(req, res.clone()).catch(() => null);
+          }
+          return res;
+        } catch (err) {
+          return cached || Response.error();
         }
-        return res;
-      });
-    })
-  );
+      })
+    );
+  }
 });
