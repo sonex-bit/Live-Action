@@ -1,9 +1,9 @@
 {
   "name": "live-action",
-  "version": "2.4.4",
+  "version": "2.4.5",
   "private": true,
   "type": "module",
-  "description": "Live Action v2.4.4 — Notificaciones push personalizadas, intervalos, días activos, horas de silencio y posponer 10 min.",
+  "description": "Live Action v2.4.5 — Integridad de datos, estrés percibido (autorreporte), 100% offline, accesibilidad y posponer nativo.",
   "scripts": {
     "dev": "node server.js",
     "start": "node server.js",

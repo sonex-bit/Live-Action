@@ -5,7 +5,6 @@
     <string name="shortcut_registrar_long">Registrar día en Live Action</string>
     <string name="shortcut_graficos_short">Gráficas</string>
     <string name="shortcut_graficos_long">Ver evolución y sueño</string>
-    <string name="shortcut_boveda_short">Bóveda</string>
-    <string name="shortcut_boveda_long">Abrir Bóveda y respaldo</string>
+    <string name="shortcut_boveda_short">Datos</string>
+    <string name="shortcut_boveda_long">Abrir Datos y ajustes</string>
 </resources>
-

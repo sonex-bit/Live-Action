@@ -5,31 +5,24 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <meta name="color-scheme" content="dark light">
   <meta name="theme-color" id="meta-theme-color" content="#000000">
-  <meta name="description" content="Live Action v2.4.4 — Recordatorios push personalizados para hábitos y descansos, horas de silencio, posponer, gráficos vivos y parches OTA.">
+  <meta name="description" content="Live Action v2.4.5 — Seguimiento diario de sueño, energía y estrés percibido (autorreporte), 100% local y sin conexión.">
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="apple-mobile-web-app-title" content="Live Action">
   <meta name="format-detection" content="telephone=no">
-  <title>Live Action · v2.4.4</title>
+  <title>Live Action · v2.4.5</title>
 
   <link rel="manifest" href="./manifest.json">
   <link rel="icon" type="image/svg+xml" href="./icon.svg">
   <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png">
   <link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png">
 
-  <link rel="preconnect" href="https://fonts.googleapis.com" crossorigin>
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600;700&display=swap" media="print" onload="this.media='all'">
-  <noscript>
-    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600;700&display=swap">
-  </noscript>
-
   <script defer src="./chart.umd.min.js"></script>
 
   <style>
     /* =====================================================================
-       LIVE ACTION v2.4.2 — FLUIDEZ 60FPS, CARPETAS MAGNÉTICAS & OTA DIRECTO
+       LIVE ACTION v2.4.5 — INTEGRIDAD, HONESTIDAD, OFFLINE REAL & ACCESIBILIDAD
        ===================================================================== */
     :root,
     html[data-theme="black"] {
@@ -49,8 +42,8 @@
       --glass-blur: 20px;
 
       --text: #F8FAFC;
-      --text-muted: #9CA3AF;
-      --text-dim: #6B7280;
+      --text-muted: #B6C2D1;
+      --text-dim: #94A3B8;
 
       --chip-active-bg: #F8FAFC;
       --chip-active-text: #090C10;
@@ -92,8 +85,8 @@
       --glass-divider: rgba(148, 163, 184, 0.12);
 
       --text: #F1F5F9;
-      --text-muted: #94A3B8;
-      --text-dim: #64748B;
+      --text-muted: #B8C5D6;
+      --text-dim: #9FB0C7;
 
       --chip-active-bg: #F8FAFC;
       --chip-active-text: #0F172A;
@@ -135,8 +128,8 @@
       --glass-divider: rgba(15, 23, 42, 0.08);
 
       --text: #0F172A;
-      --text-muted: #556070;
-      --text-dim: #7B8696;
+      --text-muted: #475569;
+      --text-dim: #526071;
 
       --chip-active-bg: #0F172A;
       --chip-active-text: #FFFFFF;
@@ -200,8 +193,8 @@
     html[data-theme="normal"][data-accent="mono"]    { --accent-primary: #0F172A; --accent-primary-ink: #FFFFFF; --dock-aura: rgba(15, 23, 42, 0.16); }
 
     :root {
-      --font-ui: -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'SF Pro Display', 'Inter', 'Segoe UI', Roboto, sans-serif;
-      --font-num: 'JetBrains Mono', ui-monospace, 'SFMono-Regular', Menlo, monospace;
+      --font-ui: system-ui, -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+      --font-num: ui-monospace, 'SFMono-Regular', Menlo, Monaco, Consolas, 'Liberation Mono', monospace;
       --radius-card: 26px;
       --radius-sm: 16px;
       --radius-pill: 999px;
@@ -223,13 +216,13 @@
     html[data-text="large"]   { --base-fs: 16.5px; }
 
     html[data-font="system"] {
-      --font-ui: -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'SF Pro Display', 'Inter', 'Segoe UI', Roboto, sans-serif;
+      --font-ui: system-ui, -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
     }
     html[data-font="editorial"] {
       --font-ui: 'Iowan Old Style', 'New York', 'Palatino Linotype', Georgia, serif;
     }
     html[data-font="mono"] {
-      --font-ui: 'JetBrains Mono', ui-monospace, 'SFMono-Regular', Menlo, monospace;
+      --font-ui: ui-monospace, 'SFMono-Regular', Menlo, Monaco, Consolas, 'Liberation Mono', monospace;
     }
 
     html[data-density="airy"] {
@@ -271,10 +264,31 @@
       box-shadow: none !important;
     }
 
+    /* Low-end / reduced transparency solid fallback */
+    html[data-low-perf="on"] {
+      --glass-blur: 0px;
+      --glass-bg: var(--bg-elevated);
+      --glass-bg-strong: var(--bg-elevated);
+      --shadow-glass: none;
+    }
+    html[data-low-perf="on"] .ambient-bg,
+    html[data-low-perf="on"] .dock-living-aura {
+      display: none !important;
+    }
+    html[data-low-perf="on"] .glass,
+    html[data-low-perf="on"] .glass-strong,
+    html[data-low-perf="on"] .search-input,
+    html[data-low-perf="on"] .breath-minibar {
+      backdrop-filter: none !important;
+      -webkit-backdrop-filter: none !important;
+      background: var(--bg-elevated) !important;
+      box-shadow: none !important;
+    }
+
     @media (prefers-reduced-transparency: reduce) {
       :root { --glass-blur: 0px; }
       .ambient-bg, .dock-living-aura { display: none !important; }
-      .glass, .glass-strong {
+      .glass, .glass-strong, .search-input, .breath-minibar {
         backdrop-filter: none !important;
         -webkit-backdrop-filter: none !important;
         background: var(--bg-elevated) !important;
@@ -508,71 +522,7 @@
       border-color: rgba(255, 255, 255, 0.16);
     }
 
-    /* INTERACTIVE ONE-TIME SNOW OVERLAY (v2.4.3) */
-    .snow-overlay {
-      position: fixed;
-      inset: 0;
-      z-index: 210;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: flex-end;
-      padding: 24px 18px calc(env(safe-area-inset-bottom, 0px) + 34px);
-      background: radial-gradient(circle at 50% 0%, rgba(56, 189, 248, 0.18), rgba(4, 7, 13, 0.72) 68%, rgba(2, 4, 8, 0.86));
-      backdrop-filter: blur(8px);
-      -webkit-backdrop-filter: blur(8px);
-      animation: iosBackdropIn 0.36s ease forwards;
-      touch-action: none;
-    }
-    .snow-overlay[hidden] { display: none !important; }
-    .snow-canvas {
-      position: absolute;
-      inset: 0;
-      width: 100%;
-      height: 100%;
-      display: block;
-      cursor: crosshair;
-      touch-action: none;
-    }
-    .snow-card {
-      position: relative;
-      z-index: 2;
-      width: min(100%, 340px);
-      padding: 16px 18px;
-      border-radius: 26px;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      text-align: center;
-      gap: 8px;
-      border: 1px solid rgba(255, 255, 255, 0.22);
-      box-shadow: 0 24px 56px rgba(0, 0, 0, 0.55);
-      pointer-events: auto;
-    }
-    .snow-kicker {
-      font-size: 0.68rem;
-      font-weight: 700;
-      letter-spacing: 0.12em;
-      text-transform: uppercase;
-      color: #BAE6FD;
-    }
-    .snow-title {
-      font-size: 1.18rem;
-      font-weight: 700;
-      letter-spacing: -0.02em;
-      color: #F8FAFC;
-    }
-    .snow-sub {
-      font-size: 0.82rem;
-      color: rgba(241, 245, 249, 0.78);
-      line-height: 1.38;
-    }
-    .snow-meta {
-      font-family: var(--font-num);
-      font-size: 0.74rem;
-      color: #7DD3FC;
-      font-weight: 600;
-    }
+
 
     /* HOLOGRAPHIC STREAK PREVIEW CARD (Hoy) */
     .holo-wrap {
@@ -636,7 +586,7 @@
     }
     .holo-copy { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
     .holo-title { font-size: 0.88rem; font-weight: 700; color: var(--text); letter-spacing: -0.015em; white-space: nowrap; }
-    .holo-sub { font-size: 0.72rem; color: var(--text-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .holo-sub { font-size: 0.72rem; color: var(--text-muted); line-height: 1.3; }
     .holo-badge {
       position: relative;
       z-index: 1;
@@ -1417,9 +1367,9 @@
     .kpi-tile::before {
       content: "";
       position: absolute;
-      top: 0; left: 14px; right: 14px;
-      height: 2px;
-      border-radius: 2px;
+      top: 0; left: 0; right: 0;
+      height: 2.5px;
+      opacity: 0.78;
     }
     .kpi-tile.energy::before   { background: var(--accent-energy); }
     .kpi-tile.cortisol::before { background: var(--accent-cortisol); }
@@ -1431,6 +1381,7 @@
       font-size: clamp(1.1rem, 5vw, 1.35rem);
       font-weight: 700;
       line-height: 1.15;
+      letter-spacing: -0.02em;
     }
     .kpi-tile.energy .kpi-value   { color: var(--accent-energy); }
     .kpi-tile.cortisol .kpi-value { color: var(--accent-cortisol); }
@@ -2449,11 +2400,11 @@
     }
     @media (min-width: 560px) { .modal-backdrop { align-items: center; } }
     .modal-card {
-      width: 100%; max-width: 420px; border-radius: 26px; padding: 16px 18px 18px;
+      width: 100%; max-width: 420px; max-height: 85vh; overflow-y: auto; border-radius: 26px; padding: 16px 18px 18px;
       display: flex; flex-direction: column; gap: 12px; margin-bottom: var(--safe-bottom);
     }
     .modal-title { font-size: 1rem; font-weight: 700; margin: 0; }
-    .modal-msg { font-size: 0.85rem; color: var(--text-muted); margin: 0; line-height: 1.45; }
+    .modal-msg { font-size: 0.85rem; color: var(--text-muted); margin: 0; line-height: 1.5; white-space: pre-line; }
     .modal-actions { display: flex; flex-wrap: wrap; gap: 8px; justify-content: flex-end; margin-top: 4px; }
     .modal-actions .btn { flex: 1; min-width: 110px; }
 
@@ -2470,11 +2421,135 @@
       padding: 4px 9px; border-radius: var(--radius-pill); background: var(--accent-primary-soft);
     }
 
-    html[data-glass="off"] *, html[data-glass="off"] *::before, html[data-glass="off"] *::after {
-      transition: none !important; animation: none !important;
+    html[data-glass="off"] *, html[data-glass="off"] *::before, html[data-glass="off"] *::after,
+    html[data-motion="reduced"] *, html[data-motion="reduced"] *::before, html[data-motion="reduced"] *::after {
+      transition: none !important; animation: none !important; scroll-behavior: auto !important;
     }
     @media (prefers-reduced-motion: reduce) {
-      *, *::before, *::after { transition: none !important; animation: none !important; }
+      *, *::before, *::after { transition: none !important; animation: none !important; scroll-behavior: auto !important; }
+      .ambient-bg, .dock-living-aura { display: none !important; }
+    }
+
+    /* =====================================================================
+       v2.4.5 ACCESSIBILITY (12px min, 44px touch targets), HONESTY & BADGES
+       ===================================================================== */
+    .r-badge.demo {
+      background: rgba(167, 139, 250, 0.18);
+      color: #C4B5FD;
+      border: 0.5px solid rgba(167, 139, 250, 0.35);
+    }
+    html[data-theme="normal"] .r-badge.demo {
+      background: rgba(124, 58, 237, 0.12);
+      color: #6D28D9;
+      border-color: rgba(124, 58, 237, 0.28);
+    }
+    .demo-banner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 10px 12px;
+      border-radius: 16px;
+      background: rgba(167, 139, 250, 0.12);
+      border: 0.5px solid rgba(167, 139, 250, 0.3);
+      font-size: 12px;
+      color: var(--text);
+      margin-bottom: 10px;
+    }
+    .demo-banner[hidden] { display: none !important; }
+    .health-notice {
+      font-size: 12px;
+      line-height: 1.45;
+      color: var(--text-muted);
+      padding: 10px 12px;
+      border-radius: 14px;
+      background: var(--glass-bg-soft);
+      border: 0.5px solid var(--glass-border);
+      margin-top: 8px;
+    }
+    .info-link-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      min-height: 44px;
+      padding: 0 8px;
+      border: none;
+      background: transparent;
+      color: var(--accent-primary);
+      font: inherit;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      text-decoration: underline;
+      text-underline-offset: 2px;
+    }
+    .sim-disclaimer {
+      font-size: 12px;
+      color: var(--text-muted);
+      text-align: center;
+      margin: 2px 0 6px;
+      line-height: 1.35;
+    }
+    .diag-details[hidden] { display: none !important; }
+    .brand-footer-clean {
+      user-select: none;
+      -webkit-user-select: none;
+      touch-action: manipulation;
+      min-height: 44px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    /* Minimum 12px readable text floor */
+    .holo-sub, .holo-badge, .rings-center-lbl, .heatmap-legend, .hm-cell,
+    .notif-item .notif-time, .kpi-label, .kpi-sub, .draft-hint, .insight-kicker,
+    .legend-pill, .sim-kpi-lbl, .r-badge, .setting-desc, .diag-k, .minibar-sub,
+    .dock-tab span, .ob-mini-tile span, .rem-card-meta, .rem-count-pill,
+    .notif-snooze-bar, .date-today-pill, .micro-pill, .seg-btn, .record-date,
+    .card-subtitle, .hero-kicker, .brand-sub, .toast-action {
+      font-size: max(12px, 0.78rem);
+    }
+
+    /* Minimum 44px touch targets */
+    .icon-btn, .date-nav-btn, .step-btn, .mini-btn, .search-clear {
+      min-width: 44px !important;
+      min-height: 44px !important;
+    }
+    .deck-chip, .micro-pill, .seg-btn, .rem-chip-btn, .record-btn,
+    .date-today-pill, .hero-onboard .btn, .ob-skip, .toast-action,
+    .settings-more > summary, .diag-details > summary {
+      min-height: 44px;
+    }
+    .accent-swatches {
+      display: inline-flex;
+      align-items: center;
+      gap: 9px;
+      flex-shrink: 0;
+    }
+    .swatch-btn {
+      width: 28px;
+      height: 28px;
+      position: relative;
+      flex-shrink: 0;
+    }
+    .swatch-btn::after {
+      content: '';
+      position: absolute;
+      inset: -8px;
+    }
+    .switch {
+      width: 52px;
+      height: 44px;
+      align-items: center;
+    }
+    .switch-track {
+      height: 30px;
+      width: 50px;
+    }
+    .dock-tab {
+      min-height: 52px;
+      min-width: 44px;
     }
   </style>
 </head>
@@ -2498,7 +2573,7 @@
       </span>
       <div class="brand-copy">
         <span class="brand-title">Live Action</span>
-        <span class="brand-sub">v2.4.4</span>
+        <span class="brand-sub">v2.4.5</span>
       </div>
     </div>
 
@@ -2562,19 +2637,19 @@
          ================================================================= -->
     <section class="view-section active" id="view-hoy" aria-label="Hoy">
       <div class="deck-tabs" data-deck-tabs="hoy-deck" role="tablist" aria-label="Secciones de hoy">
-        <button type="button" class="deck-chip active" data-slide="0">
+        <button type="button" class="deck-chip active" role="tab" aria-selected="true" data-slide="0">
           <svg class="ico ico-sm" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
           Resumen
         </button>
-        <button type="button" class="deck-chip" data-slide="1">
+        <button type="button" class="deck-chip" role="tab" aria-selected="false" data-slide="1">
           <svg class="ico ico-sm" viewBox="0 0 24 24"><path d="M4 12h16M12 4v16"/></svg>
           Registrar
         </button>
-        <button type="button" class="deck-chip" data-slide="2">
+        <button type="button" class="deck-chip" role="tab" aria-selected="false" data-slide="2">
           <svg class="ico ico-sm" viewBox="0 0 24 24"><path d="M17.7 7.7A7 7 0 1 0 19 13H5"/></svg>
           Respirar 4-6
         </button>
-        <button type="button" class="deck-chip" data-slide="3">
+        <button type="button" class="deck-chip" role="tab" aria-selected="false" data-slide="3">
           <svg class="ico ico-sm" viewBox="0 0 24 24"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
           Hábitos
         </button>
@@ -2583,6 +2658,11 @@
       <div class="swipe-deck" id="hoy-deck">
         <!-- SLIDE 0: RESUMEN & KPIs -->
         <div class="deck-slide">
+          <div class="demo-banner" id="demo-banner" hidden role="status" aria-live="polite">
+            <span id="demo-banner-text">Hay datos de ejemplo cargados.</span>
+            <button type="button" class="micro-pill" id="btn-remove-demo">Quitar datos de ejemplo</button>
+          </div>
+
           <article class="card glass hero-status" id="hero-card">
             <div class="win-grab" title="Arrastra para mover · Doble toque para centrar"><span></span></div>
             <div class="hero-top-row">
@@ -2590,7 +2670,7 @@
                 <span class="hero-kicker">Disponibilidad</span>
                 <div class="hero-state-line">
                   <span class="status-dot" id="hero-status-dot"></span>
-                  <span id="hero-status-label">En recuperación</span>
+                  <span id="hero-status-label">Sin registros</span>
                 </div>
               </div>
               <span style="font-size:0.78rem; color:var(--text-muted); font-weight:600;">Racha <strong class="num" id="hero-streak" style="color:var(--text);">0d</strong></span>
@@ -2598,17 +2678,18 @@
 
             <div class="hero-score-row">
               <div class="hero-big-num" id="hero-readiness">--%</div>
+              <button type="button" class="info-link-btn" id="btn-open-formula" aria-label="¿Cómo se calcula la disponibilidad?">¿Cómo se calcula?</button>
             </div>
 
             <div class="progress-track" aria-hidden="true">
-              <div class="progress-fill" id="hero-progress-fill" style="width: 50%;"></div>
+              <div class="progress-fill" id="hero-progress-fill" style="width: 0%;"></div>
             </div>
 
-            <div class="hero-tip" id="hero-tip">Haz tu primer registro para ver tu lectura del día.</div>
+            <div class="hero-tip" id="hero-tip">Empieza tocando «Primer registro» para anotar tu sueño, energía y estrés percibido de hoy.</div>
 
             <div class="hero-onboard" id="hero-onboard" hidden>
               <button type="button" class="btn btn-primary" id="btn-onboard-first">Primer registro</button>
-              <button type="button" class="btn" id="btn-onboard-demo">Ejemplo 5d</button>
+              <button type="button" class="btn" id="btn-onboard-demo">Ver ejemplo 5d</button>
             </div>
 
             <div class="date-nav">
@@ -2632,7 +2713,7 @@
               <span class="kpi-sub" id="kpi-energy-sub">Prom. 7d</span>
             </div>
             <div class="kpi-tile glass cortisol">
-              <span class="kpi-label">Cortisol</span>
+              <span class="kpi-label">Estrés percibido</span>
               <span class="kpi-value" id="kpi-cortisol">--%</span>
               <span class="kpi-sub" id="kpi-cortisol-sub">Prom. 7d</span>
             </div>
@@ -2695,7 +2776,7 @@
                   <button type="button" class="step-btn" data-step-target="input-sleep" data-step="-0.5" aria-label="Restar 0.5h">
                     <svg class="ico ico-sm" viewBox="0 0 24 24"><path d="M5 12h14"/></svg>
                   </button>
-                  <input type="range" class="range-sleep" id="input-sleep" min="3" max="12" step="0.5" value="7.5" aria-label="Horas de sueño">
+                  <input type="range" class="range-sleep" id="input-sleep" min="0" max="14" step="0.5" value="7.5" aria-label="Horas de sueño" aria-valuemin="0" aria-valuemax="14" aria-valuenow="7.5" aria-valuetext="7.5 horas">
                   <button type="button" class="step-btn" data-step-target="input-sleep" data-step="0.5" aria-label="Sumar 0.5h">
                     <svg class="ico ico-sm" viewBox="0 0 24 24"><path d="M5 12h14M12 5v14"/></svg>
                   </button>
@@ -2711,7 +2792,7 @@
                   <button type="button" class="step-btn" data-step-target="input-energy" data-step="-5" aria-label="Restar 5% energía">
                     <svg class="ico ico-sm" viewBox="0 0 24 24"><path d="M5 12h14"/></svg>
                   </button>
-                  <input type="range" class="range-energy" id="input-energy" min="0" max="100" step="1" value="60" aria-label="Energía mental">
+                  <input type="range" class="range-energy" id="input-energy" min="0" max="100" step="1" value="60" aria-label="Energía percibida" aria-valuemin="0" aria-valuemax="100" aria-valuenow="60" aria-valuetext="60%">
                   <button type="button" class="step-btn" data-step-target="input-energy" data-step="5" aria-label="Sumar 5% energía">
                     <svg class="ico ico-sm" viewBox="0 0 24 24"><path d="M5 12h14M12 5v14"/></svg>
                   </button>
@@ -2720,15 +2801,15 @@
 
               <div class="metric-row">
                 <div class="metric-head">
-                  <span class="metric-name"><span class="dot-swatch" style="background:var(--accent-cortisol);"></span>Cortisol</span>
+                  <span class="metric-name"><span class="dot-swatch" style="background:var(--accent-cortisol);"></span>Estrés percibido (autorreporte)</span>
                   <span class="metric-val" id="val-cortisol" style="color:var(--accent-cortisol);">45%</span>
                 </div>
                 <div class="slider-stepper">
-                  <button type="button" class="step-btn" data-step-target="input-cortisol" data-step="-5" aria-label="Restar 5% cortisol">
+                  <button type="button" class="step-btn" data-step-target="input-cortisol" data-step="-5" aria-label="Restar 5% estrés percibido">
                     <svg class="ico ico-sm" viewBox="0 0 24 24"><path d="M5 12h14"/></svg>
                   </button>
-                  <input type="range" class="range-cortisol" id="input-cortisol" min="0" max="100" step="1" value="45" aria-label="Estrés o cortisol">
-                  <button type="button" class="step-btn" data-step-target="input-cortisol" data-step="5" aria-label="Sumar 5% cortisol">
+                  <input type="range" class="range-cortisol" id="input-cortisol" min="0" max="100" step="1" value="45" aria-label="Estrés percibido (autorreporte)" aria-valuemin="0" aria-valuemax="100" aria-valuenow="45" aria-valuetext="45%">
+                  <button type="button" class="step-btn" data-step-target="input-cortisol" data-step="5" aria-label="Sumar 5% estrés percibido">
                     <svg class="ico ico-sm" viewBox="0 0 24 24"><path d="M5 12h14M12 5v14"/></svg>
                   </button>
                 </div>
@@ -2850,10 +2931,9 @@
             </div>
             <textarea class="note-area" id="input-note" placeholder="Escribe lo que tienes en mente..."></textarea>
             <div class="draft-hint">
-              <span></span>
+              <span>Los cambios se guardan con «Guardar día» en Registro.</span>
               <span class="num" id="note-chars">0 car.</span>
             </div>
-            <button type="button" class="btn btn-primary btn-block" id="btn-save-habits-note" style="margin-top:10px;">Guardar día</button>
           </article>
         </div>
       </div>
@@ -2878,10 +2958,10 @@
       </div>
 
       <div class="deck-tabs" data-deck-tabs="graficos-deck" role="tablist" aria-label="Gráficos deslizables">
-        <button type="button" class="deck-chip active" data-slide="0">Equilibrio</button>
-        <button type="button" class="deck-chip" data-slide="1">Simulador</button>
-        <button type="button" class="deck-chip" data-slide="2">Sueño</button>
-        <button type="button" class="deck-chip" data-slide="3">Constancia</button>
+        <button type="button" class="deck-chip active" role="tab" aria-selected="true" data-slide="0">Equilibrio</button>
+        <button type="button" class="deck-chip" role="tab" aria-selected="false" data-slide="1">Simulador</button>
+        <button type="button" class="deck-chip" role="tab" aria-selected="false" data-slide="2">Sueño</button>
+        <button type="button" class="deck-chip" role="tab" aria-selected="false" data-slide="3">Constancia</button>
       </div>
 
       <div class="swipe-deck" id="graficos-deck">
@@ -2898,7 +2978,7 @@
 
             <div class="rings-layout">
               <div class="rings-svg-wrap" id="live-balance-rings">
-                <svg class="rings-svg" viewBox="0 0 146 146" aria-label="Anillos de energía, sueño y cortisol">
+                <svg class="rings-svg" viewBox="0 0 146 146" aria-label="Anillos de energía, sueño y estrés percibido">
                   <circle class="ring-track" cx="73" cy="73" r="58"/>
                   <circle class="ring-track" cx="73" cy="73" r="43"/>
                   <circle class="ring-track" cx="73" cy="73" r="28"/>
@@ -2922,7 +3002,7 @@
                   <span class="ring-item-val" id="ring-val-sleep" style="color:var(--accent-sleep);">--h</span>
                 </button>
                 <button type="button" class="ring-item" data-ring-focus="cortisol">
-                  <span class="ring-item-lead"><span class="dot-swatch" style="background:var(--accent-cortisol);"></span>Cortisol</span>
+                  <span class="ring-item-lead"><span class="dot-swatch" style="background:var(--accent-cortisol);"></span>Estrés percibido</span>
                   <span class="ring-item-val" id="ring-val-cortisol" style="color:var(--accent-cortisol);">--%</span>
                 </button>
               </div>
@@ -2950,16 +3030,16 @@
             <div class="win-grab" title="Arrastra para mover · Doble toque para centrar"><span></span></div>
             <div class="card-header" style="margin-bottom:6px;">
               <div>
-                <h2 class="card-title">Energía vs. Cortisol</h2>
-                <p class="card-subtitle" id="profile-proj-sub">22 años · 76 kg</p>
+                <h2 class="card-title">Energía vs. Estrés percibido</h2>
+                <p class="card-subtitle" id="profile-proj-sub">Modelo ilustrativo base</p>
               </div>
             </div>
             <div class="legend-pills">
               <span class="legend-pill"><span class="dot-swatch" style="background:var(--accent-energy);"></span>Energía</span>
-              <span class="legend-pill"><span class="dot-swatch" style="background:var(--accent-cortisol);"></span>Cortisol</span>
+              <span class="legend-pill"><span class="dot-swatch" style="background:var(--accent-cortisol);"></span>Estrés percibido</span>
             </div>
             <div class="chart-box chart-box-compact">
-              <canvas id="chart-main" aria-label="Gráfico de Energía vs Cortisol"></canvas>
+              <canvas id="chart-main" aria-label="Gráfico de Energía vs Estrés percibido"></canvas>
               <div class="chart-offline" id="chart-offline-main" hidden>
                 <strong>Gráfico no disponible</strong>
                 <span>Chart.js local no cargó.</span>
@@ -2972,7 +3052,7 @@
                 <span class="sim-kpi-val" id="sim-final-energy" style="color:var(--accent-energy);">--%</span>
               </div>
               <div class="sim-kpi">
-                <span class="sim-kpi-lbl">Cortisol</span>
+                <span class="sim-kpi-lbl">Estrés percibido</span>
                 <span class="sim-kpi-val" id="sim-final-cortisol" style="color:var(--accent-cortisol);">--%</span>
               </div>
               <div class="sim-kpi">
@@ -2980,6 +3060,8 @@
                 <span class="sim-kpi-val" id="sim-crossover" style="color:var(--accent-sleep);">Sem. --</span>
               </div>
             </div>
+
+            <p class="sim-disclaimer">Proyecciones ilustrativas, no predicciones clínicas ni médicas.</p>
 
             <div class="metric-group metric-group-compact">
               <div class="metric-row">
@@ -2991,7 +3073,7 @@
                   <button type="button" class="step-btn" data-step-target="sim-sleep" data-step="-0.5" aria-label="Reducir sueño">
                     <svg class="ico ico-sm" viewBox="0 0 24 24"><path d="M5 12h14"/></svg>
                   </button>
-                  <input type="range" class="range-sleep" id="sim-sleep" min="5" max="10" step="0.5" value="9">
+                  <input type="range" class="range-sleep" id="sim-sleep" min="5" max="10" step="0.5" value="9" aria-label="Sueño simulado en horas" aria-valuemin="5" aria-valuemax="10" aria-valuenow="9" aria-valuetext="9.0 horas">
                   <button type="button" class="step-btn" data-step-target="sim-sleep" data-step="0.5" aria-label="Aumentar sueño">
                     <svg class="ico ico-sm" viewBox="0 0 24 24"><path d="M5 12h14M12 5v14"/></svg>
                   </button>
@@ -3007,7 +3089,7 @@
                   <button type="button" class="step-btn" data-step-target="sim-consistency" data-step="-5" aria-label="Reducir constancia">
                     <svg class="ico ico-sm" viewBox="0 0 24 24"><path d="M5 12h14"/></svg>
                   </button>
-                  <input type="range" class="range-energy" id="sim-consistency" min="20" max="100" step="5" value="65">
+                  <input type="range" class="range-energy" id="sim-consistency" min="20" max="100" step="5" value="65" aria-label="Constancia simulada en porcentaje" aria-valuemin="20" aria-valuemax="100" aria-valuenow="65" aria-valuetext="65%">
                   <button type="button" class="step-btn" data-step-target="sim-consistency" data-step="5" aria-label="Aumentar constancia">
                     <svg class="ico ico-sm" viewBox="0 0 24 24"><path d="M5 12h14M12 5v14"/></svg>
                   </button>
@@ -3023,7 +3105,7 @@
                   <button type="button" class="step-btn" data-step-target="sim-weeks" data-step="-1" aria-label="Reducir semanas">
                     <svg class="ico ico-sm" viewBox="0 0 24 24"><path d="M5 12h14"/></svg>
                   </button>
-                  <input type="range" id="sim-weeks" min="4" max="24" step="1" value="8">
+                  <input type="range" id="sim-weeks" min="4" max="24" step="1" value="8" aria-label="Horizonte en semanas" aria-valuemin="4" aria-valuemax="24" aria-valuenow="8" aria-valuetext="8 semanas">
                   <button type="button" class="step-btn" data-step-target="sim-weeks" data-step="1" aria-label="Aumentar semanas">
                     <svg class="ico ico-sm" viewBox="0 0 24 24"><path d="M5 12h14M12 5v14"/></svg>
                   </button>
@@ -3088,9 +3170,9 @@
     </section>
 
     <!-- =================================================================
-         VIEW 3: TABLA (LIMPIA Y FÁCIL DE LEER)
+         VIEW 3: HISTORIAL (LIMPIO Y FÁCIL DE LEER)
          ================================================================= -->
-    <section class="view-section" id="view-tabla" aria-label="Tabla de registros">
+    <section class="view-section" id="view-tabla" aria-label="Historial de registros">
       <div class="search-wrap">
         <svg class="ico ico-sm search-icon" viewBox="0 0 24 24" aria-hidden="true">
           <circle cx="11" cy="11" r="8"/>
@@ -3102,7 +3184,7 @@
         </button>
       </div>
 
-      <div class="deck-tabs" id="table-filters">
+      <div class="deck-tabs" id="table-filters" role="group" aria-label="Filtros del historial">
         <button type="button" class="deck-chip active" data-filter="all">Todos</button>
         <button type="button" class="deck-chip" data-filter="7d">7 días</button>
         <button type="button" class="deck-chip" data-filter="optimal">Óptimos</button>
@@ -3110,17 +3192,22 @@
         <button type="button" class="deck-chip" data-filter="notes">Notas</button>
       </div>
 
+      <div class="demo-banner" id="history-demo-banner" hidden role="status" aria-live="polite">
+        <span id="history-demo-banner-text">Registros de ejemplo marcados como «Ejemplo».</span>
+        <button type="button" class="micro-pill" id="btn-remove-demo-history">Quitar datos de ejemplo</button>
+      </div>
+
       <div class="records-list" id="records-list"></div>
     </section>
 
     <!-- =================================================================
-         VIEW 4: BÓVEDA DE AJUSTES (INTUITIVA Y DESLIZABLE)
+         VIEW 4: DATOS Y AJUSTES
          ================================================================= -->
-    <section class="view-section" id="view-ajustes" aria-label="Bóveda de Ajustes">
-      <div class="deck-tabs" data-deck-tabs="ajustes-deck" role="tablist" aria-label="Secciones de ajustes">
-        <button type="button" class="deck-chip active" data-slide="0">Visual</button>
-        <button type="button" class="deck-chip" data-slide="1">Sueño y Avisos</button>
-        <button type="button" class="deck-chip" data-slide="2">Bóveda</button>
+    <section class="view-section" id="view-ajustes" aria-label="Datos y ajustes">
+      <div class="deck-tabs" data-deck-tabs="ajustes-deck" role="tablist" aria-label="Secciones de datos y ajustes">
+        <button type="button" class="deck-chip active" role="tab" aria-selected="true" data-slide="0">Apariencia</button>
+        <button type="button" class="deck-chip" role="tab" aria-selected="false" data-slide="1">Perfil y avisos</button>
+        <button type="button" class="deck-chip" role="tab" aria-selected="false" data-slide="2">Datos y ajustes</button>
       </div>
 
       <div class="swipe-deck" id="ajustes-deck">
@@ -3188,96 +3275,98 @@
 
             <div class="setting-row">
               <div class="setting-lead">
-                <span class="set-ico sky" aria-hidden="true">
-                  <svg class="ico" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="4"/><path d="M3 12h18"/></svg>
+                <span class="set-ico teal" aria-hidden="true">
+                  <svg class="ico" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="6" rx="2"/><rect x="3" y="14" width="18" height="6" rx="2"/></svg>
                 </span>
                 <div class="setting-info">
-                  <span class="setting-title">Material</span>
-                  <span class="setting-desc">Transparencia</span>
+                  <span class="setting-title">Espaciado</span>
                 </div>
               </div>
-              <div class="segmented" role="group" aria-label="Material">
-                <button type="button" class="seg-btn active" data-set-glass="on">Glass</button>
-                <button type="button" class="seg-btn" data-set-glass="off">OLED</button>
+              <div class="segmented" role="group" aria-label="Espaciado">
+                <button type="button" class="seg-btn active" data-set-density="airy">Amplio</button>
+                <button type="button" class="seg-btn" data-set-density="compact">Compacto</button>
               </div>
-            </div>
-
-            <div class="setting-row" style="flex-direction:column; align-items:stretch; gap:6px;">
-              <div class="metric-head">
-                <div class="setting-lead">
-                  <span class="set-ico indigo" aria-hidden="true">
-                    <svg class="ico" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2"/></svg>
-                  </span>
-                  <span class="setting-title">Desenfoque</span>
-                </div>
-                <span class="num" id="pref-blur-val">20px</span>
-              </div>
-              <input type="range" id="pref-blur" min="0" max="32" step="2" value="20" aria-label="Desenfoque">
             </div>
 
             <div class="setting-row">
               <div class="setting-lead">
-                <span class="set-ico violet" aria-hidden="true">
+                <span class="set-ico amber" aria-hidden="true">
                   <svg class="ico" viewBox="0 0 24 24"><path d="M4 7V4h16v3M9 20h6M12 4v16"/></svg>
                 </span>
                 <div class="setting-info">
-                  <span class="setting-title">Tipografía</span>
+                  <span class="setting-title">Texto</span>
                 </div>
               </div>
-              <div class="segmented" role="group" aria-label="Tipografía">
-                <button type="button" class="seg-btn active" data-set-font="system">Sistema</button>
-                <button type="button" class="seg-btn" data-set-font="editorial">Editorial</button>
-                <button type="button" class="seg-btn" data-set-font="mono">Mono</button>
+              <div class="segmented" role="group" aria-label="Tamaño de texto">
+                <button type="button" class="seg-btn" data-set-text="compact">S</button>
+                <button type="button" class="seg-btn active" data-set-text="normal">M</button>
+                <button type="button" class="seg-btn" data-set-text="large">L</button>
               </div>
-            </div>
-
-            <div class="setting-row">
-              <div class="setting-lead">
-                <span class="set-ico rose" aria-hidden="true">
-                  <svg class="ico" viewBox="0 0 24 24"><path d="M5 12h2l3-7 4 14 3-7h2"/></svg>
-                </span>
-                <div class="setting-info">
-                  <span class="setting-title">Movimiento</span>
-                </div>
-              </div>
-              <div class="segmented" role="group" aria-label="Movimiento">
-                <button type="button" class="seg-btn active" data-set-motion="fluid">Fluido</button>
-                <button type="button" class="seg-btn" data-set-motion="reduced">Reducido</button>
-              </div>
-            </div>
-
-            <div class="setting-row">
-              <div class="setting-lead">
-                <span class="set-ico char" aria-hidden="true">
-                  <svg class="ico" viewBox="0 0 24 24"><path d="M2 12a10 10 0 0 1 20 0"/><path d="M6 12a6 6 0 0 1 12 0"/><circle cx="12" cy="12" r="2"/></svg>
-                </span>
-                <div class="setting-info">
-                  <span class="setting-title">Háptica</span>
-                  <span class="setting-desc">Vibración sutil</span>
-                </div>
-              </div>
-              <label class="switch">
-                <input type="checkbox" id="pref-haptics" checked>
-                <span class="switch-track"></span>
-              </label>
             </div>
 
             <details class="settings-more">
               <summary>
-                <span>Más ajustes visuales</span>
-                <span style="font-size:0.74rem;">▾</span>
+                <span>Avanzado</span>
+                <span aria-hidden="true">▾</span>
               </summary>
               <div class="settings-more-body">
                 <div class="setting-row">
                   <div class="setting-lead">
-                    <span class="set-ico teal" aria-hidden="true">
-                      <svg class="ico" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="6" rx="2"/><rect x="3" y="14" width="18" height="6" rx="2"/></svg>
+                    <span class="set-ico sky" aria-hidden="true">
+                      <svg class="ico" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="4"/><path d="M3 12h18"/></svg>
                     </span>
-                    <span class="setting-title">Espaciado</span>
+                    <div class="setting-info">
+                      <span class="setting-title">Material</span>
+                      <span class="setting-desc">Transparencia</span>
+                    </div>
                   </div>
-                  <div class="segmented" role="group" aria-label="Espaciado">
-                    <button type="button" class="seg-btn active" data-set-density="airy">Amplio</button>
-                    <button type="button" class="seg-btn" data-set-density="compact">Compacto</button>
+                  <div class="segmented" role="group" aria-label="Material">
+                    <button type="button" class="seg-btn active" data-set-glass="on">Glass</button>
+                    <button type="button" class="seg-btn" data-set-glass="off">OLED</button>
+                  </div>
+                </div>
+
+                <div class="setting-row" style="flex-direction:column; align-items:stretch; gap:6px;">
+                  <div class="metric-head">
+                    <div class="setting-lead">
+                      <span class="set-ico indigo" aria-hidden="true">
+                        <svg class="ico" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2"/></svg>
+                      </span>
+                      <span class="setting-title">Desenfoque</span>
+                    </div>
+                    <span class="num" id="pref-blur-val">20px</span>
+                  </div>
+                  <input type="range" id="pref-blur" min="0" max="32" step="2" value="20" aria-label="Desenfoque en píxeles" aria-valuemin="0" aria-valuemax="32" aria-valuenow="20" aria-valuetext="20 píxeles">
+                </div>
+
+                <div class="setting-row">
+                  <div class="setting-lead">
+                    <span class="set-ico violet" aria-hidden="true">
+                      <svg class="ico" viewBox="0 0 24 24"><path d="M4 7V4h16v3M9 20h6M12 4v16"/></svg>
+                    </span>
+                    <div class="setting-info">
+                      <span class="setting-title">Tipografía</span>
+                    </div>
+                  </div>
+                  <div class="segmented" role="group" aria-label="Tipografía">
+                    <button type="button" class="seg-btn active" data-set-font="system">Sistema</button>
+                    <button type="button" class="seg-btn" data-set-font="editorial">Editorial</button>
+                    <button type="button" class="seg-btn" data-set-font="mono">Mono</button>
+                  </div>
+                </div>
+
+                <div class="setting-row">
+                  <div class="setting-lead">
+                    <span class="set-ico rose" aria-hidden="true">
+                      <svg class="ico" viewBox="0 0 24 24"><path d="M5 12h2l3-7 4 14 3-7h2"/></svg>
+                    </span>
+                    <div class="setting-info">
+                      <span class="setting-title">Movimiento</span>
+                    </div>
+                  </div>
+                  <div class="segmented" role="group" aria-label="Movimiento">
+                    <button type="button" class="seg-btn active" data-set-motion="fluid">Fluido</button>
+                    <button type="button" class="seg-btn" data-set-motion="reduced">Reducido</button>
                   </div>
                 </div>
 
@@ -3286,20 +3375,29 @@
                     <span class="set-ico amber" aria-hidden="true">
                       <svg class="ico" viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="4"/></svg>
                     </span>
-                    <span class="setting-title">Bordes / Texto</span>
+                    <span class="setting-title">Bordes</span>
                   </div>
-                  <div style="display:inline-flex; gap:5px; flex-wrap:wrap; justify-content:flex-end;">
-                    <div class="segmented" role="group" aria-label="Radio de bordes">
-                      <button type="button" class="seg-btn" data-set-radius="18">18</button>
-                      <button type="button" class="seg-btn active" data-set-radius="26">26</button>
-                      <button type="button" class="seg-btn" data-set-radius="32">32</button>
-                    </div>
-                    <div class="segmented" role="group" aria-label="Tamaño de texto">
-                      <button type="button" class="seg-btn" data-set-text="compact">S</button>
-                      <button type="button" class="seg-btn active" data-set-text="normal">M</button>
-                      <button type="button" class="seg-btn" data-set-text="large">L</button>
+                  <div class="segmented" role="group" aria-label="Radio de bordes">
+                    <button type="button" class="seg-btn" data-set-radius="18">18</button>
+                    <button type="button" class="seg-btn active" data-set-radius="26">26</button>
+                    <button type="button" class="seg-btn" data-set-radius="32">32</button>
+                  </div>
+                </div>
+
+                <div class="setting-row">
+                  <div class="setting-lead">
+                    <span class="set-ico char" aria-hidden="true">
+                      <svg class="ico" viewBox="0 0 24 24"><path d="M2 12a10 10 0 0 1 20 0"/><path d="M6 12a6 6 0 0 1 12 0"/><circle cx="12" cy="12" r="2"/></svg>
+                    </span>
+                    <div class="setting-info">
+                      <span class="setting-title">Háptica</span>
+                      <span class="setting-desc">Vibración sutil</span>
                     </div>
                   </div>
+                  <label class="switch">
+                    <input type="checkbox" id="pref-haptics" aria-label="Háptica y vibración sutil" checked>
+                    <span class="switch-track"></span>
+                  </label>
                 </div>
 
                 <div class="setting-row">
@@ -3313,7 +3411,7 @@
                     </div>
                   </div>
                   <label class="switch">
-                    <input type="checkbox" id="pref-holo-preview" checked>
+                    <input type="checkbox" id="pref-holo-preview" aria-label="Insignia holográfica" checked>
                     <span class="switch-track"></span>
                   </label>
                 </div>
@@ -3344,13 +3442,14 @@
                 </span>
                 <div class="setting-info">
                   <span class="setting-title">Edad / Peso</span>
+                  <span class="setting-desc">Opcional · ajuste ilustrativo del simulador</span>
                 </div>
               </div>
-              <div style="display:inline-flex; align-items:center; gap:5px;">
-                <input type="number" class="num-input" id="pref-age" min="12" max="100" value="22" aria-label="Edad" style="width:58px;">
-                <span style="font-size:0.72rem; color:var(--text-muted);">a</span>
-                <input type="number" class="num-input" id="pref-weight" min="30" max="250" value="76" aria-label="Peso en kilogramos" style="width:58px;">
-                <span style="font-size:0.72rem; color:var(--text-muted);">kg</span>
+              <div style="display:inline-flex; align-items:center; gap:5px; flex-wrap:wrap; justify-content:flex-end;">
+                <input type="number" class="num-input" id="pref-age" min="12" max="100" value="" placeholder="--" aria-label="Edad opcional" style="width:60px;">
+                <span style="font-size:0.75rem; color:var(--text-muted);">a</span>
+                <input type="number" class="num-input" id="pref-weight" min="30" max="250" value="" placeholder="--" aria-label="Peso opcional en kilogramos" style="width:60px;">
+                <span style="font-size:0.75rem; color:var(--text-muted);">kg</span>
               </div>
             </div>
 
@@ -3364,11 +3463,11 @@
                 </div>
               </div>
               <div style="display:inline-flex; align-items:center; gap:6px;">
-                <button type="button" class="step-btn" style="width:36px;height:36px;" id="btn-goal-sleep-dec" aria-label="Restar meta de sueño">
+                <button type="button" class="step-btn" id="btn-goal-sleep-dec" aria-label="Restar meta de sueño">
                   <svg class="ico ico-sm" viewBox="0 0 24 24"><path d="M5 12h14"/></svg>
                 </button>
-                <strong class="num" id="goal-sleep-val" style="min-width:44px; text-align:center;">9.0h</strong>
-                <button type="button" class="step-btn" style="width:36px;height:36px;" id="btn-goal-sleep-inc" aria-label="Sumar meta de sueño">
+                <strong class="num" id="goal-sleep-val" style="min-width:46px; text-align:center;">9.0h</strong>
+                <button type="button" class="step-btn" id="btn-goal-sleep-inc" aria-label="Sumar meta de sueño">
                   <svg class="ico ico-sm" viewBox="0 0 24 24"><path d="M5 12h14M12 5v14"/></svg>
                 </button>
               </div>
@@ -3384,11 +3483,11 @@
                 </div>
               </div>
               <div style="display:inline-flex; align-items:center; gap:6px;">
-                <button type="button" class="step-btn" style="width:36px;height:36px;" id="btn-goal-weeks-dec" aria-label="Restar semanas">
+                <button type="button" class="step-btn" id="btn-goal-weeks-dec" aria-label="Restar semanas">
                   <svg class="ico ico-sm" viewBox="0 0 24 24"><path d="M5 12h14"/></svg>
                 </button>
-                <strong class="num" id="goal-weeks-val" style="min-width:44px; text-align:center;">8 s</strong>
-                <button type="button" class="step-btn" style="width:36px;height:36px;" id="btn-goal-weeks-inc" aria-label="Sumar semanas">
+                <strong class="num" id="goal-weeks-val" style="min-width:46px; text-align:center;">8 s</strong>
+                <button type="button" class="step-btn" id="btn-goal-weeks-inc" aria-label="Sumar semanas">
                   <svg class="ico ico-sm" viewBox="0 0 24 24"><path d="M5 12h14M12 5v14"/></svg>
                 </button>
               </div>
@@ -3401,12 +3500,13 @@
                 </span>
                 <div class="setting-info">
                   <span class="setting-title">Dormir</span>
+                  <span class="setting-desc">Opcional</span>
                 </div>
               </div>
               <div style="display:inline-flex; align-items:center; gap:8px;">
-                <input type="time" class="time-input" id="pref-sleep-time" value="22:30" aria-label="Hora dormir">
+                <input type="time" class="time-input" id="pref-sleep-time" value="" aria-label="Hora opcional para dormir">
                 <label class="switch">
-                  <input type="checkbox" id="pref-sleep-remind">
+                  <input type="checkbox" id="pref-sleep-remind" aria-label="Activar aviso para dormir">
                   <span class="switch-track"></span>
                 </label>
               </div>
@@ -3419,12 +3519,13 @@
                 </span>
                 <div class="setting-info">
                   <span class="setting-title">Respirar 4-6</span>
+                  <span class="setting-desc">Opcional</span>
                 </div>
               </div>
               <div style="display:inline-flex; align-items:center; gap:8px;">
-                <input type="time" class="time-input" id="pref-breath-time" value="15:30" aria-label="Hora respiración">
+                <input type="time" class="time-input" id="pref-breath-time" value="" aria-label="Hora opcional para respirar">
                 <label class="switch">
-                  <input type="checkbox" id="pref-breath-remind">
+                  <input type="checkbox" id="pref-breath-remind" aria-label="Activar aviso para respirar">
                   <span class="switch-track"></span>
                 </label>
               </div>
@@ -3477,7 +3578,7 @@
                   <span class="setting-desc" id="notif-perm-status">Sin solicitar</span>
                 </div>
               </div>
-              <button type="button" class="micro-pill" style="min-height:36px; padding:0 12px;" id="btn-request-notif">Permitir</button>
+              <button type="button" class="micro-pill" id="btn-request-notif">Permitir</button>
             </div>
 
             <div class="rem-section">
@@ -3486,7 +3587,7 @@
                   Avisos personalizados
                   <span class="rem-count-pill" id="custom-rem-count">0</span>
                 </span>
-                <button type="button" class="micro-pill" id="btn-add-reminder" style="min-height:32px; padding:0 11px;">+ Nuevo</button>
+                <button type="button" class="micro-pill" id="btn-add-reminder">+ Nuevo</button>
               </div>
               <div class="rem-list" id="custom-reminders-list"></div>
             </div>
@@ -3500,12 +3601,12 @@
                   <span class="setting-title">Bienvenida</span>
                 </div>
               </div>
-              <button type="button" class="micro-pill" style="min-height:36px; padding:0 12px;" id="btn-open-welcome">Ver guía</button>
+              <button type="button" class="micro-pill" id="btn-open-welcome">Ver guía</button>
             </div>
           </article>
         </div>
 
-        <!-- SLIDE 3: BÓVEDA DE DATOS -->
+        <!-- SLIDE 3: DATOS Y AJUSTES -->
         <div class="deck-slide">
           <article class="card glass">
             <div class="win-grab" title="Arrastra para mover · Doble toque para centrar"><span></span></div>
@@ -3515,8 +3616,8 @@
                   <svg class="ico" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="12" cy="12" r="3"/><path d="M12 9v6"/></svg>
                 </span>
                 <div>
-                  <h2 class="card-title">Bóveda</h2>
-                  <p class="card-subtitle"><span class="num" id="app-version-label">v2.4.2</span> · Respaldos</p>
+                  <h2 class="card-title">Datos y ajustes</h2>
+                  <p class="card-subtitle"><span class="num" id="app-version-label">v2.4.5</span> · Respaldos y privacidad</p>
                 </div>
               </div>
             </div>
@@ -3539,6 +3640,16 @@
             <button type="button" class="btn btn-block" id="btn-import-json" style="margin-top:8px;">Importar JSON</button>
             <input type="file" id="import-file-input" accept=".json,application/json" hidden>
 
+            <div class="setting-row" id="demo-data-row" hidden style="margin-top:8px;">
+              <div class="setting-lead">
+                <div class="setting-info">
+                  <span class="setting-title">Datos de ejemplo</span>
+                  <span class="setting-desc" id="demo-data-count">Cargados localmente</span>
+                </div>
+              </div>
+              <button type="button" class="micro-pill" id="btn-remove-demo-settings">Quitar</button>
+            </div>
+
             <div class="setting-row" style="margin-top:8px;">
               <div class="setting-lead">
                 <span class="set-ico slate" aria-hidden="true">
@@ -3546,33 +3657,39 @@
                 </span>
                 <div class="setting-info">
                   <span class="setting-title">Parches directos</span>
-                  <span class="setting-desc" id="update-status-desc">Al día</span>
+                  <span class="setting-desc" id="update-status-desc">Revisión manual</span>
                 </div>
               </div>
-              <button type="button" class="micro-pill" style="min-height:36px; padding:0 12px;" id="btn-check-update">Revisar</button>
+              <button type="button" class="micro-pill" id="btn-check-update">Revisar</button>
             </div>
 
-            <details class="diag-details" id="diag-details" style="margin-top:6px;">
+            <div class="btn-row-2" style="margin-top:8px;">
+              <button type="button" class="btn" id="btn-open-formula-settings">¿Cómo se calcula?</button>
+              <button type="button" class="btn" id="btn-open-privacy">Privacidad</button>
+            </div>
+
+            <div class="health-notice" role="note" style="margin-top:10px;">
+              Live Action no es un dispositivo médico ni diagnostica. Si tienes malestar persistente, consulta a un profesional de salud.
+            </div>
+
+            <button type="button" class="btn btn-danger btn-block" id="btn-wipe-data" style="margin-top:10px;">Borrar datos</button>
+
+            <details class="diag-details" id="diag-details" hidden style="margin-top:8px;">
               <summary>
                 <span>Centro de diagnóstico</span>
-                <span class="micro-pill num" id="diag-sw-pill">v2.4.4</span>
+                <span class="micro-pill num" id="diag-sw-pill">v2.4.5</span>
               </summary>
               <div class="diag-body">
                 <div class="diag-grid">
                   <div class="diag-kv"><span class="diag-k">Registros</span><span class="diag-v" id="diag-count">0</span></div>
                   <div class="diag-kv"><span class="diag-k">Entorno</span><span class="diag-v" id="diag-sw-state">Verificando</span></div>
-                  <div class="diag-kv"><span class="diag-k">Caché</span><span class="diag-v" id="diag-cache">live-action-v2.4.4</span></div>
+                  <div class="diag-kv"><span class="diag-k">Caché</span><span class="diag-v" id="diag-cache">live-action-v2.4.5</span></div>
                   <div class="diag-kv"><span class="diag-k">Espacio</span><span class="diag-v" id="diag-storage">0 KB</span></div>
                 </div>
                 <div class="btn-row-2" style="margin-top:2px;">
                   <button type="button" class="btn" id="btn-test-notif">Probar aviso</button>
-                  <button type="button" class="btn" id="btn-load-demo">Cargar demo</button>
-                </div>
-                <div class="btn-row-2" style="margin-top:2px;">
                   <button type="button" class="btn" id="btn-diag-welcome">Ver bienvenida</button>
-                  <button type="button" class="btn" id="btn-replay-snow">Ver nieve</button>
                 </div>
-                <button type="button" class="btn btn-danger btn-block" id="btn-wipe-data" style="margin-top:4px;">Borrar datos</button>
               </div>
             </details>
           </article>
@@ -3585,8 +3702,8 @@
         <span class="swipe-dot"></span>
       </div>
 
-      <footer class="brand-footer-clean" aria-label="Live Action v2.4.4">
-        Live Action · v2.4.4 · Local
+      <footer class="brand-footer-clean" id="brand-footer-version" aria-label="Live Action v2.4.5" title="Live Action v2.4.5">
+        Live Action · v2.4.5 · Local
       </footer>
     </section>
   </main>
@@ -3615,27 +3732,27 @@
   <!-- LIVING LIQUID GLASS BOTTOM DOCK -->
   <nav class="floating-dock" aria-label="Navegación principal">
     <div class="dock-living-aura" aria-hidden="true"></div>
-    <div class="dock-pill glass-strong" id="dock-pill">
+    <div class="dock-pill glass-strong" id="dock-pill" role="tablist" aria-label="Secciones principales">
       <span class="dock-indicator" id="dock-indicator" aria-hidden="true"></span>
-      <button type="button" class="dock-tab active" data-tab="hoy" aria-current="page">
-        <svg class="ico" viewBox="0 0 24 24">
+      <button type="button" class="dock-tab active" role="tab" aria-selected="true" aria-label="Hoy" data-tab="hoy" aria-current="page">
+        <svg class="ico" viewBox="0 0 24 24" aria-hidden="true">
           <path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/>
         </svg>
         <span>Hoy</span>
       </button>
-      <button type="button" class="dock-tab" data-tab="graficos">
-        <svg class="ico" viewBox="0 0 24 24">
+      <button type="button" class="dock-tab" role="tab" aria-selected="false" aria-label="Gráficos" data-tab="graficos">
+        <svg class="ico" viewBox="0 0 24 24" aria-hidden="true">
           <path d="M3 3v18h18"/>
           <path d="m7 14 4-4 3 3 5-6"/>
         </svg>
         <span>Gráficos</span>
       </button>
-      <button type="button" class="dock-tab" data-tab="tabla">
-        <svg class="ico" viewBox="0 0 24 24">
+      <button type="button" class="dock-tab" role="tab" aria-selected="false" aria-label="Historial" data-tab="tabla">
+        <svg class="ico" viewBox="0 0 24 24" aria-hidden="true">
           <rect x="3" y="4" width="18" height="16" rx="3"/>
           <path d="M3 10h18M9 10v10"/>
         </svg>
-        <span>Tabla</span>
+        <span>Historial</span>
       </button>
     </div>
 
@@ -3646,7 +3763,7 @@
     </button>
   </nav>
 
-  <!-- APPLE-STYLE WELCOME ONBOARDING (v2.4.2) -->
+  <!-- WELCOME ONBOARDING (v2.4.5) -->
   <div class="welcome-overlay" id="welcome-overlay" hidden role="dialog" aria-modal="true" aria-labelledby="ob-title-0">
     <div class="welcome-card glass-strong" id="welcome-card">
       <div class="win-grab" data-win-drag="welcome-card" title="Arrastra para mover"><span></span></div>
@@ -3673,7 +3790,7 @@
             </svg>
           </div>
           <h2 class="ob-title" id="ob-title-0">Bienvenido a Live Action</h2>
-          <p class="ob-lead">Tu espacio diario para medir descanso, energía y cortisol sin cuentas ni conexión.</p>
+          <p class="ob-lead">Tu espacio diario para registrar descanso, energía y estrés percibido (autorreporte), sin cuentas ni conexión.</p>
         </div>
 
         <div class="ob-features">
@@ -3681,22 +3798,29 @@
             <span class="set-ico mint" aria-hidden="true"><svg class="ico" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></span>
             <div class="ob-feature-copy">
               <strong>Registro en segundos</strong>
-              <span>Sueño, energía, cortisol y 4 hábitos clave.</span>
+              <span>Sueño, energía, estrés percibido (autorreporte) y 4 hábitos clave.</span>
             </div>
           </div>
           <div class="ob-feature-row">
             <span class="set-ico sky" aria-hidden="true"><svg class="ico" viewBox="0 0 24 24"><path d="M17.7 7.7A7 7 0 1 0 19 13H5"/></svg></span>
             <div class="ob-feature-copy">
-              <strong>Respirar 4-6 y ventanas móviles</strong>
-              <span>Pausas guiadas y paneles Liquid Glass que mueves a tu gusto.</span>
+              <strong>Respirar 4-6 y hábitos</strong>
+              <span>Pausas guiadas sin inventar datos que no registraste.</span>
             </div>
           </div>
           <div class="ob-feature-row">
             <span class="set-ico indigo" aria-hidden="true"><svg class="ico" viewBox="0 0 24 24"><path d="M3 3v18h18"/><path d="m7 14 4-4 3 3 5-6"/></svg></span>
             <div class="ob-feature-copy">
-              <strong>Simulador 100% local</strong>
-              <span>Todo se guarda únicamente en tu dispositivo.</span>
+              <strong>100% local en tu dispositivo</strong>
+              <span>Nada sale del teléfono. Puedes exportar y borrar cuando quieras.</span>
             </div>
+          </div>
+        </div>
+
+        <div class="health-notice" role="note" style="margin-top:8px;">
+          Live Action no es un dispositivo médico ni diagnostica. Si tienes malestar persistente, consulta a un profesional de salud.
+          <div style="margin-top:4px;">
+            <button type="button" class="info-link-btn" id="btn-ob-privacy">Ver política de privacidad</button>
           </div>
         </div>
       </div>
@@ -3704,8 +3828,8 @@
       <!-- PASO 1: EDAD Y PESO -->
       <div class="ob-step" data-ob-step="1">
         <div class="ob-hero-head">
-          <h2 class="ob-title">Tu perfil</h2>
-          <p class="ob-lead">Calibra las proyecciones de energía y recuperación según tu edad y peso.</p>
+          <h2 class="ob-title">Tu perfil (opcional)</h2>
+          <p class="ob-lead">Puedes dejarlos vacíos. Si los completas, solo aplican un ajuste ilustrativo menor en el simulador.</p>
         </div>
 
         <div class="ob-profile-box">
@@ -3714,12 +3838,12 @@
               <span class="set-ico sky" aria-hidden="true"><svg class="ico" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 20a8 8 0 0 1 16 0"/></svg></span>
               <div class="setting-info">
                 <span class="setting-title">Edad</span>
-                <span class="setting-desc">Años</span>
+                <span class="setting-desc">Opcional · años</span>
               </div>
             </div>
             <div class="ob-stepper-group">
               <button type="button" class="step-btn" id="ob-age-dec" aria-label="Restar edad"><svg class="ico ico-sm" viewBox="0 0 24 24"><path d="M5 12h14"/></svg></button>
-              <input type="number" class="num-input" id="ob-age" min="12" max="100" value="22" aria-label="Tu edad" style="width:62px;">
+              <input type="number" class="num-input" id="ob-age" min="12" max="100" value="" placeholder="--" aria-label="Tu edad opcional" style="width:62px;">
               <button type="button" class="step-btn" id="ob-age-inc" aria-label="Sumar edad"><svg class="ico ico-sm" viewBox="0 0 24 24"><path d="M5 12h14M12 5v14"/></svg></button>
             </div>
           </div>
@@ -3729,12 +3853,12 @@
               <span class="set-ico mint" aria-hidden="true"><svg class="ico" viewBox="0 0 24 24"><path d="M6 19h12l-1.5-10h-9L6 19Z"/><circle cx="12" cy="6" r="2.5"/></svg></span>
               <div class="setting-info">
                 <span class="setting-title">Peso</span>
-                <span class="setting-desc">Kilogramos</span>
+                <span class="setting-desc">Opcional · kilogramos</span>
               </div>
             </div>
             <div class="ob-stepper-group">
               <button type="button" class="step-btn" id="ob-weight-dec" aria-label="Restar peso"><svg class="ico ico-sm" viewBox="0 0 24 24"><path d="M5 12h14"/></svg></button>
-              <input type="number" class="num-input" id="ob-weight" min="30" max="250" value="76" aria-label="Tu peso" style="width:62px;">
+              <input type="number" class="num-input" id="ob-weight" min="30" max="250" value="" placeholder="--" aria-label="Tu peso opcional" style="width:62px;">
               <button type="button" class="step-btn" id="ob-weight-inc" aria-label="Sumar peso"><svg class="ico ico-sm" viewBox="0 0 24 24"><path d="M5 12h14M12 5v14"/></svg></button>
             </div>
           </div>
@@ -3816,21 +3940,21 @@
         <div class="segmented" style="width:100%; justify-content:space-between;" role="tablist" aria-label="Ejemplo de tres pestañas">
           <button type="button" class="seg-btn active" data-ob-tab="0" style="flex:1;">Hoy</button>
           <button type="button" class="seg-btn" data-ob-tab="1" style="flex:1;">Gráficos</button>
-          <button type="button" class="seg-btn" data-ob-tab="2" style="flex:1;">Tabla</button>
+          <button type="button" class="seg-btn" data-ob-tab="2" style="flex:1;">Historial</button>
         </div>
 
         <div class="ob-showcase">
           <div class="ob-showcase-pane active" data-ob-pane="0">
             <div class="ob-mini-hero">
               <div>
-                <div style="font-size:0.72rem; color:var(--text-muted);">Disponibilidad</div>
+                <div style="font-size:0.75rem; color:var(--text-muted);">Disponibilidad</div>
                 <strong style="font-size:0.88rem;">Estado óptimo</strong>
               </div>
               <strong class="num" style="font-size:1.45rem; color:var(--accent-primary);">84%</strong>
             </div>
             <div class="ob-mini-kpis">
               <div class="ob-mini-tile"><span>Energía</span><strong style="color:var(--accent-energy);">78%</strong></div>
-              <div class="ob-mini-tile"><span>Cortisol</span><strong style="color:var(--accent-cortisol);">28%</strong></div>
+              <div class="ob-mini-tile"><span>Estrés perc.</span><strong style="color:var(--accent-cortisol);">28%</strong></div>
               <div class="ob-mini-tile"><span>Sueño</span><strong style="color:var(--accent-sleep);">8.0h</strong></div>
             </div>
             <div style="font-size:0.75rem; color:var(--text-muted);">Registra tu día, respira 4-6 o marca tus 4 hábitos deslizando hacia los lados.</div>
@@ -3838,15 +3962,15 @@
 
           <div class="ob-showcase-pane" data-ob-pane="1">
             <div style="display:flex; justify-content:space-between; font-size:0.76rem;">
-              <strong>Energía vs. Cortisol</strong>
-              <span class="num" style="color:var(--accent-primary);">Equilibrio Sem. 4</span>
+              <strong>Energía vs. Estrés percibido</strong>
+              <span class="num" style="color:var(--accent-primary);">Ilustrativo</span>
             </div>
             <svg viewBox="0 0 260 76" width="100%" height="76" fill="none" aria-hidden="true">
               <path d="M8 58 Q 95 44, 150 32 T 252 14" stroke="#34D399" stroke-width="2.8" stroke-linecap="round"/>
               <path d="M8 18 Q 95 34, 150 46 T 252 62" stroke="#F59E0B" stroke-width="2.4" stroke-dasharray="5 4" stroke-linecap="round"/>
               <circle cx="136" cy="36" r="4" fill="#38BDF8"/>
             </svg>
-            <div style="font-size:0.75rem; color:var(--text-muted);">Ajusta horas de sueño y constancia para simular tu recuperación.</div>
+            <div style="font-size:0.75rem; color:var(--text-muted);">Ajusta horas de sueño y constancia para explorar escenarios ilustrativos.</div>
           </div>
 
           <div class="ob-showcase-pane" data-ob-pane="2">
@@ -3881,8 +4005,8 @@
               </div>
             </div>
             <div style="display:inline-flex; align-items:center; gap:8px;">
-              <input type="time" class="time-input" id="ob-sleep-time" value="22:30" aria-label="Hora dormir">
-              <label class="switch"><input type="checkbox" id="ob-sleep-remind" checked><span class="switch-track"></span></label>
+              <input type="time" class="time-input" id="ob-sleep-time" value="" aria-label="Hora opcional para dormir">
+              <label class="switch"><input type="checkbox" id="ob-sleep-remind" aria-label="Activar recordatorio para dormir"><span class="switch-track"></span></label>
             </div>
           </div>
 
@@ -3894,8 +4018,8 @@
               </div>
             </div>
             <div style="display:inline-flex; align-items:center; gap:8px;">
-              <input type="time" class="time-input" id="ob-breath-time" value="15:30" aria-label="Hora respirar">
-              <label class="switch"><input type="checkbox" id="ob-breath-remind"><span class="switch-track"></span></label>
+              <input type="time" class="time-input" id="ob-breath-time" value="" aria-label="Hora opcional para respirar">
+              <label class="switch"><input type="checkbox" id="ob-breath-remind" aria-label="Activar recordatorio para respirar"><span class="switch-track"></span></label>
             </div>
           </div>
         </div>
@@ -3910,7 +4034,7 @@
     </div>
   </div>
 
-  <!-- CUSTOM REMINDER EDITOR MODAL (v2.4.4) -->
+  <!-- CUSTOM REMINDER EDITOR MODAL (v2.4.5) -->
   <div class="modal-backdrop" id="rem-modal-backdrop" hidden role="dialog" aria-modal="true" aria-labelledby="rem-modal-title">
     <div class="modal-card rem-editor-card glass-strong" id="rem-modal-card">
       <div class="win-grab" data-win-drag="rem-modal-card" title="Arrastra para mover"><span></span></div>
@@ -4010,7 +4134,7 @@
         <select class="rem-select" id="rem-tab-select">
           <option value="hoy">Hoy / Registro</option>
           <option value="graficos">Gráficos</option>
-          <option value="tabla">Tabla</option>
+          <option value="tabla">Historial</option>
         </select>
       </div>
 
@@ -4032,18 +4156,6 @@
     </div>
   </div>
 
-  <!-- ONE-TIME INTERACTIVE CHRISTMAS SNOW OVERLAY (v2.4.3) -->
-  <div class="snow-overlay" id="snow-overlay" hidden role="dialog" aria-modal="true" aria-label="Felices fiestas">
-    <canvas class="snow-canvas" id="snow-canvas"></canvas>
-    <div class="snow-card glass-strong">
-      <span class="snow-kicker">Edición de temporada</span>
-      <h3 class="snow-title">Felices fiestas</h3>
-      <p class="snow-sub">Toca o desliza los copos de nieve para desintegrarlos.</p>
-      <span class="snow-meta" id="snow-pop-count">0 copos desintegrados</span>
-      <button type="button" class="btn btn-primary btn-block" id="btn-close-snow" style="margin-top:4px;">Entrar a Live Action</button>
-    </div>
-  </div>
-
   <!-- TOAST -->
   <div class="toast glass-strong" id="toast" hidden role="status" aria-live="polite">
     <span id="toast-text"></span>
@@ -4054,11 +4166,9 @@
     (function () {
       'use strict';
 
-      const APP_VERSION = '2.4.4';
-      const ONBOARDING_SERIES = '2.4.4';
-      const SW_CACHE_NAME = 'live-action-v2.4.4';
-      const SNOW_SEASON_VERSION = '2.4.3';
-      const XMAS_END_MS = new Date(2026, 11, 23, 13, 0, 0).getTime();
+      const APP_VERSION = '2.4.5';
+      const ONBOARDING_SERIES = '2.4.5';
+      const SW_CACHE_NAME = 'live-action-v2.4.5';
       const OPTIMAL_THRESHOLD = 70;
       const FATIGUE_THRESHOLD = 48;
       const STORAGE_KEY = 'liveActionV2Data';
@@ -4068,7 +4178,7 @@
       const SNOOZE_KEY = 'liveActionNotifSnooze';
       const PATCH_URLS = [
         './patch.json',
-        'https://ais-pre-5ufvn5olsclmjzblgapfkf-610333610309.us-west1.run.app/patch.json'
+        'https://raw.githubusercontent.com/sonex-bit/Live-Action/main/patch.json'
       ];
       const UPDATE_JSON_URL = 'https://github.com/sonex-bit/Live-Action/releases/latest/download/update.json';
       const BREATH_CYCLES = 10;
@@ -4205,24 +4315,66 @@
         return (h.breathing ? 1 : 0) + (h.dump ? 1 : 0) + (h.noScreens ? 1 : 0) + (h.movement ? 1 : 0);
       }
 
-      function sanitizeEntry(raw) {
+      function isFiniteNum(v) {
+        if (v === null || v === undefined || v === '') return false;
+        const n = Number(v);
+        return Number.isFinite(n);
+      }
+
+      function hasMetrics(e) {
+        return Boolean(e && isFiniteNum(e.sleep) && isFiniteNum(e.energy) && isFiniteNum(e.cortisol));
+      }
+
+      function parseOptionalInt(raw, min, max) {
+        if (raw === null || raw === undefined || String(raw).trim() === '') return null;
+        const n = Number(raw);
+        if (!Number.isFinite(n)) return null;
+        return Math.round(clamp(n, min, max));
+      }
+
+      function sanitizeEntry(raw, opts) {
+        const strict = Boolean(opts && opts.strict);
         if (!raw || typeof raw !== 'object') return null;
         const date = typeof raw.date === 'string' ? raw.date.trim() : '';
         if (!isValidISODate(date)) return null;
-        const sleep = Math.round(clamp(raw.sleep != null ? raw.sleep : 7.5, 3, 12) * 2) / 2;
-        const energy = Math.round(clamp(raw.energy != null ? raw.energy : 55, 0, 100));
-        const cortisol = Math.round(clamp(raw.cortisol != null ? raw.cortisol : 45, 0, 100));
+
         const habits = sanitizeHabits(raw.habits);
         const note = typeof raw.note === 'string' ? raw.note.slice(0, 2000) : '';
-        const updatedAt = Number.isFinite(Number(raw.updatedAt)) ? Number(raw.updatedAt) : Date.now();
-        return { date, sleep, energy, cortisol, habits, note, updatedAt };
+        const isDemo = Boolean(raw.isDemo);
+        const updatedAt = isFiniteNum(raw.updatedAt) ? Number(raw.updatedAt) : Date.now();
+
+        const rawSleepPresent = raw.sleep !== null && raw.sleep !== undefined && raw.sleep !== '';
+        const rawEnergyPresent = raw.energy !== null && raw.energy !== undefined && raw.energy !== '';
+        const rawCortisolPresent = raw.cortisol !== null && raw.cortisol !== undefined && raw.cortisol !== '';
+        const anyMetricPresent = rawSleepPresent || rawEnergyPresent || rawCortisolPresent;
+        const allMetricsPresent = rawSleepPresent && rawEnergyPresent && rawCortisolPresent;
+
+        if (!anyMetricPresent) {
+          if (strict && countHabits(habits) === 0 && !note.trim()) return null;
+          return { date, sleep: null, energy: null, cortisol: null, habits, note, isDemo, updatedAt };
+        }
+
+        if (!allMetricsPresent) {
+          return null;
+        }
+
+        const sn = Number(raw.sleep);
+        const en = Number(raw.energy);
+        const cn = Number(raw.cortisol);
+        if (!Number.isFinite(sn) || !Number.isFinite(en) || !Number.isFinite(cn)) return null;
+        if (strict && (sn < 0 || sn > 14 || en < 0 || en > 100 || cn < 0 || cn > 100)) return null;
+
+        const sleep = Math.round(clamp(sn, 0, 14) * 2) / 2;
+        const energy = Math.round(clamp(en, 0, 100));
+        const cortisol = Math.round(clamp(cn, 0, 100));
+        return { date, sleep, energy, cortisol, habits, note, isDemo, updatedAt };
       }
 
-      function dedupeEntriesByDate(entries) {
+      function dedupeEntriesByDate(entries, opts) {
         const map = new Map();
         const list = Array.isArray(entries) ? entries : [];
         for (const raw of list) {
-          const clean = sanitizeEntry(raw);
+          const clean = sanitizeEntry(raw, opts);
           if (!clean) continue;
           const prev = map.get(clean.date);
           if (!prev || (clean.updatedAt || 0) >= (prev.updatedAt || 0)) {
@@ -4272,7 +4424,7 @@
         },
         breath: {
           title: 'Pausa Respirar 4-6',
-          body: 'Dedica 1 min 40 s a bajar el cortisol y recuperar claridad.',
+          body: 'Dedica 1 min 40 s a bajar tu estrés percibido y recuperar claridad.',
           kind: 'break',
           tone: 'soft',
           mode: 'fixed',
@@ -4383,7 +4535,7 @@
       }
 
       function sanitizeCustomReminders(raw) {
-        if (!Array.isArray(raw)) return defaultCustomReminders();
+        if (!Array.isArray(raw)) return [];
         const out = [];
         const seen = new Set();
         for (let i = 0; i < raw.length && out.length < 20; i++) {
@@ -4398,11 +4550,11 @@
 
       function defaultSettings() {
         return {
-          age: 22,
-          weight: 76,
-          sleepGoal: 9.0,
+          age: null,
+          weight: null,
+          sleepGoal: 8.5,
           weeksGoal: 8,
-          simSleep: 9.0,
+          simSleep: 8.5,
           simConsistency: 65,
           simWeeks: 8,
           theme: 'black',
@@ -4416,16 +4568,15 @@
           motion: 'fluid',
           haptics: true,
           sleepRemind: false,
-          sleepRemindTime: '22:30',
+          sleepRemindTime: '',
           breathRemind: false,
-          breathRemindTime: '15:30',
+          breathRemindTime: '',
           inactivityRemind: true,
           quietHoursEnabled: true,
           quietStart: '23:00',
           quietEnd: '07:30',
-          customReminders: defaultCustomReminders(),
+          customReminders: [],
           showHoloPreview: true,
-          snowSeenVersion: '',
           onboardingVersion: '',
           cardOrders: {}
         };
@@ -4434,20 +4585,20 @@
       function createDemoEntries() {
         const base = Date.now() - 500000;
         return [
-          { date: getLocalDateISO(-4), sleep: 6.5, energy: 46, cortisol: 68, habits: { breathing: false, dump: true, noScreens: false, movement: false }, note: 'Mente saturada con pendientes antes de dormir.', updatedAt: base + 1 },
-          { date: getLocalDateISO(-3), sleep: 7.5, energy: 54, cortisol: 59, habits: { breathing: true, dump: true, noScreens: false, movement: false }, note: 'Bajó un poco la tensión con la descarga mental.', updatedAt: base + 2 },
-          { date: getLocalDateISO(-2), sleep: 8.0, energy: 63, cortisol: 48, habits: { breathing: true, dump: true, noScreens: true, movement: false }, note: 'Desperté con menos pesadez en la mañana.', updatedAt: base + 3 },
-          { date: getLocalDateISO(-1), sleep: 8.5, energy: 71, cortisol: 39, habits: { breathing: true, dump: true, noScreens: true, movement: true }, note: 'Buen ritmo y caminata de 35 min al atardecer.', updatedAt: base + 4 },
-          { date: getLocalDateISO(0),  sleep: 8.0, energy: 76, cortisol: 32, habits: { breathing: true, dump: false, noScreens: true, movement: true }, note: 'Cabeza más despejada y enfoque sostenido.', updatedAt: base + 5 }
+          { date: getLocalDateISO(-4), sleep: 6.5, energy: 46, cortisol: 68, habits: { breathing: false, dump: true, noScreens: false, movement: false }, note: 'Ejemplo: mente saturada con pendientes antes de dormir.', isDemo: true, updatedAt: base + 1 },
+          { date: getLocalDateISO(-3), sleep: 7.5, energy: 54, cortisol: 59, habits: { breathing: true, dump: true, noScreens: false, movement: false }, note: 'Ejemplo: bajó un poco la tensión con la descarga mental.', isDemo: true, updatedAt: base + 2 },
+          { date: getLocalDateISO(-2), sleep: 8.0, energy: 63, cortisol: 48, habits: { breathing: true, dump: true, noScreens: true, movement: false }, note: 'Ejemplo: desperté con menos pesadez en la mañana.', isDemo: true, updatedAt: base + 3 },
+          { date: getLocalDateISO(-1), sleep: 8.5, energy: 71, cortisol: 39, habits: { breathing: true, dump: true, noScreens: true, movement: true }, note: 'Ejemplo: buen ritmo y caminata de 35 min al atardecer.', isDemo: true, updatedAt: base + 4 },
+          { date: getLocalDateISO(0),  sleep: 8.0, energy: 76, cortisol: 32, habits: { breathing: true, dump: false, noScreens: true, movement: true }, note: 'Ejemplo: cabeza más despejada y enfoque sostenido.', isDemo: true, updatedAt: base + 5 }
         ];
       }
 
       function defaultNotifications() {
         return [
           {
-            id: 'welcome-v244',
-            title: 'Live Action v2.4.4',
-            sub: 'Recordatorios push personalizados, horas de silencio y posponer 10 min.',
+            id: 'welcome-v245',
+            title: 'Live Action v2.4.5',
+            sub: 'Sin datos inventados, 100% offline, privacidad local y control total de tus respaldos.',
             time: 'Hoy'
           }
         ];
@@ -4468,34 +4619,33 @@
         const d = defaultSettings();
         const s = raw && typeof raw === 'object' ? raw : {};
         return {
-          age: Math.round(clamp(s.age != null ? s.age : d.age, 12, 100)),
-          weight: Math.round(clamp(s.weight != null ? s.weight : d.weight, 30, 250)),
-          sleepGoal: Math.round(clamp(s.sleepGoal != null ? s.sleepGoal : d.sleepGoal, 5, 10) * 2) / 2,
-          weeksGoal: Math.round(clamp(s.weeksGoal != null ? s.weeksGoal : d.weeksGoal, 4, 24)),
-          simSleep: Math.round(clamp(s.simSleep != null ? s.simSleep : (s.sleepGoal != null ? s.sleepGoal : d.simSleep), 5, 10) * 2) / 2,
-          simConsistency: Math.round(clamp(s.simConsistency != null ? s.simConsistency : d.simConsistency, 20, 100)),
-          simWeeks: Math.round(clamp(s.simWeeks != null ? s.simWeeks : (s.weeksGoal != null ? s.weeksGoal : d.simWeeks), 4, 24)),
+          age: parseOptionalInt(s.age, 12, 100),
+          weight: parseOptionalInt(s.weight, 30, 250),
+          sleepGoal: Math.round(clamp(isFiniteNum(s.sleepGoal) ? s.sleepGoal : d.sleepGoal, 5, 10) * 2) / 2,
+          weeksGoal: Math.round(clamp(isFiniteNum(s.weeksGoal) ? s.weeksGoal : d.weeksGoal, 4, 24)),
+          simSleep: Math.round(clamp(isFiniteNum(s.simSleep) ? s.simSleep : (isFiniteNum(s.sleepGoal) ? s.sleepGoal : d.simSleep), 5, 10) * 2) / 2,
+          simConsistency: Math.round(clamp(isFiniteNum(s.simConsistency) ? s.simConsistency : d.simConsistency, 20, 100)),
+          simWeeks: Math.round(clamp(isFiniteNum(s.simWeeks) ? s.simWeeks : (isFiniteNum(s.weeksGoal) ? s.weeksGoal : d.simWeeks), 4, 24)),
           theme: ['black', 'dusk', 'normal'].includes(s.theme) ? s.theme : (s.theme === 'light' ? 'normal' : 'black'),
           accent: ['emerald', 'cyan', 'amber', 'violet', 'mono'].includes(s.accent) ? s.accent : 'emerald',
           glass: s.glass === 'off' ? 'off' : 'on',
-          blur: Math.round(clamp(s.blur != null ? s.blur : d.blur, 0, 32)),
+          blur: Math.round(clamp(isFiniteNum(s.blur) ? s.blur : d.blur, 0, 32)),
           radius: ['18', '26', '32'].includes(String(s.radius)) ? String(s.radius) : '26',
           textSize: ['compact', 'normal', 'large'].includes(s.textSize) ? s.textSize : 'normal',
           font: ['system', 'editorial', 'mono'].includes(s.font) ? s.font : 'system',
           density: ['airy', 'compact'].includes(s.density) ? s.density : 'airy',
           motion: ['fluid', 'reduced'].includes(s.motion) ? s.motion : 'fluid',
           haptics: s.haptics !== false,
-          sleepRemind: Boolean(s.sleepRemind),
-          sleepRemindTime: normalizeHHMM(s.sleepRemindTime, '22:30'),
-          breathRemind: Boolean(s.breathRemind),
-          breathRemindTime: normalizeHHMM(s.breathRemindTime, '15:30'),
+          sleepRemind: Boolean(s.sleepRemind) && isValidHHMM(s.sleepRemindTime),
+          sleepRemindTime: isValidHHMM(s.sleepRemindTime) ? s.sleepRemindTime : '',
+          breathRemind: Boolean(s.breathRemind) && isValidHHMM(s.breathRemindTime),
+          breathRemindTime: isValidHHMM(s.breathRemindTime) ? s.breathRemindTime : '',
           inactivityRemind: s.inactivityRemind !== false,
           quietHoursEnabled: s.quietHoursEnabled !== false,
           quietStart: normalizeHHMM(s.quietStart, '23:00'),
           quietEnd: normalizeHHMM(s.quietEnd, '07:30'),
           customReminders: sanitizeCustomReminders(s.customReminders),
           showHoloPreview: s.showHoloPreview !== false,
-          snowSeenVersion: typeof s.snowSeenVersion === 'string' ? s.snowSeenVersion : '',
           onboardingVersion: typeof s.onboardingVersion === 'string' ? s.onboardingVersion : '',
           cardOrders: sanitizeCardOrders(s.cardOrders)
         };
@@ -4523,10 +4673,10 @@
           };
         }
         return {
-          entries: createDemoEntries(),
+          entries: [],
           settings: defaultSettings(),
           notifications: defaultNotifications(),
-          unreadNotifs: true
+          unreadNotifs: false
         };
       }
 
@@ -4564,27 +4714,28 @@
       }
 
       // ---------------------------------------------------------------------
-      // RECOVERY MATH (CALIBRATED BY USER AGE & WEIGHT)
+      // RECOVERY MATH (ILLUSTRATIVE LOCAL MODEL, NOT CLINICAL)
       // ---------------------------------------------------------------------
       function calcReadiness(sleep, energy, cortisol, habits) {
-        const goal = state ? state.settings.sleepGoal : 9.0;
-        const sleepScore = clamp((sleep / Math.max(goal, 5)) * 100, 0, 100);
+        if (!isFiniteNum(sleep) || !isFiniteNum(energy) || !isFiniteNum(cortisol)) return null;
+        const goal = state && state.settings ? state.settings.sleepGoal : 8.5;
+        const sleepScore = clamp((Number(sleep) / Math.max(goal, 5)) * 100, 0, 100);
         const habitScore = (countHabits(habits) / 4) * 100;
-        const lowStressScore = clamp(100 - cortisol, 0, 100);
-        return Math.round(clamp(energy * 0.36 + lowStressScore * 0.32 + sleepScore * 0.22 + habitScore * 0.10, 0, 100));
+        const lowStressScore = clamp(100 - Number(cortisol), 0, 100);
+        return Math.round(clamp(Number(energy) * 0.36 + lowStressScore * 0.32 + sleepScore * 0.22 + habitScore * 0.10, 0, 100));
       }
 
       function getBaselineFromRecent() {
-        const asc = state.entries.slice(-7);
-        if (!asc.length) return { energy: 46, cortisol: 68, sleep: 7.0, consistency: 50 };
+        const recentWithMetrics = state.entries.slice(-7).filter(hasMetrics);
+        if (!recentWithMetrics.length) return null;
         let se = 0, sc = 0, ss = 0, sh = 0;
-        for (const e of asc) {
-          se += e.energy;
-          sc += e.cortisol;
-          ss += e.sleep;
+        for (const e of recentWithMetrics) {
+          se += Number(e.energy);
+          sc += Number(e.cortisol);
+          ss += Number(e.sleep);
           sh += (countHabits(e.habits) / 4) * 100;
         }
-        const n = asc.length;
+        const n = recentWithMetrics.length;
         return {
           energy: Math.round(se / n),
           cortisol: Math.round(sc / n),
@@ -4594,11 +4745,10 @@
       }
 
       function getProfileRecoveryFactor() {
-        const age = state && state.settings ? state.settings.age : 22;
-        const weight = state && state.settings ? state.settings.weight : 76;
-        const ageFactor = clamp(1.06 - (age - 20) * 0.004, 0.84, 1.08);
-        // Gentle load calibration around 72 kg reference (+/- 6% max)
-        const weightFactor = clamp(1.0 - (weight - 72) * 0.0012, 0.94, 1.05);
+        const age = state && state.settings ? state.settings.age : null;
+        const weight = state && state.settings ? state.settings.weight : null;
+        const ageFactor = isFiniteNum(age) ? clamp(1.06 - (Number(age) - 20) * 0.004, 0.84, 1.08) : 1.0;
+        const weightFactor = isFiniteNum(weight) ? clamp(1.0 - (Number(weight) - 72) * 0.0012, 0.94, 1.05) : 1.0;
         return clamp(ageFactor * weightFactor, 0.80, 1.10);
       }
 
@@ -4659,7 +4809,11 @@
           deckChromeCache.set(deckId, cached);
         }
         for (let i = 0; i < cached.chips.length; i++) {
-          cached.chips[i].classList.toggle('active', i === idx);
+          const active = i === idx;
+          cached.chips[i].classList.toggle('active', active);
+          if (cached.chips[i].getAttribute('role') === 'tab') {
+            cached.chips[i].setAttribute('aria-selected', active ? 'true' : 'false');
+          }
         }
         for (let i = 0; i < cached.dots.length; i++) {
           cached.dots[i].classList.toggle('active', i === idx);
@@ -4988,12 +5142,12 @@
       function syncWelcomeFields() {
         if (!state || !state.settings) return;
         const s = state.settings;
-        if ($('ob-age')) $('ob-age').value = String(s.age);
-        if ($('ob-weight')) $('ob-weight').value = String(s.weight);
+        if ($('ob-age')) $('ob-age').value = isFiniteNum(s.age) ? String(s.age) : '';
+        if ($('ob-weight')) $('ob-weight').value = isFiniteNum(s.weight) ? String(s.weight) : '';
         if ($('ob-sleep-val')) $('ob-sleep-val').textContent = `${s.sleepGoal.toFixed(1)}h`;
-        if ($('ob-sleep-time')) $('ob-sleep-time').value = s.sleepRemindTime || '22:30';
+        if ($('ob-sleep-time')) $('ob-sleep-time').value = s.sleepRemindTime || '';
         if ($('ob-sleep-remind')) $('ob-sleep-remind').checked = Boolean(s.sleepRemind);
-        if ($('ob-breath-time')) $('ob-breath-time').value = s.breathRemindTime || '15:30';
+        if ($('ob-breath-time')) $('ob-breath-time').value = s.breathRemindTime || '';
         if ($('ob-breath-remind')) $('ob-breath-remind').checked = Boolean(s.breathRemind);
       }
 
@@ -5062,134 +5216,10 @@
         }, 580);
       }
 
-      // ---------------------------------------------------------------------
-      // ONE-TIME INTERACTIVE SNOW OVERLAY (v2.4.3)
-      // ---------------------------------------------------------------------
-      let snowRafId = null;
-      let snowActive = false;
-      let snowPopped = 0;
-
-      function closeSnowOverlay() {
-        const ov = $('snow-overlay');
-        snowActive = false;
-        if (snowRafId !== null) { cancelAnimationFrame(snowRafId); snowRafId = null; }
-        if (ov) ov.hidden = true;
-        if (state && state.settings && state.settings.snowSeenVersion !== SNOW_SEASON_VERSION) {
-          state.settings.snowSeenVersion = SNOW_SEASON_VERSION;
-          saveState();
-        }
-      }
-
-      function openSnowOverlay(isManual) {
-        const ov = $('snow-overlay');
-        const canvas = $('snow-canvas');
-        if (!ov || !canvas) return;
-        if (!isManual && state && state.settings && state.settings.snowSeenVersion === SNOW_SEASON_VERSION) return;
-        if (!isManual && Date.now() >= XMAS_END_MS) return;
-
-        ov.hidden = false;
-        snowActive = true;
-        snowPopped = 0;
-        const countEl = $('snow-pop-count');
-        if (countEl) countEl.textContent = '0 copos desintegrados';
-
-        const ctx = canvas.getContext && canvas.getContext('2d');
-        if (!ctx) return;
-
-        const w = Math.max(300, window.innerWidth || 390);
-        const h = Math.max(480, window.innerHeight || 844);
-        const dpr = Math.min(window.devicePixelRatio || 1, 2);
-        canvas.width = Math.round(w * dpr);
-        canvas.height = Math.round(h * dpr);
-        canvas.style.width = w + 'px';
-        canvas.style.height = h + 'px';
-        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-
-        const flakes = Array.from({ length: 46 }, () => ({
-          x: Math.random() * w,
-          y: Math.random() * h,
-          r: 3.5 + Math.random() * 6.5,
-          vy: 0.7 + Math.random() * 1.4,
-          vx: -0.35 + Math.random() * 0.7,
-          phase: Math.random() * Math.PI * 2,
-          alpha: 0.52 + Math.random() * 0.44
-        }));
-        const shards = [];
-
-        const popAt = (px, py) => {
-          let hit = false;
-          for (let i = flakes.length - 1; i >= 0; i--) {
-            const f = flakes[i];
-            if (Math.hypot(f.x - px, f.y - py) <= f.r + 22) {
-              hit = true;
-              snowPopped++;
-              for (let k = 0; k < 7; k++) {
-                const ang = (Math.PI * 2 * k) / 7 + Math.random() * 0.45;
-                const spd = 1.6 + Math.random() * 2.8;
-                shards.push({
-                  x: f.x, y: f.y,
-                  vx: Math.cos(ang) * spd,
-                  vy: Math.sin(ang) * spd - 0.5,
-                  r: 1.5 + Math.random() * 2.4,
-                  life: 1
-                });
-              }
-              f.y = -12 - Math.random() * 40;
-              f.x = Math.random() * w;
-            }
-          }
-          if (hit) {
-            if (countEl) countEl.textContent = `${snowPopped} ${snowPopped === 1 ? 'copo desintegrado' : 'copos desintegrados'}`;
-            triggerHaptic('light');
-          }
-        };
-
-        canvas.onpointerdown = (ev) => popAt(ev.clientX, ev.clientY);
-        canvas.onpointermove = (ev) => { if (ev.buttons || ev.pointerType === 'touch') popAt(ev.clientX, ev.clientY); };
-
-        const step = () => {
-          if (!snowActive) return;
-          ctx.clearRect(0, 0, w, h);
-
-          for (const f of flakes) {
-            f.phase += 0.025;
-            f.x += f.vx + Math.sin(f.phase) * 0.45;
-            f.y += f.vy;
-            if (f.y > h + 16) { f.y = -12; f.x = Math.random() * w; }
-            if (f.x < -16) f.x = w + 12;
-            else if (f.x > w + 16) f.x = -12;
-
-            ctx.beginPath();
-            ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
-            ctx.fillStyle = `rgba(240, 249, 255, ${f.alpha.toFixed(2)})`;
-            ctx.fill();
-            ctx.beginPath();
-            ctx.arc(f.x - f.r * 0.25, f.y - f.r * 0.25, f.r * 0.35, 0, Math.PI * 2);
-            ctx.fillStyle = 'rgba(255, 255, 255, 0.85)';
-            ctx.fill();
-          }
-
-          for (let i = shards.length - 1; i >= 0; i--) {
-            const p = shards[i];
-            p.x += p.vx;
-            p.y += p.vy;
-            p.vy += 0.05;
-            p.life -= 0.045;
-            if (p.life <= 0) { shards.splice(i, 1); continue; }
-            ctx.beginPath();
-            ctx.arc(p.x, p.y, p.r * p.life, 0, Math.PI * 2);
-            ctx.fillStyle = `rgba(186, 230, 253, ${p.life.toFixed(2)})`;
-            ctx.fill();
-          }
-
-          snowRafId = requestAnimationFrame(step);
-        };
-        if (snowRafId !== null) cancelAnimationFrame(snowRafId);
-        snowRafId = requestAnimationFrame(step);
-      }
-
-      function syncSeasonalDecor() {
-        if (Date.now() >= XMAS_END_MS && snowActive) closeSnowOverlay();
+      function updateSliderAria(input, text) {
+        if (!input) return;
+        input.setAttribute('aria-valuenow', String(input.value));
+        if (text != null) input.setAttribute('aria-valuetext', String(text));
       }
 
       function applyVisualPreferences() {
@@ -5230,6 +5260,7 @@
 
         $('pref-blur').value = String(s.blur);
         $('pref-blur-val').textContent = s.blur + 'px';
+        updateSliderAria($('pref-blur'), `${s.blur} píxeles`);
 
         if (activeTab === 'graficos' && window.Chart) applyChartsTheme(false);
         else chartsDirty = true;
@@ -5564,11 +5595,13 @@
         if (!state || !state.settings) return;
         try {
           if (isNativeAndroid()) {
+            const sleepOn = Boolean(state.settings.sleepRemind && isValidHHMM(state.settings.sleepRemindTime));
+            const breathOn = Boolean(state.settings.breathRemind && isValidHHMM(state.settings.breathRemindTime));
             if (typeof window.AndroidBridge.scheduleSleepReminder === 'function') {
-              window.AndroidBridge.scheduleSleepReminder(Boolean(state.settings.sleepRemind), state.settings.sleepRemindTime || '22:30');
+              window.AndroidBridge.scheduleSleepReminder(sleepOn, sleepOn ? state.settings.sleepRemindTime : '');
             }
             if (typeof window.AndroidBridge.scheduleBreathReminder === 'function') {
-              window.AndroidBridge.scheduleBreathReminder(Boolean(state.settings.breathRemind), state.settings.breathRemindTime || '15:30');
+              window.AndroidBridge.scheduleBreathReminder(breathOn, breathOn ? state.settings.breathRemindTime : '');
             }
             if (typeof window.AndroidBridge.syncCustomReminders === 'function') {
               const payload = JSON.stringify({
@@ -5719,13 +5752,13 @@
         }
 
         if (!isNativeAndroid()) {
-          if (state.settings.sleepRemind && hhmm === state.settings.sleepRemindTime && log.sleep !== today) {
+          if (state.settings.sleepRemind && isValidHHMM(state.settings.sleepRemindTime) && hhmm === state.settings.sleepRemindTime && log.sleep !== today) {
             log.sleep = today; changed = true;
             pushNotification('Hora de descansar · Live Action', 'Registra tu día y prepara tu sueño.', true, { channelId: 'liveaction_reminders', targetTab: 'hoy', snoozeable: true, toastSnooze: true });
           }
-          if (state.settings.breathRemind && !quiet && hhmm === state.settings.breathRemindTime && log.breath !== today) {
+          if (state.settings.breathRemind && isValidHHMM(state.settings.breathRemindTime) && !quiet && hhmm === state.settings.breathRemindTime && log.breath !== today) {
             log.breath = today; changed = true;
-            pushNotification('Pausa Respirar 4-6', 'Tómate 1 min 40 s para bajar el cortisol.', true, { channelId: 'liveaction_breathing', targetTab: 'hoy', snoozeable: true, toastSnooze: true });
+            pushNotification('Pausa Respirar 4-6', 'Tómate 1 min 40 s para bajar tu estrés percibido.', true, { channelId: 'liveaction_breathing', targetTab: 'hoy', snoozeable: true, toastSnooze: true });
           }
 
           const customRules = Array.isArray(state.settings.customReminders) ? state.settings.customReminders : [];
@@ -5943,6 +5976,7 @@
         document.querySelectorAll('.dock-tab').forEach((btn) => {
           const isActive = btn.getAttribute('data-tab') === activeTab;
           btn.classList.toggle('active', isActive);
+          btn.setAttribute('aria-selected', isActive ? 'true' : 'false');
           if (isActive) btn.setAttribute('aria-current', 'page');
           else btn.removeAttribute('aria-current');
         });
@@ -5978,56 +6012,88 @@
         checkLocalScheduledReminders();
       }
 
-      function renderKPIs() {
-        const recent = state.entries.slice(-7);
-        const latest = state.entries[state.entries.length - 1];
-        const avgSleep = recent.length ? recent.reduce((a, b) => a + b.sleep, 0) / recent.length : 0;
-        const avgEnergy = recent.length ? Math.round(recent.reduce((a, b) => a + b.energy, 0) / recent.length) : 0;
-        const avgCortisol = recent.length ? Math.round(recent.reduce((a, b) => a + b.cortisol, 0) / recent.length) : 0;
+      function syncDemoBanners() {
+        const demoCount = state && Array.isArray(state.entries) ? state.entries.filter((e) => e.isDemo).length : 0;
+        const hasDemo = demoCount > 0;
+        const b1 = $('demo-banner');
+        const b2 = $('history-demo-banner');
+        const row = $('demo-data-row');
+        if (b1) {
+          b1.hidden = !hasDemo;
+          const t1 = $('demo-banner-text');
+          if (t1) t1.textContent = `${demoCount} ${demoCount === 1 ? 'registro de ejemplo' : 'registros de ejemplo'} (etiquetados como «Ejemplo»).`;
+        }
+        if (b2) {
+          b2.hidden = !hasDemo;
+          const t2 = $('history-demo-banner-text');
+          if (t2) t2.textContent = `${demoCount} ${demoCount === 1 ? 'registro de ejemplo activo.' : 'registros de ejemplo activos.'}`;
+        }
+        if (row) {
+          row.hidden = !hasDemo;
+          const c = $('demo-data-count');
+          if (c) c.textContent = `${demoCount} ${demoCount === 1 ? 'registro marcado como Ejemplo' : 'registros marcados como Ejemplo'}`;
+        }
+      }
 
-        const targetEntry = latest || { sleep: 7.5, energy: 50, cortisol: 50, habits: {} };
-        const readiness = calcReadiness(targetEntry.sleep, targetEntry.energy, targetEntry.cortisol, targetEntry.habits);
+      function renderKPIs() {
+        const withMetrics = state.entries.filter(hasMetrics);
+        const recent = withMetrics.slice(-7);
+        const latest = withMetrics[withMetrics.length - 1] || null;
+        const latestAny = state.entries[state.entries.length - 1] || null;
+        const avgSleep = recent.length ? recent.reduce((a, b) => a + Number(b.sleep), 0) / recent.length : null;
+        const avgEnergy = recent.length ? Math.round(recent.reduce((a, b) => a + Number(b.energy), 0) / recent.length) : null;
+        const avgCortisol = recent.length ? Math.round(recent.reduce((a, b) => a + Number(b.cortisol), 0) / recent.length) : null;
+
+        const readiness = latest ? calcReadiness(latest.sleep, latest.energy, latest.cortisol, latest.habits) : null;
         const streak = computeStreak();
 
-        $('hero-readiness').textContent = latest ? `${readiness}%` : '--%';
+        $('hero-readiness').textContent = readiness !== null ? `${readiness}%` : '--%';
         $('hero-streak').textContent = `${streak}d`;
-        $('hero-progress-fill').style.width = `${latest ? readiness : 0}%`;
+        $('hero-progress-fill').style.width = `${readiness !== null ? readiness : 0}%`;
 
         let statusText = 'Sin registros';
         let dotColor = 'var(--text-muted)';
-        let tipText = 'Registra tu primer día en 10 segundos o explora un ejemplo de 5 días.';
-        if (latest) {
+        let tipText = 'Empieza tocando «Primer registro» para anotar tu sueño, energía y estrés percibido de hoy.';
+        if (latest && readiness !== null) {
           if (readiness >= OPTIMAL_THRESHOLD) { statusText = 'Estado óptimo'; dotColor = 'var(--accent-energy)'; }
           else if (readiness >= FATIGUE_THRESHOLD) { statusText = 'En recuperación'; dotColor = 'var(--accent-sleep)'; }
           else { statusText = 'Fatiga elevada'; dotColor = 'var(--accent-cortisol)'; }
 
-          const sleepGap = state.settings.sleepGoal - latest.sleep;
-          if (latest.cortisol >= 60) {
-            tipText = 'Tu cortisol está alto hoy: una pausa de Respirar 4-6 (1m 40s) te ayuda a bajar tensión.';
+          const sleepGap = state.settings.sleepGoal - Number(latest.sleep);
+          if (Number(latest.cortisol) >= 60) {
+            tipText = 'Tu estrés percibido está alto hoy: una pausa de Respirar 4-6 (1m 40s) puede ayudarte a soltar tensión.';
           } else if (sleepGap >= 1.5) {
             tipText = `Dormiste ${sleepGap.toFixed(1)}h menos que tu meta. Evita pantallas 45 min antes de dormir.`;
           } else if (streak >= 5) {
-            tipText = `Excelente racha de ${streak} días seguidos. Tu constancia sostiene tu energía.`;
+            tipText = `Llevas ${streak} días seguidos registrando. Tu constancia sostiene tu seguimiento.`;
           } else if (readiness >= OPTIMAL_THRESHOLD) {
-            tipText = 'Buen equilibrio entre energía y descanso. Aprovecha para tus tareas exigentes.';
+            tipText = 'Buen equilibrio reportado entre energía, sueño y estrés percibido.';
           } else {
-            tipText = 'Vas en recuperación estable. Mantén tus hábitos básicos hoy para subir disponibilidad.';
+            tipText = 'En recuperación estable. Completa tus hábitos básicos hoy y observa cómo evolucionas.';
           }
+          if (latest.isDemo) {
+            tipText = `Ejemplo · ${tipText}`;
+          }
+        } else if (latestAny) {
+          statusText = 'Solo hábitos';
+          dotColor = 'var(--accent-sleep)';
+          tipText = 'Ya marcaste hábitos sin métricas. Completa sueño, energía y estrés percibido cuando quieras ver tu disponibilidad.';
         }
         $('hero-status-label').textContent = statusText;
         $('hero-status-dot').style.background = dotColor;
         $('hero-progress-fill').style.background = dotColor;
         $('hero-tip').textContent = tipText;
-        $('hero-onboard').hidden = Boolean(latest);
+        $('hero-onboard').hidden = Boolean(latestAny);
 
         $('kpi-energy').textContent = latest ? `${latest.energy}%` : '--%';
-        $('kpi-energy-sub').textContent = recent.length ? `Prom. ${avgEnergy}%` : 'Sin datos';
+        $('kpi-energy-sub').textContent = avgEnergy !== null ? `Prom. ${avgEnergy}%` : 'Sin datos';
         $('kpi-cortisol').textContent = latest ? `${latest.cortisol}%` : '--%';
-        $('kpi-cortisol-sub').textContent = recent.length ? `Prom. ${avgCortisol}%` : 'Sin datos';
-        $('kpi-sleep').textContent = latest ? `${latest.sleep.toFixed(1)}h` : '--h';
-        $('kpi-sleep-sub').textContent = `Meta ${state.settings.sleepGoal.toFixed(1)}h · ${avgSleep ? avgSleep.toFixed(1) : '--'}h`;
+        $('kpi-cortisol-sub').textContent = avgCortisol !== null ? `Prom. ${avgCortisol}%` : 'Sin datos';
+        $('kpi-sleep').textContent = latest ? `${Number(latest.sleep).toFixed(1)}h` : '--h';
+        $('kpi-sleep-sub').textContent = `Meta ${state.settings.sleepGoal.toFixed(1)}h · ${avgSleep !== null ? avgSleep.toFixed(1) : '--'}h`;
 
-        updateHoloCard(streak, latest ? readiness : 0, avgEnergy);
+        syncDemoBanners();
+        updateHoloCard(streak, readiness !== null ? readiness : 0, avgEnergy !== null ? avgEnergy : 0);
         renderBalanceAndHeatmap();
       }
 
@@ -6094,13 +6160,14 @@
         const hm = $('live-heatmap');
         if (!ringE || !ringS || !ringC || !hm) return;
 
-        const latest = state.entries[state.entries.length - 1];
-        const energy = latest ? latest.energy : 0;
-        const sleep = latest ? latest.sleep : 0;
-        const cortisol = latest ? latest.cortisol : 0;
+        const withMetrics = state.entries.filter(hasMetrics);
+        const latest = withMetrics[withMetrics.length - 1] || null;
+        const energy = latest ? Number(latest.energy) : 0;
+        const sleep = latest ? Number(latest.sleep) : 0;
+        const cortisol = latest ? Number(latest.cortisol) : 0;
         const goal = Math.max(4, state.settings.sleepGoal || 8.5);
         const sleepPct = latest ? clamp((sleep / goal) * 100, 0, 100) : 0;
-        const readiness = latest ? calcReadiness(sleep, energy, cortisol, latest.habits) : 0;
+        const readiness = latest ? calcReadiness(sleep, energy, cortisol, latest.habits) : null;
 
         const setArc = (el, circum, pct) => {
           el.setAttribute('stroke-dashoffset', (circum * (1 - clamp(pct, 0, 100) / 100)).toFixed(2));
@@ -6116,7 +6183,7 @@
         ringS.setAttribute('stroke', cSleep);
         ringC.setAttribute('stroke', cCort);
 
-        if ($('balance-score-pill')) $('balance-score-pill').textContent = latest ? `${readiness}%` : '--%';
+        if ($('balance-score-pill')) $('balance-score-pill').textContent = readiness !== null ? `${readiness}%` : '--%';
         if ($('ring-val-energy')) $('ring-val-energy').textContent = latest ? `${energy}%` : '--%';
         if ($('ring-val-sleep')) $('ring-val-sleep').textContent = latest ? `${sleep.toFixed(1)}h` : '--h';
         if ($('ring-val-cortisol')) $('ring-val-cortisol').textContent = latest ? `${cortisol}%` : '--%';
@@ -6133,7 +6200,7 @@
           if (!latest) {
             if (cVal) cVal.textContent = '--%';
             if (cLbl) cLbl.textContent = 'Balance';
-            if (ins) ins.textContent = 'Guarda tu primer registro para encender tus anillos vivos.';
+            if (ins) ins.textContent = 'Guarda tu primer registro con métricas para activar tus anillos.';
             if (act) act.textContent = 'Registrar';
             return;
           }
@@ -6145,17 +6212,17 @@
           } else if (focusedRing === 'sleep') {
             if (cVal) cVal.textContent = `${sleep.toFixed(1)}h`;
             if (cLbl) cLbl.textContent = 'Sueño';
-            if (ins) ins.textContent = sleep >= goal ? 'Meta de sueño cumplida. Buen soporte mental.' : `Te faltan ${(goal - sleep).toFixed(1)}h para tu meta diaria.`;
+            if (ins) ins.textContent = sleep >= goal ? 'Meta de sueño cumplida.' : `Te faltan ${(goal - sleep).toFixed(1)}h para tu meta diaria.`;
             if (act) act.textContent = 'Ajustar';
           } else if (focusedRing === 'cortisol') {
             if (cVal) cVal.textContent = `${cortisol}%`;
-            if (cLbl) cLbl.textContent = 'Cortisol';
-            if (ins) ins.textContent = cortisol >= 55 ? 'Tensión elevada: prueba Respirar 4-6 para bajarla.' : 'Nivel de estrés bajo control hoy.';
+            if (cLbl) cLbl.textContent = 'Estrés perc.';
+            if (ins) ins.textContent = cortisol >= 55 ? 'Estrés percibido elevado: prueba Respirar 4-6.' : 'Estrés percibido bajo control según tu autorreporte.';
             if (act) act.textContent = cortisol >= 55 ? 'Respirar' : 'Hoy';
           } else {
             if (cVal) cVal.textContent = `${readiness}%`;
             if (cLbl) cLbl.textContent = 'Balance';
-            if (ins) ins.textContent = 'Toca un anillo o un día del mapa para abrir ese registro.';
+            if (ins) ins.textContent = latest.isDemo ? 'Mostrando datos de ejemplo. Toca un día para editar.' : 'Toca un anillo o un día del mapa para abrir ese registro.';
             if (act) act.textContent = 'Registrar';
           }
         };
@@ -6172,8 +6239,13 @@
           let lbl = iso;
           if (entry) {
             const sc = calcReadiness(entry.sleep, entry.energy, entry.cortisol, entry.habits);
-            cls += sc >= OPTIMAL_THRESHOLD ? ' lv-high' : (sc >= FATIGUE_THRESHOLD ? ' lv-mid' : ' lv-low');
-            lbl = `${iso}: ${sc}%`;
+            if (sc !== null) {
+              cls += sc >= OPTIMAL_THRESHOLD ? ' lv-high' : (sc >= FATIGUE_THRESHOLD ? ' lv-mid' : ' lv-low');
+              lbl = `${iso}: ${sc}%${entry.isDemo ? ' (Ejemplo)' : ''}`;
+            } else {
+              cls += ' lv-mid';
+              lbl = `${iso}: Solo hábitos`;
+            }
           }
           if (iso === todayIso) cls += ' is-today';
           cells.push(`<button type="button" class="${cls}" data-hm-date="${iso}" title="${lbl}" aria-label="${lbl}">${dayNum}</button>`);
@@ -6248,7 +6320,10 @@
         $('val-sleep').textContent = `${sleep.toFixed(1)} h`;
         $('val-energy').textContent = `${Math.round(energy)}%`;
         $('val-cortisol').textContent = `${Math.round(cortisol)}%`;
-        $('live-readiness-badge').textContent = `${r}%`;
+        $('live-readiness-badge').textContent = r !== null ? `${r}%` : '--%';
+        updateSliderAria($('input-sleep'), `${sleep.toFixed(1)} horas`);
+        updateSliderAria($('input-energy'), `${Math.round(energy)}%`);
+        updateSliderAria($('input-cortisol'), `${Math.round(cortisol)}%`);
       }
 
       function loadDateIntoForm(iso) {
@@ -6260,16 +6335,22 @@
         const drafts = loadDrafts();
         const draftText = typeof drafts[target] === 'string' ? drafts[target] : null;
 
-        if (existing) {
+        if (existing && hasMetrics(existing)) {
           $('input-sleep').value = String(existing.sleep);
           $('input-energy').value = String(existing.energy);
           $('input-cortisol').value = String(existing.cortisol);
           paintHabitsUI(existing.habits);
-          $('form-date-status').textContent = `Guardado · ${formatHumanDate(target)}`;
+          $('form-date-status').textContent = `${existing.isDemo ? 'Ejemplo' : 'Guardado'} · ${formatHumanDate(target)}`;
+        } else if (existing) {
+          $('input-sleep').value = '7.5';
+          $('input-energy').value = '50';
+          $('input-cortisol').value = '50';
+          paintHabitsUI(existing.habits);
+          $('form-date-status').textContent = `Solo hábitos · ${formatHumanDate(target)}`;
         } else {
           $('input-sleep').value = '7.5';
-          $('input-energy').value = '55';
-          $('input-cortisol').value = '45';
+          $('input-energy').value = '50';
+          $('input-cortisol').value = '50';
           paintHabitsUI({ breathing: false, dump: false, noScreens: false, movement: false });
           $('form-date-status').textContent = `Nuevo · ${formatHumanDate(target)}`;
         }
@@ -6301,9 +6382,10 @@
           cortisol: Number($('input-cortisol').value),
           habits,
           note: noteText,
+          isDemo: false,
           updatedAt: Date.now()
         });
-        if (!entry) { showToast('Fecha inválida'); return; }
+        if (!entry) { showToast('Fecha o valores inválidos'); return; }
 
         state.entries = dedupeEntriesByDate([...state.entries, entry]);
         clearDraft(target);
@@ -6321,27 +6403,37 @@
         const today = getLocalDateISO();
         const existing = state.entries.find((e) => e.date === today);
         const entry = existing
-          ? { ...existing, habits: { ...sanitizeHabits(existing.habits), breathing: true }, updatedAt: Date.now() }
-          : sanitizeEntry({
+          ? {
+              ...existing,
+              habits: { ...sanitizeHabits(existing.habits), breathing: true },
+              isDemo: existing.isDemo,
+              updatedAt: Date.now()
+            }
+          : {
               date: today,
-              sleep: Number($('input-sleep').value) || 7.5,
-              energy: Number($('input-energy').value) || 60,
-              cortisol: Math.max(0, (Number($('input-cortisol').value) || 45) - 5),
+              sleep: null,
+              energy: null,
+              cortisol: null,
               habits: { breathing: true, dump: false, noScreens: false, movement: false },
               note: '',
+              isDemo: false,
               updatedAt: Date.now()
-            });
+            };
         state.entries = dedupeEntriesByDate([...state.entries, entry]);
         saveState();
         chartsDirty = true;
         renderKPIs();
+        if (activeTab === 'tabla') renderRecords();
         if (currentFormDate === today) {
           paintHabitsUI(entry.habits);
+          $('form-date-status').textContent = hasMetrics(entry)
+            ? `${entry.isDemo ? 'Ejemplo' : 'Guardado'} · ${formatHumanDate(today)}`
+            : `Solo hábitos · ${formatHumanDate(today)}`;
           updateLivePreview();
         }
         triggerHaptic('success');
-        pushNotification('Respirar 4-6 completado', `Hábito guardado en ${formatHumanDate(today)}.`, true, { channelId: 'liveaction_breathing', targetTab: 'hoy' });
-        showToast('Respirar 4-6 guardado en Hoy');
+        pushNotification('Respirar 4-6 completado', `Hábito guardado en ${formatHumanDate(today)} sin inventar métricas.`, true, { channelId: 'liveaction_breathing', targetTab: 'hoy' });
+        showToast('Respiración guardada en Hoy');
       }
 
       // ---------------------------------------------------------------------
@@ -6523,13 +6615,13 @@
             tooltip: {
               backgroundColor: c.tooltipBg, titleColor: c.text, bodyColor: c.text,
               borderColor: c.border, borderWidth: 1, padding: 10, cornerRadius: 12,
-              titleFont: { family: 'Inter, system-ui, sans-serif', size: 12, weight: '600' },
-              bodyFont: { family: 'JetBrains Mono, monospace', size: 11 }
+              titleFont: { family: 'system-ui, -apple-system, sans-serif', size: 12, weight: '600' },
+              bodyFont: { family: 'ui-monospace, monospace', size: 12 }
             }
           },
           scales: {
-            x: { grid: { display: false }, ticks: { color: c.muted, font: { family: 'JetBrains Mono, monospace', size: 10 }, maxRotation: 0 } },
-            y: { min: 0, max: maxY, grid: { color: c.grid }, ticks: { color: c.muted, font: { family: 'JetBrains Mono, monospace', size: 10 }, callback: (v) => v + (suffix || '') } }
+            x: { grid: { display: false }, ticks: { color: c.muted, font: { family: 'ui-monospace, monospace', size: 12 }, maxRotation: 0 } },
+            y: { min: 0, max: maxY, grid: { color: c.grid }, ticks: { color: c.muted, font: { family: 'ui-monospace, monospace', size: 12 }, callback: (v) => v + (suffix || '') } }
           }
         };
       }
@@ -6562,7 +6654,7 @@
 
       function computeSimData() {
         const s = state.settings;
-        const base = getBaselineFromRecent();
+        const base = getBaselineFromRecent() || { energy: 50, cortisol: 50, sleep: 7.0, consistency: 50 };
         const weeks = s.simWeeks;
         const labels = [], energyData = [], cortisolData = [];
         let crossover = null;
@@ -6573,7 +6665,7 @@
           energyData.push(e); cortisolData.push(co);
           if (crossover === null && e >= co) crossover = w;
         }
-        return { labels, energyData, cortisolData, crossover };
+        return { labels, energyData, cortisolData, crossover, hasRealBase: Boolean(getBaselineFromRecent()) };
       }
 
       function updateSimKPIs(sim) {
@@ -6584,7 +6676,17 @@
         $('sim-sleep-val').textContent = `${s.simSleep.toFixed(1)} h`;
         $('sim-consistency-val').textContent = `${s.simConsistency}%`;
         $('sim-weeks-val').textContent = `${s.simWeeks} sem.`;
-        $('profile-proj-sub').textContent = `Perfil: ${s.age} años · ${s.weight} kg`;
+        updateSliderAria($('sim-sleep'), `${s.simSleep.toFixed(1)} horas`);
+        updateSliderAria($('sim-consistency'), `${s.simConsistency}%`);
+        updateSliderAria($('sim-weeks'), `${s.simWeeks} semanas`);
+
+        const parts = [];
+        if (isFiniteNum(s.age)) parts.push(`${s.age} a`);
+        if (isFiniteNum(s.weight)) parts.push(`${s.weight} kg`);
+        const baseNote = sim && sim.hasRealBase ? 'Base: tus últimos 7d' : 'Base neutra ilustrativa (50/50)';
+        $('profile-proj-sub').textContent = parts.length
+          ? `${baseNote} · Ajuste opcional (${parts.join(' · ')})`
+          : baseNote;
 
         const data = sim || computeSimData();
         const lastE = data.energyData[data.energyData.length - 1];
@@ -6594,31 +6696,33 @@
         $('sim-final-cortisol').textContent = `${lastC}%`;
         $('sim-crossover').textContent = crossTxt;
 
-        $('charts-verdict').textContent = data.crossover !== null
-          ? `Equilibrio en la semana ${data.crossover}`
-          : `Ajusta sueño o constancia para equilibrar`;
+        $('charts-verdict').textContent = data.hasRealBase
+          ? (data.crossover !== null ? `Escenario ilustrativo · cruce en semana ${data.crossover}` : 'Escenario ilustrativo · ajusta sueño o constancia')
+          : 'Registra métricas para ver tu tendencia real';
       }
 
       function syncAllCharts() {
         const sim = computeSimData();
         updateSimKPIs(sim);
 
-        const recent = state.entries.slice(-14);
-        const sleepLabels = recent.map((e) => formatShortDate(e.date));
-        const sleepVals = recent.map((e) => e.sleep);
-        const goalLine = recent.map(() => state.settings.sleepGoal);
-        const avgSleep = sleepVals.length ? sleepVals.reduce((a, b) => a + b, 0) / sleepVals.length : 0;
-        $('sleep-avg-badge').textContent = avgSleep ? `${avgSleep.toFixed(1)} h` : '-- h';
-        $('sleep-chart-sub').textContent = `Últimos ${recent.length || 0} días · Meta ${state.settings.sleepGoal.toFixed(1)}h`;
+        const recentSleep = state.entries.filter((e) => isFiniteNum(e.sleep)).slice(-14);
+        const sleepLabels = recentSleep.map((e) => formatShortDate(e.date));
+        const sleepVals = recentSleep.map((e) => Number(e.sleep));
+        const goalLine = recentSleep.map(() => state.settings.sleepGoal);
+        const avgSleep = sleepVals.length ? sleepVals.reduce((a, b) => a + b, 0) / sleepVals.length : null;
+        $('sleep-avg-badge').textContent = avgSleep !== null ? `${avgSleep.toFixed(1)} h` : '-- h';
+        $('sleep-chart-sub').textContent = `Últimos ${recentSleep.length} días con sueño · Meta ${state.settings.sleepGoal.toFixed(1)}h`;
 
-        const consVals = recent.map((e) => Math.round((countHabits(e.habits) / 4) * 100));
-        const avgCons = consVals.length ? Math.round(consVals.reduce((a, b) => a + b, 0) / consVals.length) : 0;
-        $('consistency-avg-badge').textContent = consVals.length ? `${avgCons}%` : '--%';
+        const recentHabits = state.entries.slice(-14);
+        const consLabels = recentHabits.map((e) => formatShortDate(e.date));
+        const consVals = recentHabits.map((e) => Math.round((countHabits(e.habits) / 4) * 100));
+        const avgCons = consVals.length ? Math.round(consVals.reduce((a, b) => a + b, 0) / consVals.length) : null;
+        $('consistency-avg-badge').textContent = avgCons !== null ? `${avgCons}%` : '--%';
 
         const hasChart = typeof window.Chart === 'function';
         $('chart-offline-main').hidden = hasChart;
-        $('chart-empty-sleep').hidden = !hasChart || recent.length > 0;
-        $('chart-empty-consistency').hidden = !hasChart || recent.length > 0;
+        $('chart-empty-sleep').hidden = !hasChart || recentSleep.length > 0;
+        $('chart-empty-consistency').hidden = !hasChart || recentHabits.length > 0;
         if (!hasChart) { chartsDirty = true; return; }
 
         const c = getChartColors();
@@ -6639,8 +6743,8 @@
             data: {
               labels: sim.labels,
               datasets: [
-                { label: 'Energía mental', data: sim.energyData, borderColor: c.energy, backgroundColor: makeVertGrad(mCtx, c.energy, '44', '02'), fill: true, tension: 0.42, borderWidth: 2.8, pointRadius: 3, pointHoverRadius: 6, pointBackgroundColor: c.energy },
-                { label: 'Estrés / Cortisol', data: sim.cortisolData, borderColor: c.cortisol, backgroundColor: makeVertGrad(mCtx, c.cortisol, '28', '00'), fill: true, borderDash: [5, 4], tension: 0.42, borderWidth: 2.3, pointRadius: 2.5, pointHoverRadius: 6, pointBackgroundColor: c.cortisol }
+                { label: 'Energía (ilustrativo)', data: sim.energyData, borderColor: c.energy, backgroundColor: makeVertGrad(mCtx, c.energy, '44', '02'), fill: true, tension: 0.42, borderWidth: 2.8, pointRadius: 3, pointHoverRadius: 6, pointBackgroundColor: c.energy },
+                { label: 'Estrés percibido (ilustrativo)', data: sim.cortisolData, borderColor: c.cortisol, backgroundColor: makeVertGrad(mCtx, c.cortisol, '28', '00'), fill: true, borderDash: [5, 4], tension: 0.42, borderWidth: 2.3, pointRadius: 2.5, pointHoverRadius: 6, pointBackgroundColor: c.cortisol }
               ]
             },
             options: getBaseChartOptions(100, '%')
@@ -6674,13 +6778,13 @@
           chartInstances.consistency = new Chart(cCtx, {
             type: 'bar',
             data: {
-              labels: sleepLabels,
+              labels: consLabels,
               datasets: [{ label: 'Constancia (%)', data: consVals, backgroundColor: makeVertGrad(cCtx, c.energy, 'DD', '40'), borderRadius: 10, borderSkipped: false, maxBarThickness: 28 }]
             },
             options: getBaseChartOptions(100, '%')
           });
         } else {
-          chartInstances.consistency.data.labels = sleepLabels;
+          chartInstances.consistency.data.labels = consLabels;
           chartInstances.consistency.data.datasets[0].data = consVals;
         }
 
@@ -6700,24 +6804,25 @@
       // TABLA / RECORDS
       // ---------------------------------------------------------------------
       function renderRecords() {
+        syncDemoBanners();
         const container = $('records-list');
         const q = searchQuery.trim().toLowerCase();
         const cutoff7d = getLocalDateISO(-6);
         let items = state.entries.slice().sort((a, b) => b.date.localeCompare(a.date));
 
         if (tableFilter === '7d') items = items.filter((e) => e.date >= cutoff7d);
-        else if (tableFilter === 'optimal') items = items.filter((e) => calcReadiness(e.sleep, e.energy, e.cortisol, e.habits) >= OPTIMAL_THRESHOLD);
-        else if (tableFilter === 'fatigue') items = items.filter((e) => calcReadiness(e.sleep, e.energy, e.cortisol, e.habits) < FATIGUE_THRESHOLD);
+        else if (tableFilter === 'optimal') items = items.filter((e) => { const r = calcReadiness(e.sleep, e.energy, e.cortisol, e.habits); return r !== null && r >= OPTIMAL_THRESHOLD; });
+        else if (tableFilter === 'fatigue') items = items.filter((e) => { const r = calcReadiness(e.sleep, e.energy, e.cortisol, e.habits); return r !== null && r < FATIGUE_THRESHOLD; });
         else if (tableFilter === 'notes') items = items.filter((e) => e.note && e.note.trim().length > 0);
 
         if (q) {
-          items = items.filter((e) => e.date.includes(q) || formatHumanDate(e.date).toLowerCase().includes(q) || (e.note || '').toLowerCase().includes(q));
+          items = items.filter((e) => e.date.includes(q) || formatHumanDate(e.date).toLowerCase().includes(q) || (e.note || '').toLowerCase().includes(q) || (e.isDemo && 'ejemplo'.includes(q)));
         }
 
         if (!items.length) {
           const isCompletelyEmpty = state.entries.length === 0 && !q && tableFilter === 'all';
           container.innerHTML = isCompletelyEmpty
-            ? `<div class="card glass empty-state">Aún no tienes registros guardados.<div class="btn-row-2" style="margin-top:12px;"><button type="button" class="btn btn-primary" data-empty-action="first">Primer registro</button><button type="button" class="btn" data-empty-action="demo">Ver ejemplo</button></div></div>`
+            ? `<div class="card glass empty-state">Aún no tienes registros guardados.<div class="btn-row-2" style="margin-top:12px;"><button type="button" class="btn btn-primary" data-empty-action="first">Primer registro</button><button type="button" class="btn" data-empty-action="demo">Ver ejemplo 5d</button></div></div>`
             : '<div class="card glass empty-state">No hay registros para este filtro.</div>';
           return;
         }
@@ -6725,21 +6830,28 @@
         container.innerHTML = items.map((e) => {
           const r = calcReadiness(e.sleep, e.energy, e.cortisol, e.habits);
           const hc = countHabits(e.habits);
-          const dotColor = r >= OPTIMAL_THRESHOLD ? 'var(--accent-energy)' : (r >= FATIGUE_THRESHOLD ? 'var(--accent-sleep)' : 'var(--accent-cortisol)');
+          const dotColor = r === null
+            ? 'var(--accent-sleep)'
+            : (r >= OPTIMAL_THRESHOLD ? 'var(--accent-energy)' : (r >= FATIGUE_THRESHOLD ? 'var(--accent-sleep)' : 'var(--accent-cortisol)'));
           const noteHtml = e.note ? `<div class="record-note">${escapeHtml(e.note)}</div>` : '';
+          const demoBadge = e.isDemo ? '<span class="r-badge demo">Ejemplo</span>' : '';
+          const metricBadges = hasMetrics(e)
+            ? `<span class="r-badge sleep">${Number(e.sleep).toFixed(1)}h</span>
+               <span class="r-badge energy">${e.energy}% E</span>
+               <span class="r-badge cortisol">${e.cortisol}% Estrés</span>`
+            : `<span class="r-badge sleep">Solo hábitos</span>`;
           return `
             <article class="record-card glass">
               <div class="record-top">
                 <div class="record-date-wrap">
                   <span class="status-dot" style="background:${dotColor}; box-shadow:none;"></span>
                   <span class="record-date">${escapeHtml(formatHumanDate(e.date))} · ${escapeHtml(e.date)}</span>
+                  ${demoBadge}
                 </div>
-                <span class="record-score" style="color:${dotColor};">${r}%</span>
+                <span class="record-score" style="color:${dotColor};">${r !== null ? r + '%' : '--'}</span>
               </div>
               <div class="record-badges">
-                <span class="r-badge sleep">${e.sleep.toFixed(1)}h</span>
-                <span class="r-badge energy">${e.energy}% E</span>
-                <span class="r-badge cortisol">${e.cortisol}% C</span>
+                ${metricBadges}
                 <span class="r-badge habits">${hc}/4</span>
               </div>
               ${noteHtml}
@@ -6801,27 +6913,28 @@
         }, null, 2);
       }
 
-      function exportJSON() {
-        triggerDownload(`live-action-backup-${getLocalDateISO()}.json`, buildJSONBackupString(), 'application/json');
-        showToast('Respaldo JSON descargado');
+      function exportJSON(customFilename) {
+        const fname = typeof customFilename === 'string' && customFilename ? customFilename : `live-action-backup-${getLocalDateISO()}.json`;
+        triggerDownload(fname, buildJSONBackupString(), 'application/json');
+        showToast(typeof customFilename === 'string' && customFilename ? 'Respaldo automático descargado' : 'Respaldo JSON descargado');
       }
 
       async function shareWeeklySummary() {
-        const recent = state.entries.slice(-7);
+        const recent = state.entries.filter(hasMetrics).slice(-7);
         if (!recent.length) {
-          showToast('Registra al menos un día para compartir tu resumen');
+          showToast('Registra al menos un día con métricas para compartir tu resumen');
           return;
         }
         const streak = computeStreak();
-        const avgSleep = (recent.reduce((a, b) => a + b.sleep, 0) / recent.length).toFixed(1);
-        const avgEnergy = Math.round(recent.reduce((a, b) => a + b.energy, 0) / recent.length);
-        const avgCortisol = Math.round(recent.reduce((a, b) => a + b.cortisol, 0) / recent.length);
-        const avgReady = Math.round(recent.reduce((a, b) => a + calcReadiness(b.sleep, b.energy, b.cortisol, b.habits), 0) / recent.length);
+        const avgSleep = (recent.reduce((a, b) => a + Number(b.sleep), 0) / recent.length).toFixed(1);
+        const avgEnergy = Math.round(recent.reduce((a, b) => a + Number(b.energy), 0) / recent.length);
+        const avgCortisol = Math.round(recent.reduce((a, b) => a + Number(b.cortisol), 0) / recent.length);
+        const avgReady = Math.round(recent.reduce((a, b) => a + (calcReadiness(b.sleep, b.energy, b.cortisol, b.habits) || 0), 0) / recent.length);
         const summary = [
           `Live Action · Mi progreso (${recent.length}d)`,
           `Disponibilidad media: ${avgReady}%`,
           `Sueño promedio: ${avgSleep}h (meta ${state.settings.sleepGoal.toFixed(1)}h)`,
-          `Energía: ${avgEnergy}% · Cortisol: ${avgCortisol}%`,
+          `Energía: ${avgEnergy}% · Estrés percibido: ${avgCortisol}%`,
           `Racha actual: ${streak} días`,
           '100% local y privado'
         ].join('\n');
@@ -6866,15 +6979,23 @@
       }
 
       function exportCSV() {
-        const header = ['fecha', 'sueno_h', 'energia_pct', 'cortisol_pct', 'disponibilidad_pct', 'respiracion', 'descarga_mental', 'sin_pantallas', 'movimiento', 'nota'];
+        const header = ['fecha', 'sueno_h', 'energia_pct', 'estres_percibido_pct', 'disponibilidad_pct', 'respiracion', 'descarga_mental', 'sin_pantallas', 'movimiento', 'es_ejemplo', 'nota'];
         const rows = [header.join(',')];
         for (const e of state.entries) {
           const h = sanitizeHabits(e.habits);
           const r = calcReadiness(e.sleep, e.energy, e.cortisol, h);
           rows.push([
-            csvEscapeSafe(e.date), csvEscapeSafe(e.sleep), csvEscapeSafe(e.energy), csvEscapeSafe(e.cortisol),
-            csvEscapeSafe(r), csvEscapeSafe(h.breathing ? 1 : 0), csvEscapeSafe(h.dump ? 1 : 0),
-            csvEscapeSafe(h.noScreens ? 1 : 0), csvEscapeSafe(h.movement ? 1 : 0), csvEscapeSafe(e.note || '')
+            csvEscapeSafe(e.date),
+            csvEscapeSafe(e.sleep != null ? e.sleep : ''),
+            csvEscapeSafe(e.energy != null ? e.energy : ''),
+            csvEscapeSafe(e.cortisol != null ? e.cortisol : ''),
+            csvEscapeSafe(r !== null ? r : ''),
+            csvEscapeSafe(h.breathing ? 1 : 0),
+            csvEscapeSafe(h.dump ? 1 : 0),
+            csvEscapeSafe(h.noScreens ? 1 : 0),
+            csvEscapeSafe(h.movement ? 1 : 0),
+            csvEscapeSafe(e.isDemo ? 1 : 0),
+            csvEscapeSafe(e.note || '')
           ].join(','));
         }
         triggerDownload(`live-action-registros-${getLocalDateISO()}.csv`, '\uFEFF' + rows.join('\n'), 'text/csv;charset=utf-8');
@@ -6888,12 +7009,29 @@
           try {
             const parsed = JSON.parse(String(reader.result || '{}'));
             const list = Array.isArray(parsed) ? parsed : (Array.isArray(parsed.entries) ? parsed.entries : null);
-            if (!list) { showToast('El JSON no contiene registros válidos'); return; }
-            const cleaned = dedupeEntriesByDate(list);
-            if (!cleaned.length) { showToast('No se encontraron fechas válidas'); return; }
+            if (!list) { showToast('El JSON no contiene una lista de registros válida'); return; }
+
+            let discarded = 0;
+            const validRaw = [];
+            for (const item of list) {
+              const clean = sanitizeEntry(item, { strict: true });
+              if (clean) validRaw.push(clean);
+              else discarded += 1;
+            }
+            const cleaned = dedupeEntriesByDate(validRaw, { strict: true });
+            const dupes = Math.max(0, validRaw.length - cleaned.length);
+            if (!cleaned.length) {
+              showToast(`Sin registros válidos (${discarded} descartados)`);
+              return;
+            }
+            const detailParts = [`${cleaned.length} registros válidos`];
+            if (discarded > 0) detailParts.push(`${discarded} descartados por campos faltantes o inválidos`);
+            if (dupes > 0) detailParts.push(`${dupes} fechas duplicadas consolidadas`);
+            const msg = `${detailParts.join(' · ')}. «Reemplazar» descargará antes un respaldo automático de tus datos actuales.`;
+
             openModal(
               'Importar respaldo JSON',
-              `Se validaron ${cleaned.length} registros. ¿Deseas fusionarlos con los actuales o reemplazar todo?`,
+              msg,
               [
                 { label: 'Cancelar' },
                 {
@@ -6904,24 +7042,25 @@
                     if (parsed.settings && typeof parsed.settings === 'object') {
                       state.settings = sanitizeSettings({ ...state.settings, ...parsed.settings });
                     }
-                    saveState(); applyVisualPreferences(); syncSettingsUI(); renderKPIs();
+                    saveState(); applyVisualPreferences(); syncSettingsUI(); syncNativeReminders(); renderKPIs();
                     loadDateIntoForm(currentFormDate); chartsDirty = true;
                     if (activeTab === 'tabla') renderRecords();
-                    showToast(`Fusionados ${cleaned.length} registros`);
+                    showToast(`Fusionados ${cleaned.length}${discarded ? ` · ${discarded} descartados` : ''}`);
                   }
                 },
                 {
                   label: 'Reemplazar',
                   className: 'btn-danger',
                   onClick: () => {
+                    exportJSON(`live-action-auto-backup-${getLocalDateISO()}.json`);
                     state.entries = cleaned;
                     if (parsed.settings && typeof parsed.settings === 'object') {
                       state.settings = sanitizeSettings(parsed.settings);
                     }
-                    saveState(); applyVisualPreferences(); syncSettingsUI(); renderKPIs();
+                    saveState(); applyVisualPreferences(); syncSettingsUI(); syncNativeReminders(); renderKPIs();
                     loadDateIntoForm(currentFormDate); chartsDirty = true;
                     if (activeTab === 'tabla') renderRecords();
-                    showToast(`Reemplazados por ${cleaned.length} registros`);
+                    showToast(`Reemplazados por ${cleaned.length}${discarded ? ` · ${discarded} descartados` : ''}`);
                   }
                 }
               ]
@@ -6932,18 +7071,137 @@
       }
 
       // ---------------------------------------------------------------------
+      // HONESTY, PRIVACY & DEMO HELPERS
+      // ---------------------------------------------------------------------
+      function openFormulaModal() {
+        openModal(
+          '¿Cómo se calcula?',
+          'La disponibilidad diaria combina tus datos autorreportados:\n• Energía percibida: 36%\n• Estrés percibido invertido (100 − estrés): 32%\n• Sueño respecto a tu meta diaria: 22%\n• Hábitos completados (sobre 4): 10%\n\nNo es un cálculo médico ni diagnóstico. Si falta alguna métrica (por ejemplo, si solo guardaste Respirar 4-6), no se inventan valores ni se calcula porcentaje.\n\nLas curvas del Simulador son ilustrativas, no predicciones clínicas.',
+          [{ label: 'Entendido', className: 'btn-primary' }]
+        );
+      }
+
+      function openPrivacyModal() {
+        openModal(
+          'Política de privacidad y datos de salud',
+          'Live Action funciona 100% local en este dispositivo.\n\n• Qué se guarda: registros diarios de sueño, energía, estrés percibido (autorreporte), 4 hábitos, notas, borradores, preferencias y recordatorios.\n• Dónde: únicamente en el almacenamiento local (localStorage) de la app/navegador.\n• Envío externo: ningún dato personal o de bienestar sale del dispositivo. No hay cuentas ni analíticas. La única consulta de red ocurre si tocas manualmente «Revisar» en parches.\n• Derechos sobre tus datos (incluida la Ley N.° 29733 de Protección de Datos Personales de Perú): puedes acceder y portar tu información con Exportar JSON/CSV, rectificarla editando cada día y cancelarla/eliminarla por completo con «Borrar datos».\n• Aviso de salud: Live Action no es un dispositivo médico ni sustituye atención profesional.',
+          [{ label: 'Cerrar', className: 'btn-primary' }]
+        );
+      }
+
+      function loadDemoEntriesSafely() {
+        const existingDates = new Set(state.entries.map((e) => e.date));
+        const demos = createDemoEntries();
+        const toAdd = [];
+        let skipped = 0;
+        for (const d of demos) {
+          if (existingDates.has(d.date)) skipped += 1;
+          else toAdd.push(d);
+        }
+        if (toAdd.length) {
+          state.entries = dedupeEntriesByDate([...state.entries, ...toAdd]);
+          saveState();
+          renderKPIs();
+          loadDateIntoForm(currentFormDate || getLocalDateISO());
+          chartsDirty = true;
+          if (activeTab === 'tabla') renderRecords();
+          triggerHaptic('success');
+        }
+        if (toAdd.length && skipped) showToast(`Ejemplo: ${toAdd.length} nuevos · ${skipped} omitidos por existir`);
+        else if (toAdd.length) showToast(`Ejemplo cargado (${toAdd.length} días marcados como Ejemplo)`);
+        else showToast(`No se agregó ejemplo: ya tienes registros en esas ${skipped} fechas`);
+      }
+
+      function removeDemoEntries() {
+        const before = state.entries.length;
+        state.entries = state.entries.filter((e) => !e.isDemo);
+        const removed = before - state.entries.length;
+        saveState();
+        chartsDirty = true;
+        renderKPIs();
+        loadDateIntoForm(currentFormDate || getLocalDateISO());
+        if (activeTab === 'tabla') renderRecords();
+        triggerHaptic('medium');
+        showToast(removed ? `Se quitaron ${removed} datos de ejemplo` : 'No había datos de ejemplo');
+      }
+
+      function openWipeStep1() {
+        openModal(
+          'Borrar datos (Paso 1 de 2)',
+          'Esto eliminará registros, borradores, recordatorios personalizados, snooze, historial de avisos y cancelará las alarmas nativas. Te recomendamos exportar un respaldo antes.',
+          [
+            { label: 'Cancelar' },
+            {
+              label: 'Exportar primero',
+              onClick: () => { exportJSON(); }
+            },
+            {
+              label: 'Continuar',
+              className: 'btn-danger',
+              onClick: () => {
+                setTimeout(() => openWipeStep2(), 120);
+              }
+            }
+          ]
+        );
+      }
+
+      function openWipeStep2() {
+        openModal(
+          'Confirmación final (Paso 2 de 2)',
+          'Esta acción no se puede deshacer. ¿Confirmas que deseas borrar permanentemente todos los datos locales y alarmas?',
+          [
+            { label: 'Cancelar' },
+            {
+              label: 'Borrar todo ahora',
+              className: 'btn-danger',
+              onClick: () => {
+                if (snoozeTimerId !== null) { clearTimeout(snoozeTimerId); snoozeTimerId = null; }
+                try {
+                  localStorage.removeItem(DRAFTS_KEY);
+                  localStorage.removeItem(SNOOZE_KEY);
+                  localStorage.removeItem(REMINDER_LOG_KEY);
+                } catch (err) {}
+                try {
+                  if (isNativeAndroid() && typeof window.AndroidBridge.cancelAllReminders === 'function') {
+                    window.AndroidBridge.cancelAllReminders();
+                  }
+                } catch (err) {}
+                const keepOnboarding = state.settings.onboardingVersion;
+                const fresh = defaultSettings();
+                fresh.onboardingVersion = keepOnboarding;
+                state.entries = [];
+                state.notifications = [];
+                state.unreadNotifs = false;
+                state.settings = fresh;
+                saveState();
+                applyVisualPreferences();
+                syncSettingsUI();
+                renderNotifications();
+                renderKPIs();
+                loadDateIntoForm(getLocalDateISO());
+                chartsDirty = true;
+                if (activeTab === 'tabla') renderRecords();
+                showToast('Datos, borradores y alarmas eliminados');
+              }
+            }
+          ]
+        );
+      }
+
+      // ---------------------------------------------------------------------
       // SETTINGS & DIAGNOSTICS
       // ---------------------------------------------------------------------
       function syncSettingsUI() {
         const s = state.settings;
-        $('pref-age').value = String(s.age);
-        $('pref-weight').value = String(s.weight);
+        $('pref-age').value = isFiniteNum(s.age) ? String(s.age) : '';
+        $('pref-weight').value = isFiniteNum(s.weight) ? String(s.weight) : '';
         $('goal-sleep-val').textContent = `${s.sleepGoal.toFixed(1)}h`;
         $('goal-weeks-val').textContent = `${s.weeksGoal} s`;
-        $('pref-sleep-remind').checked = s.sleepRemind;
-        $('pref-sleep-time').value = s.sleepRemindTime;
-        $('pref-breath-remind').checked = s.breathRemind;
-        $('pref-breath-time').value = s.breathRemindTime || '15:30';
+        $('pref-sleep-remind').checked = Boolean(s.sleepRemind);
+        $('pref-sleep-time').value = s.sleepRemindTime || '';
+        $('pref-breath-remind').checked = Boolean(s.breathRemind);
+        $('pref-breath-time').value = s.breathRemindTime || '';
         if ($('pref-inactivity-remind')) $('pref-inactivity-remind').checked = s.inactivityRemind !== false;
         if ($('pref-quiet-enabled')) $('pref-quiet-enabled').checked = s.quietHoursEnabled !== false;
         if ($('pref-quiet-start')) $('pref-quiet-start').value = s.quietStart || '23:00';
@@ -6954,6 +7212,7 @@
         updateNotifPermLabel();
         renderCustomReminders();
         updateSnoozeBar();
+        syncDemoBanners();
       }
 
       function updateDiagnostics() {
@@ -7009,7 +7268,6 @@
             swRegistration = reg;
             $('diag-sw-pill').textContent = `PWA v${APP_VERSION}`;
             $('diag-sw-state').textContent = reg.active ? 'Instalada' : 'Activa';
-            reg.update().catch(() => null);
             if (reg.waiting && navigator.serviceWorker.controller) {
               pendingSWWorker = reg.waiting;
               showUpdateBanner('Parche listo · Toca Actualizar');
@@ -7172,11 +7430,14 @@
         $('btn-jump-register').addEventListener('click', () => { scrollDeckTo('hoy-deck', 1, false); triggerHaptic('light'); });
         $('btn-jump-breath').addEventListener('click', () => { scrollDeckTo('hoy-deck', 2, false); triggerHaptic('light'); });
         $('btn-onboard-first').addEventListener('click', () => { loadDateIntoForm(getLocalDateISO()); scrollDeckTo('hoy-deck', 1, false); triggerHaptic('medium'); });
-        $('btn-onboard-demo').addEventListener('click', () => {
-          state.entries = dedupeEntriesByDate([...state.entries, ...createDemoEntries()]);
-          saveState(); renderKPIs(); loadDateIntoForm(getLocalDateISO()); chartsDirty = true;
-          triggerHaptic('success'); showToast('Ejemplo de 5 días cargado');
-        });
+        $('btn-onboard-demo').addEventListener('click', loadDemoEntriesSafely);
+        if ($('btn-remove-demo')) $('btn-remove-demo').addEventListener('click', removeDemoEntries);
+        if ($('btn-remove-demo-history')) $('btn-remove-demo-history').addEventListener('click', removeDemoEntries);
+        if ($('btn-remove-demo-settings')) $('btn-remove-demo-settings').addEventListener('click', removeDemoEntries);
+        if ($('btn-open-formula')) $('btn-open-formula').addEventListener('click', openFormulaModal);
+        if ($('btn-open-formula-settings')) $('btn-open-formula-settings').addEventListener('click', openFormulaModal);
+        if ($('btn-open-privacy')) $('btn-open-privacy').addEventListener('click', openPrivacyModal);
+        if ($('btn-ob-privacy')) $('btn-ob-privacy').addEventListener('click', openPrivacyModal);
 
         // Header bell & theme cycle (Black -> Dusk -> Normal)
         $('btn-bell').addEventListener('click', (ev) => {
@@ -7246,7 +7507,6 @@
           clearDraft(currentFormDate); $('draft-status').textContent = 'Sin borrador pendiente';
         });
         $('btn-save-entry').addEventListener('click', saveCurrentForm);
-        $('btn-save-habits-note').addEventListener('click', saveCurrentForm);
 
         // Breathing controls
         $('btn-breath-toggle').addEventListener('click', () => (breath.running ? pauseBreathing(false) : startBreathing()));
@@ -7292,11 +7552,7 @@
           const emptyBtn = ev.target.closest('[data-empty-action]');
           if (emptyBtn) {
             if (emptyBtn.getAttribute('data-empty-action') === 'first') { loadDateIntoForm(getLocalDateISO()); switchTab('hoy', 1); }
-            else {
-              state.entries = dedupeEntriesByDate([...state.entries, ...createDemoEntries()]);
-              saveState(); renderKPIs(); loadDateIntoForm(getLocalDateISO()); chartsDirty = true; renderRecords();
-              showToast('Ejemplo de 5 días cargado');
-            }
+            else loadDemoEntriesSafely();
             return;
           }
           const editBtn = ev.target.closest('[data-edit-date]');
@@ -7307,13 +7563,13 @@
 
         // Vault: Profile, Goals, Notifications
         $('pref-age').addEventListener('change', (ev) => {
-          state.settings.age = Math.round(clamp(ev.target.value, 12, 100));
-          ev.target.value = String(state.settings.age);
+          state.settings.age = parseOptionalInt(ev.target.value, 12, 100);
+          ev.target.value = isFiniteNum(state.settings.age) ? String(state.settings.age) : '';
           saveState(); chartsDirty = true;
         });
         $('pref-weight').addEventListener('change', (ev) => {
-          state.settings.weight = Math.round(clamp(ev.target.value, 30, 250));
-          ev.target.value = String(state.settings.weight);
+          state.settings.weight = parseOptionalInt(ev.target.value, 30, 250);
+          ev.target.value = isFiniteNum(state.settings.weight) ? String(state.settings.weight) : '';
           saveState(); chartsDirty = true;
         });
         $('btn-goal-sleep-dec').addEventListener('click', () => {
@@ -7333,6 +7589,12 @@
           saveState(); syncSettingsUI();
         });
         $('pref-sleep-remind').addEventListener('change', (ev) => {
+          if (ev.target.checked && !isValidHHMM(state.settings.sleepRemindTime)) {
+            ev.target.checked = false;
+            showToast('Elige primero una hora para dormir');
+            $('pref-sleep-time').focus();
+            return;
+          }
           state.settings.sleepRemind = ev.target.checked;
           saveState(); syncNativeReminders();
           if (ev.target.checked) {
@@ -7341,10 +7603,18 @@
           }
         });
         $('pref-sleep-time').addEventListener('change', (ev) => {
-          state.settings.sleepRemindTime = ev.target.value || '22:30';
-          saveState(); syncNativeReminders();
+          const val = isValidHHMM(ev.target.value) ? ev.target.value : '';
+          state.settings.sleepRemindTime = val;
+          if (!val) state.settings.sleepRemind = false;
+          saveState(); syncSettingsUI(); syncNativeReminders();
         });
         $('pref-breath-remind').addEventListener('change', (ev) => {
+          if (ev.target.checked && !isValidHHMM(state.settings.breathRemindTime)) {
+            ev.target.checked = false;
+            showToast('Elige primero una hora para Respirar 4-6');
+            $('pref-breath-time').focus();
+            return;
+          }
           state.settings.breathRemind = ev.target.checked;
           saveState(); syncNativeReminders();
           if (ev.target.checked) {
@@ -7353,8 +7623,10 @@
           }
         });
         $('pref-breath-time').addEventListener('change', (ev) => {
-          state.settings.breathRemindTime = ev.target.value || '15:30';
-          saveState(); syncNativeReminders();
+          const val = isValidHHMM(ev.target.value) ? ev.target.value : '';
+          state.settings.breathRemindTime = val;
+          if (!val) state.settings.breathRemind = false;
+          saveState(); syncSettingsUI(); syncNativeReminders();
         });
         $('pref-haptics').addEventListener('change', (ev) => {
           state.settings.haptics = ev.target.checked;
@@ -7396,29 +7668,33 @@
           else closeWelcome();
         });
         $('ob-age').addEventListener('change', (ev) => {
-          state.settings.age = Math.round(clamp(ev.target.value, 12, 100));
-          ev.target.value = String(state.settings.age);
+          state.settings.age = parseOptionalInt(ev.target.value, 12, 100);
+          ev.target.value = isFiniteNum(state.settings.age) ? String(state.settings.age) : '';
           saveState(); syncSettingsUI(); chartsDirty = true;
         });
         $('ob-age-dec').addEventListener('click', () => {
-          state.settings.age = Math.round(clamp(state.settings.age - 1, 12, 100));
+          const cur = isFiniteNum(state.settings.age) ? Number(state.settings.age) : 25;
+          state.settings.age = Math.round(clamp(cur - 1, 12, 100));
           saveState(); syncWelcomeFields(); syncSettingsUI(); chartsDirty = true; triggerHaptic('light');
         });
         $('ob-age-inc').addEventListener('click', () => {
-          state.settings.age = Math.round(clamp(state.settings.age + 1, 12, 100));
+          const cur = isFiniteNum(state.settings.age) ? Number(state.settings.age) : 25;
+          state.settings.age = Math.round(clamp(cur + 1, 12, 100));
           saveState(); syncWelcomeFields(); syncSettingsUI(); chartsDirty = true; triggerHaptic('light');
         });
         $('ob-weight').addEventListener('change', (ev) => {
-          state.settings.weight = Math.round(clamp(ev.target.value, 30, 250));
-          ev.target.value = String(state.settings.weight);
+          state.settings.weight = parseOptionalInt(ev.target.value, 30, 250);
+          ev.target.value = isFiniteNum(state.settings.weight) ? String(state.settings.weight) : '';
           saveState(); syncSettingsUI(); chartsDirty = true;
         });
         $('ob-weight-dec').addEventListener('click', () => {
-          state.settings.weight = Math.round(clamp(state.settings.weight - 1, 30, 250));
+          const cur = isFiniteNum(state.settings.weight) ? Number(state.settings.weight) : 70;
+          state.settings.weight = Math.round(clamp(cur - 1, 30, 250));
           saveState(); syncWelcomeFields(); syncSettingsUI(); chartsDirty = true; triggerHaptic('light');
         });
         $('ob-weight-inc').addEventListener('click', () => {
-          state.settings.weight = Math.round(clamp(state.settings.weight + 1, 30, 250));
+          const cur = isFiniteNum(state.settings.weight) ? Number(state.settings.weight) : 70;
+          state.settings.weight = Math.round(clamp(cur + 1, 30, 250));
           saveState(); syncWelcomeFields(); syncSettingsUI(); chartsDirty = true; triggerHaptic('light');
         });
         $('ob-sleep-dec').addEventListener('click', () => {
@@ -7438,20 +7714,36 @@
           });
         });
         $('ob-sleep-remind').addEventListener('change', (ev) => {
+          if (ev.target.checked && !isValidHHMM(state.settings.sleepRemindTime)) {
+            ev.target.checked = false;
+            showToast('Elige primero una hora para dormir');
+            $('ob-sleep-time').focus();
+            return;
+          }
           state.settings.sleepRemind = ev.target.checked;
           saveState(); syncSettingsUI(); syncNativeReminders();
         });
         $('ob-sleep-time').addEventListener('change', (ev) => {
-          state.settings.sleepRemindTime = ev.target.value || '22:30';
-          saveState(); syncSettingsUI(); syncNativeReminders();
+          const val = isValidHHMM(ev.target.value) ? ev.target.value : '';
+          state.settings.sleepRemindTime = val;
+          if (!val) state.settings.sleepRemind = false;
+          saveState(); syncWelcomeFields(); syncSettingsUI(); syncNativeReminders();
         });
         $('ob-breath-remind').addEventListener('change', (ev) => {
+          if (ev.target.checked && !isValidHHMM(state.settings.breathRemindTime)) {
+            ev.target.checked = false;
+            showToast('Elige primero una hora para respirar');
+            $('ob-breath-time').focus();
+            return;
+          }
           state.settings.breathRemind = ev.target.checked;
           saveState(); syncSettingsUI(); syncNativeReminders();
         });
         $('ob-breath-time').addEventListener('change', (ev) => {
-          state.settings.breathRemindTime = ev.target.value || '15:30';
-          saveState(); syncSettingsUI(); syncNativeReminders();
+          const val = isValidHHMM(ev.target.value) ? ev.target.value : '';
+          state.settings.breathRemindTime = val;
+          if (!val) state.settings.breathRemind = false;
+          saveState(); syncWelcomeFields(); syncSettingsUI(); syncNativeReminders();
         });
         $('btn-ob-notif').addEventListener('click', () => $('btn-request-notif').click());
 
@@ -7467,6 +7759,7 @@
         $('pref-blur').addEventListener('input', (ev) => {
           state.settings.blur = Math.round(clamp(ev.target.value, 0, 32));
           $('pref-blur-val').textContent = state.settings.blur + 'px';
+          updateSliderAria($('pref-blur'), `${state.settings.blur} píxeles`);
           if (state.settings.glass === 'on') document.documentElement.style.setProperty('--glass-blur', state.settings.blur + 'px');
           saveState();
         });
@@ -7615,35 +7908,30 @@
           });
         }
         if ($('btn-diag-welcome')) $('btn-diag-welcome').addEventListener('click', () => { openWelcome(); triggerHaptic('light'); });
-        if ($('btn-replay-snow')) $('btn-replay-snow').addEventListener('click', () => { openSnowOverlay(true); triggerHaptic('light'); });
-        if ($('btn-close-snow')) $('btn-close-snow').addEventListener('click', () => { closeSnowOverlay(); triggerHaptic('success'); });
-        $('btn-load-demo').addEventListener('click', () => {
-          openModal('Cargar datos de ejemplo', 'Se agregarán 5 registros demo fusionados por fecha.', [
-            { label: 'Cancelar' },
-            {
-              label: 'Cargar demo', className: 'btn-primary',
-              onClick: () => {
-                state.entries = dedupeEntriesByDate([...state.entries, ...createDemoEntries()]);
-                saveState(); renderKPIs(); loadDateIntoForm(currentFormDate); chartsDirty = true;
-                showToast('Datos demo cargados');
+        $('btn-wipe-data').addEventListener('click', openWipeStep1);
+
+        // Hidden long-press on footer reveals diagnostics
+        const footerVer = $('brand-footer-version');
+        if (footerVer) {
+          let holdTimer = null;
+          const clearHold = () => { if (holdTimer !== null) { clearTimeout(holdTimer); holdTimer = null; } };
+          footerVer.addEventListener('pointerdown', () => {
+            clearHold();
+            holdTimer = setTimeout(() => {
+              holdTimer = null;
+              const diag = $('diag-details');
+              if (diag) {
+                diag.hidden = !diag.hidden;
+                if (!diag.hidden) { diag.open = true; updateDiagnostics(); }
+                triggerHaptic('medium');
+                showToast(diag.hidden ? 'Diagnóstico oculto' : 'Diagnóstico visible');
               }
-            }
-          ]);
-        });
-        $('btn-wipe-data').addEventListener('click', () => {
-          openModal('Borrar datos locales', 'Se eliminarán los registros guardados en este dispositivo.', [
-            { label: 'Cancelar' },
-            {
-              label: 'Borrar todo', className: 'btn-danger',
-              onClick: () => {
-                state.entries = [];
-                try { localStorage.removeItem(DRAFTS_KEY); } catch (err) {}
-                saveState(); renderKPIs(); loadDateIntoForm(getLocalDateISO()); chartsDirty = true; renderRecords();
-                showToast('Datos locales eliminados');
-              }
-            }
-          ]);
-        });
+            }, 1200);
+          });
+          footerVer.addEventListener('pointerup', clearHold);
+          footerVer.addEventListener('pointercancel', clearHold);
+          footerVer.addEventListener('pointerleave', clearHold);
+        }
 
         $('modal-backdrop').addEventListener('click', (ev) => { if (ev.target === $('modal-backdrop')) closeModal(); });
         window.addEventListener('resize', onResize, { passive: true });
@@ -7687,11 +7975,16 @@
           }
         };
 
+        try {
+          const lowMem = typeof navigator.deviceMemory === 'number' && navigator.deviceMemory <= 3;
+          const lowCpu = typeof navigator.hardwareConcurrency === 'number' && navigator.hardwareConcurrency <= 4;
+          if (lowMem || lowCpu) document.documentElement.setAttribute('data-low-perf', 'on');
+        } catch (err) {}
+
         state = loadState();
         applyVisualPreferences();
-        syncSeasonalDecor();
         updateClock();
-        clockTimerId = setInterval(() => { updateClock(); syncSeasonalDecor(); }, 30000);
+        clockTimerId = setInterval(() => { updateClock(); }, 30000);
         renderNotifications();
         syncSettingsUI();
         syncNativeReminders();
@@ -7706,7 +7999,6 @@
         window.addEventListener('load', () => {
           positionDockIndicator(activeTab, true);
           if (activeTab === 'graficos' && typeof window.Chart === 'function' && !chartInstances.main) syncAllCharts();
-          setTimeout(() => checkForUpdatesManually(true), 1800);
         }, { once: true });
 
         let deepLinked = false;
@@ -7722,8 +8014,6 @@
 
         if (!deepLinked && !state.settings.onboardingVersion) {
           openWelcome();
-        } else if (!deepLinked && state.settings.snowSeenVersion !== SNOW_SEASON_VERSION && Date.now() < XMAS_END_MS) {
-          openSnowOverlay(false);
         }
       }
 

@@ -1,7 +1,8 @@
 {
   "name": "Live Action",
   "short_name": "Live Action",
-  "description": "Recuperación mental, sueño, energía y cortisol con Liquid Glass vivo y operación 100% local offline-first.",
+  "version": "2.4.5",
+  "description": "Seguimiento diario de sueño, energía y estrés percibido (autorreporte), 100% local y sin conexión.",
   "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",
@@ -81,8 +82,8 @@
       ]
     },
     {
-      "name": "Bóveda y Ajustes",
-      "short_name": "Bóveda",
+      "name": "Datos y ajustes",
+      "short_name": "Datos",
       "url": "./index.html?tab=ajustes",
       "icons": [
         {

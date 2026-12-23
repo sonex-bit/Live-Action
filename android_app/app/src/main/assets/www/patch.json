@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "version": "2.4.4",
-  "minNativeCode": 9,
-  "notes": "Sistema avanzado de notificaciones push personalizadas: recordatorios por hora fija o intervalo, días activos, tono silencioso, plantillas rápidas, horas de silencio y posponer 10 min."
+  "version": "2.4.5",
+  "minNativeCode": 14,
+  "notes": "Integridad de datos (inicio limpio, ejemplos etiquetados, importación estricta con respaldo automático, borrado total con cancelación de alarmas), honestidad de cifras (Estrés percibido autorreporte, fórmula visible, política de privacidad Ley 29733), fuentes 100% locales, actualización manual, posponer 10 min nativo con app cerrada y accesibilidad mejorada."
 }

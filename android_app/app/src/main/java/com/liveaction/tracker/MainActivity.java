@@ -42,13 +42,12 @@ public class MainActivity extends Activity {
 
     private static final int REQ_POST_NOTIFICATIONS = 401;
     private static final String BUNDLED_URL = "file:///android_asset/www/index.html";
-    private static final String BUNDLED_VERSION = "2.4.4";
-    private static final int NATIVE_VERSION_CODE = 13;
+    private static final String BUNDLED_VERSION = "2.4.5";
+    private static final int NATIVE_VERSION_CODE = 14;
     private static final String PREFS_NAME = "liveaction_native_prefs";
     private static final String KEY_OTA_VERSION = "ota_version";
     private static final String KEY_OTA_NATIVE_CODE = "ota_native_code";
     private static final String[] DEFAULT_OTA_ORIGINS = new String[]{
-            "https://ais-pre-5ufvn5olsclmjzblgapfkf-610333610309.us-west1.run.app",
             "https://raw.githubusercontent.com/sonex-bit/Live-Action/main"
     };
     private static final String[] OTA_FILES = new String[]{
@@ -636,6 +635,11 @@ public class MainActivity extends Activity {
         @JavascriptInterface
         public void syncCustomReminders(final String jsonPayload) {
             NotificationHelper.saveAndSyncCustomReminders(MainActivity.this, jsonPayload);
+        }
+
+        @JavascriptInterface
+        public void cancelAllReminders() {
+            NotificationHelper.cancelAllAlarmsAndPrefs(MainActivity.this);
         }
 
         @JavascriptInterface

@@ -1,5 +1,5 @@
-/* Live Action v2.4.4 — Service Worker (100% Offline-First + Parches OTA) */
-const CACHE_NAME = 'live-action-v2.4.4';
+/* Live Action v2.4.5 — Service Worker (100% Offline-First + Manual OTA Activation) */
+const CACHE_NAME = 'live-action-v2.4.5';
 const CORE_ASSETS = [
   './',
   './index.html',
@@ -20,7 +20,7 @@ self.addEventListener('install', (event) => {
           cache.add(new Request(url, { cache: 'reload' })).catch(() => null)
         )
       );
-      self.skipWaiting();
+      // Do NOT call skipWaiting() here: new versions activate only when the user taps "Actualizar".
     })
   );
 });
@@ -42,7 +42,7 @@ self.addEventListener('message', (event) => {
   if (event.data.type === 'SKIP_WAITING') {
     self.skipWaiting();
   } else if (event.data.type === 'GET_VERSION' && event.ports && event.ports[0]) {
-    event.ports[0].postMessage({ cacheName: CACHE_NAME, version: '2.4.4' });
+    event.ports[0].postMessage({ cacheName: CACHE_NAME, version: '2.4.5' });
   }
 });
 
@@ -107,7 +107,7 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
-  // HTML navigations: stale-while-revalidate for fast startup + fresh updates
+  // HTML navigations: stale-while-revalidate for fast offline startup
   if (req.mode === 'navigate' || (req.headers.get('accept') || '').includes('text/html')) {
     event.respondWith(
       caches.open(CACHE_NAME).then(async (cache) => {
@@ -134,19 +134,15 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
-  // Static local files & Chart.js CDN: cache-first with background fill
-  const isLocal = url.origin === self.location.origin;
-  const isChartCdn = url.hostname === 'cdn.jsdelivr.net' && url.pathname.includes('chart');
-  const isFont = url.hostname === 'fonts.googleapis.com' || url.hostname === 'fonts.gstatic.com';
-
-  if (isLocal || isChartCdn || isFont) {
+  // Local app assets only (zero external font/CDN network dependency)
+  if (url.origin === self.location.origin) {
     event.respondWith(
       caches.open(CACHE_NAME).then(async (cache) => {
         const cached = await cache.match(req);
         if (cached) return cached;
         try {
           const res = await fetch(req);
-          if (res && (res.ok || res.type === 'opaque')) {
+          if (res && res.ok) {
             cache.put(req, res.clone()).catch(() => null);
           }
           return res;

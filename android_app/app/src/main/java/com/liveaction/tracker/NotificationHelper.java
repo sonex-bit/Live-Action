@@ -25,17 +25,28 @@ public final class NotificationHelper {
     public static final String CHANNEL_UPDATES = "liveaction_updates";
     public static final String CHANNEL_SILENT = "liveaction_silent";
 
+    public static final String ACTION_SNOOZE = "com.liveaction.tracker.ACTION_SNOOZE";
     public static final String EXTRA_TARGET_TAB = "target_tab";
     public static final String EXTRA_TARGET_SLIDE = "target_slide";
     public static final String EXTRA_REMINDER_KIND = "reminder_kind";
     public static final String EXTRA_CUSTOM_RULE_ID = "custom_rule_id";
+    public static final String EXTRA_IS_SNOOZED = "is_snoozed";
+    public static final String EXTRA_SNOOZE_TITLE = "snooze_title";
+    public static final String EXTRA_SNOOZE_BODY = "snooze_body";
+    public static final String EXTRA_SNOOZE_CHANNEL = "snooze_channel";
+    public static final String EXTRA_SNOOZE_TAB = "snooze_tab";
+    public static final String EXTRA_SNOOZE_SLIDE = "snooze_slide";
+    public static final String EXTRA_SNOOZE_NOTIF_ID = "snooze_notif_id";
 
     public static final String KIND_SLEEP = "sleep";
     public static final String KIND_BREATH = "breath";
+    public static final int SNOOZE_MINUTES = 10;
 
     private static final int REQ_SLEEP = 2101;
     private static final int REQ_BREATH = 2102;
+    private static final int REQ_SNOOZE = 2199;
     private static final int REQ_CUSTOM_BASE = 4000;
+    private static final int REQ_SNOOZE_ACTION_BASE = 5100;
     private static final int MAX_CUSTOM_RULES = 20;
 
     private static final String PREFS_NAME = "liveaction_native_prefs";
@@ -43,6 +54,7 @@ public final class NotificationHelper {
     private static final String KEY_QUIET_ENABLED = "quiet_enabled";
     private static final String KEY_QUIET_START = "quiet_start";
     private static final String KEY_QUIET_END = "quiet_end";
+    private static final String KEY_SNOOZE_JSON = "pending_snooze_json";
 
     private NotificationHelper() {}
 
@@ -91,10 +103,14 @@ public final class NotificationHelper {
     }
 
     public static void showNotification(Context context, String title, String body, String channelId, String targetTab, int notifId) {
-        showNotification(context, title, body, channelId, targetTab, -1, notifId);
+        showNotification(context, title, body, channelId, targetTab, -1, notifId, !CHANNEL_UPDATES.equals(channelId));
     }
 
     public static void showNotification(Context context, String title, String body, String channelId, String targetTab, int targetSlide, int notifId) {
+        showNotification(context, title, body, channelId, targetTab, targetSlide, notifId, !CHANNEL_UPDATES.equals(channelId));
+    }
+
+    public static void showNotification(Context context, String title, String body, String channelId, String targetTab, int targetSlide, int notifId, boolean withSnoozeAction) {
         ensureChannels(context);
         NotificationManager nm = (NotificationManager) context.getSystemService(Context.NOTIFICATION_SERVICE);
         if (nm == null) return;
@@ -104,12 +120,13 @@ public final class NotificationHelper {
             resolvedChannel = channelId;
         }
         boolean isSilent = CHANNEL_SILENT.equals(resolvedChannel);
+        String safeTitle = title != null && !title.isEmpty() ? title : "Live Action";
+        String safeBody = body != null ? body : "";
+        String safeTab = targetTab != null && !targetTab.isEmpty() ? targetTab : "hoy";
 
         Intent launchIntent = new Intent(context, MainActivity.class);
         launchIntent.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_SINGLE_TOP | Intent.FLAG_ACTIVITY_CLEAR_TOP);
-        if (targetTab != null && !targetTab.isEmpty()) {
-            launchIntent.putExtra(EXTRA_TARGET_TAB, targetTab);
-        }
+        launchIntent.putExtra(EXTRA_TARGET_TAB, safeTab);
         if (targetSlide >= 0) {
             launchIntent.putExtra(EXTRA_TARGET_SLIDE, targetSlide);
         }
@@ -135,13 +152,36 @@ public final class NotificationHelper {
         }
 
         builder.setSmallIcon(R.drawable.ic_stat_liveaction)
-                .setContentTitle(title != null && !title.isEmpty() ? title : "Live Action")
-                .setContentText(body != null ? body : "")
-                .setStyle(new Notification.BigTextStyle().bigText(body != null ? body : ""))
+                .setContentTitle(safeTitle)
+                .setContentText(safeBody)
+                .setStyle(new Notification.BigTextStyle().bigText(safeBody))
                 .setColor(Color.parseColor("#34D399"))
                 .setAutoCancel(true)
                 .setOnlyAlertOnce(isSilent)
                 .setContentIntent(contentIntent);
+
+        if (withSnoozeAction) {
+            Intent snoozeIntent = new Intent(context, ReminderReceiver.class);
+            snoozeIntent.setAction(ACTION_SNOOZE);
+            snoozeIntent.putExtra(EXTRA_SNOOZE_TITLE, safeTitle);
+            snoozeIntent.putExtra(EXTRA_SNOOZE_BODY, safeBody);
+            snoozeIntent.putExtra(EXTRA_SNOOZE_CHANNEL, resolvedChannel);
+            snoozeIntent.putExtra(EXTRA_SNOOZE_TAB, safeTab);
+            snoozeIntent.putExtra(EXTRA_SNOOZE_SLIDE, targetSlide);
+            snoozeIntent.putExtra(EXTRA_SNOOZE_NOTIF_ID, notifId);
+            PendingIntent snoozePi = PendingIntent.getBroadcast(
+                    context,
+                    REQ_SNOOZE_ACTION_BASE + Math.abs(notifId % 700),
+                    snoozeIntent,
+                    piFlags
+            );
+            Notification.Action snoozeAction = new Notification.Action.Builder(
+                    R.drawable.ic_stat_liveaction,
+                    "Posponer 10 min",
+                    snoozePi
+            ).build();
+            builder.addAction(snoozeAction);
+        }
 
         try {
             Bitmap largeIcon = BitmapFactory.decodeResource(context.getResources(), R.mipmap.ic_launcher);
@@ -153,24 +193,102 @@ public final class NotificationHelper {
         nm.notify(notifId, builder.build());
     }
 
+    public static void scheduleSnooze(Context context, String title, String body, String channelId, String targetTab, int targetSlide, int minutes) {
+        int waitMin = Math.max(1, Math.min(120, minutes));
+        long triggerAtMs = System.currentTimeMillis() + (waitMin * 60L * 1000L);
+        String safeTitle = title != null && !title.isEmpty() ? title : "Recordatorio · Live Action";
+        String safeBody = body != null ? body : "Tu recordatorio pospuesto está listo.";
+        String safeChannel = channelId != null && !channelId.isEmpty() ? channelId : CHANNEL_REMINDERS;
+        String safeTab = targetTab != null && !targetTab.isEmpty() ? targetTab : "hoy";
+
+        try {
+            JSONObject obj = new JSONObject();
+            obj.put("at", triggerAtMs);
+            obj.put("title", safeTitle);
+            obj.put("body", safeBody);
+            obj.put("channelId", safeChannel);
+            obj.put("tab", safeTab);
+            obj.put("slide", targetSlide);
+            context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+                    .edit()
+                    .putString(KEY_SNOOZE_JSON, obj.toString())
+                    .apply();
+        } catch (Throwable ignored) {}
+
+        scheduleSnoozeAlarmInternal(context, triggerAtMs, safeTitle, safeBody, safeChannel, safeTab, targetSlide);
+    }
+
+    private static void scheduleSnoozeAlarmInternal(Context context, long triggerAtMs, String title, String body, String channelId, String targetTab, int targetSlide) {
+        AlarmManager am = (AlarmManager) context.getSystemService(Context.ALARM_SERVICE);
+        if (am == null) return;
+
+        Intent fireIntent = new Intent(context, ReminderReceiver.class);
+        fireIntent.putExtra(EXTRA_IS_SNOOZED, true);
+        fireIntent.putExtra(EXTRA_SNOOZE_TITLE, title);
+        fireIntent.putExtra(EXTRA_SNOOZE_BODY, body);
+        fireIntent.putExtra(EXTRA_SNOOZE_CHANNEL, channelId);
+        fireIntent.putExtra(EXTRA_SNOOZE_TAB, targetTab);
+        fireIntent.putExtra(EXTRA_SNOOZE_SLIDE, targetSlide);
+
+        int piFlags = PendingIntent.FLAG_UPDATE_CURRENT;
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
+            piFlags |= PendingIntent.FLAG_IMMUTABLE;
+        }
+        PendingIntent pi = PendingIntent.getBroadcast(context, REQ_SNOOZE, fireIntent, piFlags);
+        am.cancel(pi);
+        setAlarmSafe(am, triggerAtMs, pi);
+    }
+
+    public static void clearPendingSnooze(Context context) {
+        context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+                .edit()
+                .remove(KEY_SNOOZE_JSON)
+                .apply();
+        AlarmManager am = (AlarmManager) context.getSystemService(Context.ALARM_SERVICE);
+        if (am == null) return;
+        int piFlags = PendingIntent.FLAG_UPDATE_CURRENT;
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
+            piFlags |= PendingIntent.FLAG_IMMUTABLE;
+        }
+        Intent intent = new Intent(context, ReminderReceiver.class);
+        PendingIntent pi = PendingIntent.getBroadcast(context, REQ_SNOOZE, intent, piFlags);
+        am.cancel(pi);
+    }
+
     public static void saveAndScheduleSleep(Context context, boolean enabled, String hhmm) {
         SharedPreferences prefs = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE);
+        if (!enabled || hhmm == null || hhmm.trim().isEmpty()) {
+            prefs.edit()
+                    .putBoolean("sleep_enabled", false)
+                    .remove("sleep_time")
+                    .apply();
+            scheduleDailyKind(context, KIND_SLEEP, REQ_SLEEP, false, "22:30");
+            return;
+        }
         String safeTime = normalizeHHMM(hhmm, "22:30");
         prefs.edit()
-                .putBoolean("sleep_enabled", enabled)
+                .putBoolean("sleep_enabled", true)
                 .putString("sleep_time", safeTime)
                 .apply();
-        scheduleDailyKind(context, KIND_SLEEP, REQ_SLEEP, enabled, safeTime);
+        scheduleDailyKind(context, KIND_SLEEP, REQ_SLEEP, true, safeTime);
     }
 
     public static void saveAndScheduleBreath(Context context, boolean enabled, String hhmm) {
         SharedPreferences prefs = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE);
+        if (!enabled || hhmm == null || hhmm.trim().isEmpty()) {
+            prefs.edit()
+                    .putBoolean("breath_enabled", false)
+                    .remove("breath_time")
+                    .apply();
+            scheduleDailyKind(context, KIND_BREATH, REQ_BREATH, false, "15:30");
+            return;
+        }
         String safeTime = normalizeHHMM(hhmm, "15:30");
         prefs.edit()
-                .putBoolean("breath_enabled", enabled)
+                .putBoolean("breath_enabled", true)
                 .putString("breath_time", safeTime)
                 .apply();
-        scheduleDailyKind(context, KIND_BREATH, REQ_BREATH, enabled, safeTime);
+        scheduleDailyKind(context, KIND_BREATH, REQ_BREATH, true, safeTime);
     }
 
     public static void saveAndSyncCustomReminders(Context context, String jsonPayload) {
@@ -204,6 +322,25 @@ public final class NotificationHelper {
         } catch (Throwable ignored) {}
     }
 
+    public static void cancelAllAlarmsAndPrefs(Context context) {
+        scheduleDailyKind(context, KIND_SLEEP, REQ_SLEEP, false, "22:30");
+        scheduleDailyKind(context, KIND_BREATH, REQ_BREATH, false, "15:30");
+        cancelAllCustomRules(context);
+        clearPendingSnooze(context);
+        context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+                .edit()
+                .remove("sleep_enabled")
+                .remove("sleep_time")
+                .remove("breath_enabled")
+                .remove("breath_time")
+                .remove(KEY_CUSTOM_RULES_JSON)
+                .remove(KEY_QUIET_ENABLED)
+                .remove(KEY_QUIET_START)
+                .remove(KEY_QUIET_END)
+                .remove(KEY_SNOOZE_JSON)
+                .apply();
+    }
+
     public static JSONObject findCustomRuleById(Context context, String ruleId) {
         if (ruleId == null || ruleId.isEmpty()) return null;
         try {
@@ -230,6 +367,7 @@ public final class NotificationHelper {
         Calendar now = Calendar.getInstance();
         int nowMin = now.get(Calendar.HOUR_OF_DAY) * 60 + now.get(Calendar.MINUTE);
         if (startMin < endMin) return nowMin >= startMin && nowMin < endMin;
+        // Handles quiet hours crossing midnight (e.g. 23:00 -> 07:30)
         return nowMin >= startMin || nowMin < endMin;
     }
 
@@ -254,12 +392,12 @@ public final class NotificationHelper {
     public static void rescheduleAllFromPrefs(Context context) {
         SharedPreferences prefs = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE);
         boolean sleepOn = prefs.getBoolean("sleep_enabled", false);
-        String sleepTime = prefs.getString("sleep_time", "22:30");
-        scheduleDailyKind(context, KIND_SLEEP, REQ_SLEEP, sleepOn, sleepTime);
+        String sleepTime = prefs.getString("sleep_time", "");
+        scheduleDailyKind(context, KIND_SLEEP, REQ_SLEEP, sleepOn && !sleepTime.isEmpty(), sleepTime);
 
         boolean breathOn = prefs.getBoolean("breath_enabled", false);
-        String breathTime = prefs.getString("breath_time", "15:30");
-        scheduleDailyKind(context, KIND_BREATH, REQ_BREATH, breathOn, breathTime);
+        String breathTime = prefs.getString("breath_time", "");
+        scheduleDailyKind(context, KIND_BREATH, REQ_BREATH, breathOn && !breathTime.isEmpty(), breathTime);
 
         cancelAllCustomRules(context);
         try {
@@ -268,6 +406,28 @@ public final class NotificationHelper {
             for (int i = 0; i < count; i++) {
                 JSONObject r = rules.optJSONObject(i);
                 if (r != null) scheduleCustomRule(context, r, i);
+            }
+        } catch (Throwable ignored) {}
+
+        // Reschedule pending snooze if still in the future (survives reboot / process death)
+        try {
+            String snzRaw = prefs.getString(KEY_SNOOZE_JSON, "");
+            if (snzRaw != null && !snzRaw.isEmpty()) {
+                JSONObject snz = new JSONObject(snzRaw);
+                long at = snz.optLong("at", 0L);
+                if (at > System.currentTimeMillis() + 5000L) {
+                    scheduleSnoozeAlarmInternal(
+                            context,
+                            at,
+                            snz.optString("title", "Recordatorio · Live Action"),
+                            snz.optString("body", "Tu recordatorio pospuesto está listo."),
+                            snz.optString("channelId", CHANNEL_REMINDERS),
+                            snz.optString("tab", "hoy"),
+                            snz.optInt("slide", -1)
+                    );
+                } else {
+                    prefs.edit().remove(KEY_SNOOZE_JSON).apply();
+                }
             }
         } catch (Throwable ignored) {}
     }
@@ -400,7 +560,7 @@ public final class NotificationHelper {
         PendingIntent pi = PendingIntent.getBroadcast(context, reqCode, intent, piFlags);
         am.cancel(pi);
 
-        if (!enabled) return;
+        if (!enabled || hhmm == null || hhmm.trim().isEmpty()) return;
 
         setAlarmSafe(am, computeNextTriggerMillis(hhmm), pi);
     }
@@ -408,13 +568,22 @@ public final class NotificationHelper {
     private static void setAlarmSafe(AlarmManager am, long triggerAtMillis, PendingIntent pi) {
         try {
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
-                am.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, triggerAtMillis, pi);
+                boolean canExact = Build.VERSION.SDK_INT < Build.VERSION_CODES.S || am.canScheduleExactAlarms();
+                if (canExact) {
+                    am.setExactAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, triggerAtMillis, pi);
+                } else {
+                    am.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, triggerAtMillis, pi);
+                }
             } else {
                 am.set(AlarmManager.RTC_WAKEUP, triggerAtMillis, pi);
             }
         } catch (Throwable ignored) {
             try {
-                am.set(AlarmManager.RTC_WAKEUP, triggerAtMillis, pi);
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
+                    am.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, triggerAtMillis, pi);
+                } else {
+                    am.set(AlarmManager.RTC_WAKEUP, triggerAtMillis, pi);
+                }
             } catch (Throwable ignoredInner) {}
         }
     }
