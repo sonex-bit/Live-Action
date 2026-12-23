@@ -48,7 +48,7 @@ public class MainActivity extends Activity {
     private static final String KEY_OTA_VERSION = "ota_version";
     private static final String KEY_OTA_NATIVE_CODE = "ota_native_code";
     private static final String[] DEFAULT_OTA_ORIGINS = new String[]{
-            "https://ais-pre-huzdzoebq6rjvhqgk2ibi3-299837820284.us-east1.run.app",
+            "https://ais-pre-5ufvn5olsclmjzblgapfkf-610333610309.us-west1.run.app",
             "https://raw.githubusercontent.com/sonex-bit/Live-Action/main"
     };
     private static final String[] OTA_FILES = new String[]{

@@ -162,7 +162,7 @@ jobs:
         run: |
           DEST="android_app/app/src/main/assets/www"
           mkdir -p "$DEST"
-          for f in index.html chart.umd.min.js manifest.json sw.js icon.svg icon-192.png icon-512.png icon-maskable-512.png icon-512-maskable.png apple-touch-icon.png; do
+          for f in index.html chart.umd.min.js manifest.json patch.json sw.js icon.svg icon-192.png icon-512.png icon-maskable-512.png icon-512-maskable.png apple-touch-icon.png; do
             if [ -f "$f" ]; then cp -f "$f" "$DEST/$f"; fi
           done
 

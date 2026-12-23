@@ -1,57 +1,67 @@
 # Changelog
 
-Seguimos [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y [Semantic Versioning](https://semver.org/lang/es/).
+Follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## [2.4.2] — Carpetas magnéticas, Bienvenida personalizable y Flash sutil
-- **Bienvenida tipo iPhone con personalización:** Nuevo paso **Tu estilo** dentro de la guía inicial para elegir tema, acento y cristal con vista previa en vivo, conservando perfil, demo de 3 pestañas y avisos, con entrada más fluida.
-- **Lógica magnética en carpetas y tarjetas:** Cuando hay tarjetas apiladas arriba o abajo (como *Hábitos* y *Nota mental*), al arrastrar se atraen, se redistribuyen con animación FLIP a 60 fps y guardan su orden; si no hay elementos arriba ni abajo, regresan suavemente a su lugar con rebote elástico.
-- **Flash sutil en el logotipo:** Destello especular breve en el emblema al cambiar entre temas *Black*, *Noche* y *Claro*.
-- **Detalle navideño temporal:** Pequeño pompón rojo y verde sobre la cabecera hasta el 23 de diciembre a las 13:00 (hora local), ocultándose automáticamente después.
-- **Optimización extrema a 60 fps:** Arrastre de la barra inferior en `requestAnimationFrame` sin recalcular geometría por evento, cacheo de indicadores de deslizamiento, `content-visibility: auto` en el historial y limpieza de estilos sin uso.
+## [2.4.4] — Custom Push Reminders, Quiet Hours & 10-Min Snooze
+- **Custom push reminder system:** Added full reminder rules supporting fixed times or repeating intervals inside a time window, active weekday selection, quick templates, and category indicators.
+- **Quiet Hours & Silent channel:** Added configurable Quiet Hours (`quietHoursEnabled`, `quietStart`, `quietEnd`) and a dedicated low-importance silent Android channel (`liveaction_silent`) plus soft/default tones.
+- **10-minute Snooze (`+10 min`):** Added notification snooze action (`sw.js` `notificationclick` + in-app `notif-snooze-bar` countdown) and per-card `+10 min` button.
+- **Android APK (`versionCode 13`):** Added native custom rule scheduling, quiet-hour checks, and silent channel handling in `NotificationHelper.java` and `ReminderReceiver.java`; synced web assets to `live-action-v2.4.4`.
 
-## [2.4.1] — Fluidez total, iconos sin parpadeo y Parches OTA directos
-- **Cero parpadeo en iconos (`flick` resuelto):** Eliminadas las capas con composición `xor` sobre `backdrop-filter`, animaciones de opacidad/escala en pestañas activas y filtros de desenfoque infinitos que forzaban repintado de SVG en WebView; todos los iconos permanecen estables en capa GPU dedicada.
-- **Arrastre y desplazamiento más fluidos:** Movimiento de ventanas Liquid Glass agrupado por `requestAnimationFrame`, aislamiento de cálculo de layout por tarjeta (`contain: layout style`) y limpieza de bucles repetidos en preferencias visuales.
-- **Parches directos sin recompilar APK (OTA):** Nuevo `patch.json`, activación automática en `sw.js` (`skipWaiting`) y descargador nativo en `MainActivity.java` (`ota_www/`) que actualiza la app directo cuando publicas mejoras web sin pasar por GitHub Releases.
-- **Android APK (`versionCode 10`):** Puente nativo OTA y activos sincronizados a `2.4.1` (`live-action-v2.4.1`).
+## [2.4.3] — Interactive Seasonal Snow Overlay
+- **One-time interactive snow canvas:** Added a full-screen interactive snow overlay (`SNOW_SEASON_VERSION = '2.4.3'`) where tapping disintegrates falling snowflakes into shards, shown once per season until Dec 23, 13:00 local time.
+- **Android APK (`versionCode 12`):** Synced web assets and service worker cache to `2.4.3`.
 
-## [2.4.0] — Ventanas móviles Liquid Glass, Bienvenida Apple y UI limpia
-- **Ventanas móviles Liquid Glass:** Todas las tarjetas, paneles de avisos, modales, bienvenida y la mini-barra de respiración se pueden agarrar por su asa superior y mover libremente por cualquier zona de la pantalla con brillo especular dinámico, botón `Centrar` o doble toque para volver a su sitio.
-- **Bienvenida inicial estilo Apple:** Flujo guiado al iniciar v2.4.0 (con opción **Omitir**, **Atrás** / **Siguiente** / **Empezar a usar**) que explica la app, solicita **edad**, **peso** y **meta de sueño**, muestra una vista previa interactiva de las **3 pestañas** (`Hoy`, `Gráficos`, `Tabla`) y configura **notificaciones**. Reabrible desde **Ajustes → Perfil y Avisos → Ver guía**.
-- **Limpieza de redundancias:** Eliminados textos repetidos, indicadores innecesarios y ruido visual para una experiencia más clara, directa y consistente.
-- **Android APK (`versionCode 9`):** Puente nativo y activos sincronizados a `2.4.0` (`live-action-v2.4.0`).
+## [2.4.2] — Magnetic Folders, Customizable Onboarding & Subtle Logo Flash
+- **iPhone-style customizable onboarding:** Added the **Your Style** step inside the onboarding flow to pick theme, accent, and glass mode with live preview alongside profile setup, 3-tab interactive demo, and notification permissions.
+- **Magnetic folder & card snapping:** Stacked cards (such as *Habits* and *Mental Note*) attract, reorder with 60 fps FLIP animation, and persist order locally; standalone cards smoothly bounce back to position.
+- **Subtle logo flash:** Brief specular shimmer on the brand emblem when switching between *Black*, *Dusk*, and *Light* themes.
+- **Seasonal detail:** Temporary red-and-green pom-pom badge over the header until Dec 23 at 13:00 local time, auto-hiding afterward.
+- **60 fps performance optimization:** `requestAnimationFrame`-throttled dock dragging without per-event geometry recalculation, cached swipe indicators, `content-visibility: auto` in history, and CSS cleanup.
 
-## [2.3.2] — Filosofía Apple, Dock deslizable fluido y Firma Alfa
-- **Toque Apple HIG:** Superficies Liquid Glass con mayor saturación/esmerilado, bordes finos (`0.5px`), curvas elásticas tipo spring, tipografía del sistema más nítida y espaciado respirable.
-- **Barra inferior con cápsula deslizante fluida:** Nueva cápsula de cristal (`dock-indicator`) que se desliza suavemente al tocar **Hoy**, **Gráficos** o **Tabla** y también sigue el dedo al arrastrar horizontalmente con respuesta háptica sutil.
-- **Personalización ampliada en Ajustes:** Vista previa en vivo arriba del panel **Visual**, iconos agrupados tipo iOS en cada fila y nuevos controles de **Tipografía** (`Sistema` / `Editorial` / `Mono`), **Espaciado** (`Amplio` / `Compacto`) y **Movimiento** (`Fluido` / `Reducido`).
-- **Firma de autor:** Pie minimalista en **Ajustes** con **`Hecho por Alfa`** y el emblema del infinito en negro mate.
-- **Android APK (`versionCode 7`):** Activos web sincronizados y puente nativo actualizado a `2.3.2`.
+## [2.4.1] — Total Fluidity, Flicker-Free Icons & Direct OTA Patches
+- **Zero icon flicker (`flick` fixed):** Removed `xor` compositing layers over `backdrop-filter`, active-tab opacity/scale animations, and infinite blur filters that triggered SVG repaints in WebView; icons stay pinned on dedicated GPU layers.
+- **Smoother drag & scroll:** Liquid Glass window dragging batched via `requestAnimationFrame`, per-card layout containment (`contain: layout style`), and deduplicated visual preference loops.
+- **Direct OTA patches without rebuilding APK:** Added `patch.json`, automatic `sw.js` activation (`skipWaiting`), and native downloader in `MainActivity.java` (`ota_www/`) to apply web updates directly.
+- **Android APK (`versionCode 10`):** Native OTA bridge and assets synced to `2.4.1` (`live-action-v2.4.1`).
 
-## [2.3.1] — Pulido total, Offline real y Simulador en vivo
-- **Simulador en vivo:** La curva *Energía vs. Cortisol* y los controles del simulador ahora viven juntos en el mismo panel para ver cada cambio al instante.
-- **Gráficas 100% offline desde el primer arranque:** `Chart.js v4.4.7` (`chart.umd.min.js`) incluido localmente en el proyecto y en el APK.
-- **Primera experiencia guiada y lectura diaria:** Botones rápidos (`Primer registro` / `Ver ejemplo (5d)`) cuando no hay datos, estados vacíos claros en gráficas/tabla y consejo contextual bajo el porcentaje diario.
-- **Respiración 4-6 mejorada:** Pantalla siempre encendida durante la sesión (`Wake Lock` + `setKeepScreenOn` nativo Android) y vibración diferenciada en cada cambio de *Inhala* a *Exhala*.
-- **Notificaciones Android precisas:** `ReminderReceiver` abre directamente el slide de **Respirar 4-6** o **Registro diario** según el aviso.
-- **Consistencia y compartible:** Umbral de fatiga unificado (`< 48%`), calibración real con edad y peso, resumen semanal compartible (`Resumen 7d`), corrección de referencia residual al abrir Ajustes y `README.md` actualizado.
+## [2.4.0] — Movable Liquid Glass Windows, Apple Onboarding & Clean UI
+- **Movable Liquid Glass windows:** Grab any card, alert panel, modal, onboarding sheet, or breathing mini-bar by its top handle to move it freely across the screen with dynamic specular highlights, `Center` reset button, or double-tap reset.
+- **Apple-style onboarding:** Guided launch flow (with **Skip**, **Back** / **Next** / **Get Started**) explaining the app, collecting **age**, **weight**, and **sleep goal**, previewing the **3 tabs** (`Today`, `Charts`, `Table`), and configuring **notifications**. Reopenable from **Settings → Profile & Alerts → View guide**.
+- **Redundancy cleanup:** Removed duplicate labels, unnecessary indicators, and visual clutter for a sharper, cleaner experience.
+- **Android APK (`versionCode 9`):** Native bridge and assets synced to `2.4.0` (`live-action-v2.4.0`).
 
-## [2.3.0] — 100% Local y Privado (Sin cuentas)
-- **Sin cuentas ni nube obligatoria:** Se eliminó el registro e inicio de sesión con Google/Firebase para simplificar el uso inmediato y garantizar privacidad 100% local offline-first.
-- **Bóveda directa en 3 paneles:** Ajustes reorganizados en `Visual`, `Sueño y Avisos` y `Bóveda` con respaldo rápido en JSON/CSV y compartir nativo (`Android Share Sheet` / `Web Share`).
-- **Android APK (`versionCode 5`):** Atajo `Bóveda` actualizado al nuevo índice y puente nativo optimizado sin configuraciones externas.
+## [2.3.2] — Apple Philosophy, Fluid Sliding Dock & Alfa Signature
+- **Apple HIG polish:** Higher-saturation frosted Liquid Glass surfaces, hairline (`0.5px`) borders, spring animations, crisper system typography, and breathable spacing.
+- **Fluid sliding dock pill:** New glass capsule (`dock-indicator`) that glides smoothly when tapping **Today**, **Charts**, or **Table** and tracks horizontal finger drags with subtle haptic feedback.
+- **Expanded Settings customization:** Live preview above **Visual**, iOS-style grouped row icons, and controls for **Typography** (`System` / `Editorial` / `Mono`), **Density** (`Airy` / `Compact`), and **Motion** (`Fluid` / `Reduced`).
+- **Author signature:** Minimalist footer in **Settings** featuring **`Hecho por Alfa`** and the matte-black infinity emblem.
+- **Android APK (`versionCode 7`):** Web assets synced and native bridge updated to `2.3.2`.
 
-## [2.2.0] — Swipe-First, Liquid Glass Vivo y Apple PWA
-- **Navegación horizontal sólida (sin scroll largo):** En **Hoy**, **Gráficos** y **Bóveda de Ajustes**, desliza lateralmente entre tarjetas/paneles (`Resumen`, `Registro`, `Respirar 4-6`, `Hábitos`, `Gráficos`, `Simulador`) con transiciones fluidas y sincronización automática con los chips superiores.
-- **Liquid Glass vivo y personalización completa:** Nuevo dock inferior con brillo especular animado y halo adaptable al acento elegido; **3 temas** (`Black OLED`, `Crepuscular`, `Normal`) y **5 colores de acento** (`Esmeralda`, `Cian`, `Ámbar`, `Violeta`, `Mono`), además de modo `OLED Plano` de ultra bajo consumo.
-- **Iconografía minimalista renovada:** Iconos vectoriales uniformes en toda la interfaz, barra inferior y launcher adaptativo + `apple-touch-icon.png` (180x180) para iPhone/iPad.
-- **Bóveda de Ajustes simplificada y perfil calibrable:** Edad, peso y metas editables de forma intuitiva, compartir respaldos con el menú nativo (`Android Share Sheet` / `Web Share`), atajos del ícono en Android (`shortcuts.xml`) y pausa automática en segundo plano para máxima duración de batería.
+## [2.3.1] — Total Polish, True Offline & Live Simulator
+- **Live simulator:** The *Energy vs. Cortisol* curve and simulator sliders now live together in the same panel for instant feedback.
+- **100% offline charts from first launch:** `Chart.js v4.4.7` (`chart.umd.min.js`) bundled locally in both the web app and APK.
+- **Guided first-run & daily insights:** Quick actions (`First entry` / `View sample (5d)`) when empty, clean empty states in charts/table, and actionable daily advice under the readiness score.
+- **Improved 4-6 Breathing:** Screen stays awake during sessions (`Wake Lock` + native Android `setKeepScreenOn`) with distinct haptic cues between *Inhale* and *Exhale*.
+- **Precise Android notifications:** `ReminderReceiver` opens directly to the **4-6 Breathing** or **Daily Log** slide based on the reminder.
+- **Consistency & sharing:** Unified fatigue threshold (`< 48%`), age/weight calibration, shareable 7-day summary (`7d Summary`), residual Settings reference fix, and updated `README.md`.
 
-## [2.1.0] — APK Premium y Notificaciones Nativas
-- Permiso `POST_NOTIFICATIONS` (Android 13+), canales dedicados, programación persistente con `AlarmManager`/`BootReceiver`, Adaptive Icons y puente háptico.
+## [2.3.0] — 100% Local & Private (No Accounts)
+- **No accounts or mandatory cloud:** Removed Google/Firebase sign-in for instant access and 100% local offline-first privacy.
+- **3-panel direct Vault:** Settings reorganized into `Visual`, `Sleep & Alerts`, and `Vault` with fast JSON/CSV backup and native sharing (`Android Share Sheet` / `Web Share`).
+- **Android APK (`versionCode 5`):** Updated `Vault` launcher shortcut and streamlined native bridge without external configuration.
+
+## [2.2.0] — Swipe-First, Living Liquid Glass & Apple PWA
+- **Solid horizontal navigation:** Swipe laterally across **Today**, **Charts**, and **Settings Vault** cards/panels with smooth transitions and top chip sync.
+- **Living Liquid Glass & full theming:** Specular animated dock with accent-adaptive glow, **3 themes** (`Black OLED`, `Dusk`, `Light`), **5 accents**, and ultra-low-power `Flat OLED` mode.
+- **Minimalist iconography:** Unified vector icons across UI, bottom dock, adaptive Android launcher icons, and `apple-touch-icon.png` (180x180) for iPhone/iPad.
+- **Simplified Settings & calibratable profile:** Editable age, weight, and goals, native Share Sheet backups, Android `shortcuts.xml`, and automatic background pause for battery efficiency.
+
+## [2.1.0] — Premium APK & Native Notifications
+- `POST_NOTIFICATIONS` permission (Android 13+), dedicated notification channels, persistent scheduling via `AlarmManager`/`BootReceiver`, Adaptive Icons, and haptic bridge.
 
 ## [2.0.0] — Liquid Glass OLED
-- Rediseño Liquid Glass OLED (`Black` / `Normal`), dock flotante, mini-barra continua de respiración y verificador in-app con `update.json`.
+- Liquid Glass OLED redesign (`Black` / `Light`), floating dock, continuous breathing mini-bar, and in-app updater using `update.json`.
 
-## [1.0.0] — Portada y Releases directos
-- CI/CD `.github/workflows/build_apk.yml`, B&N OLED y PWA (`live-action-v1.0.0`).
+## [1.0.0] — Initial Release & Direct Builds
+- CI/CD `.github/workflows/build_apk.yml`, B&N OLED theme, and offline PWA (`live-action-v1.0.0`).
